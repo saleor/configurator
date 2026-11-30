@@ -28,9 +28,7 @@ describe("recipes in the published package", () => {
     bin = installCli(path.join(dir, "install"), packCheckout(path.join(dir, "pack")));
   });
 
-  // Known bug: the bundled CLI resolves the recipes directory outside the package, so every
-  // `recipe` subcommand fails with ENOENT on `recipes/manifest.json`.
-  it.fails("lists every recipe in the manifest", () => {
+  it("lists every recipe in the manifest", () => {
     const list = parseJson<{ recipes: { name: string }[] }>(
       runCli(["recipe", "list", "--json"], { cwd: dir, bin })
     );
@@ -39,8 +37,7 @@ describe("recipes in the published package", () => {
     );
   });
 
-  // Known bug: as above.
-  it.fails("shows a recipe's metadata and config", () => {
+  it("shows a recipe's metadata and config", () => {
     const [first] = manifest.recipes;
     const show = parseJson<{ metadata: { name: string }; config: Record<string, unknown> }>(
       runCli(["recipe", "show", first.name, "--json"], { cwd: dir, bin })
