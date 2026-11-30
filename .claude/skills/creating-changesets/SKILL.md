@@ -30,36 +30,13 @@ A changeset is a markdown file in the `.changeset/` directory that describes:
 
 ## Changeset Types
 
-| Type | When to Use | Version Change |
-|------|-------------|----------------|
-| `patch` | Bug fixes, documentation, refactoring, dependency updates | 1.0.0 → 1.0.1 |
-| `minor` | New features, non-breaking enhancements | 1.0.0 → 1.1.0 |
-| `major` | Breaking changes, API modifications | 1.0.0 → 2.0.0 |
+Configurator versions follow Saleor versions: configurator `3.23.x` targets Saleor `3.23.x` (`package.json#saleor.schemaVersion`). `scripts/release-version.test.ts` fails when pending changesets would release a version whose minor differs from `schemaVersion`.
 
-## Decision Guide
-
-### Use `patch` for:
-- Bug fixes that don't change behavior
-- Documentation updates
-- Internal refactoring (no API changes)
-- Dependency updates (non-breaking)
-- Performance improvements
-- Code style/linting fixes
-
-### Use `minor` for:
-- New features
-- New CLI commands
-- New configuration options
-- Enhanced functionality
-- New entity types support
-- Non-breaking API additions
-
-### Use `major` for:
-- Breaking configuration changes
-- Removed features or commands
-- Changed CLI interface
-- Required migration steps
-- Node.js version requirement changes
+| Type | When to Use |
+|------|-------------|
+| `patch` | Every change for the current Saleor target: fixes, new features, new flags, new entity support, output changes |
+| `minor` | Only the PR that moves `package.json#saleor.schemaVersion` to the next Saleor minor |
+| `major` | Only when Saleor itself moves to a new major |
 
 ## Creating a Changeset
 
@@ -80,7 +57,7 @@ Create a file in `.changeset/` with a random name:
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Add support for reference attributes with entityType field
@@ -144,7 +121,7 @@ npx changeset version --dry-run
 
 | Mistake | Issue | Fix |
 |---------|-------|-----|
-| Wrong bump type | Unexpected version | Review decision guide above |
+| `minor` for a feature | Configurator version drifts from the Saleor version | Use `patch`; see Changeset Types |
 | Vague description | Poor CHANGELOG | Be specific about changes |
 | Missing changeset | No release notes | Always add before PR |
 | Multiple changesets | Fragmented notes | Combine related changes |

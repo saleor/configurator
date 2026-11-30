@@ -17,7 +17,7 @@ categories during the deploy operation.
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Add diff command for previewing configuration changes
@@ -32,7 +32,7 @@ New `diff` command shows what would change before deploying:
 
 ```markdown
 ---
-"@saleor/configurator": major
+"@saleor/configurator": patch
 ---
 
 Change attribute configuration format
@@ -66,7 +66,7 @@ Migration: Update your config.yml to use the new format.
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Improve deployment reliability and progress reporting
@@ -81,7 +81,7 @@ Improve deployment reliability and progress reporting
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Add support for reference attributes with entityType field
@@ -97,7 +97,7 @@ When multiple changesets should be combined before release:
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Multiple improvements to bulk operations
@@ -116,7 +116,7 @@ This release includes several related improvements:
 
 ```markdown
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 Add bulk product import command
@@ -156,22 +156,9 @@ git log --oneline main..HEAD
 git diff main..HEAD -- src/
 ```
 
-### Key Questions
+### Choosing the bump
 
-1. **Did the public API change?**
-   - CLI commands modified → minor/major
-   - Configuration schema changed → patch/minor/major
-   - New features added → minor
-
-2. **Could this break existing users?**
-   - Yes, requires code changes → major
-   - Yes, but has fallback → minor
-   - No → patch
-
-3. **Is this user-facing?**
-   - Yes, new capability → minor
-   - Yes, improved existing → patch
-   - No, internal only → patch
+Use `patch` for every change, breaking ones included; spell out migration steps in the description. Use `minor` only in the PR that moves `package.json#saleor.schemaVersion` to the next Saleor minor (see SKILL.md, Changeset Types).
 
 ## Consolidating Changesets
 
