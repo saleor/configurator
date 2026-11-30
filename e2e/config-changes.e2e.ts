@@ -87,35 +87,35 @@ describe("changing a deployed config", () => {
     });
   });
 
+  describe("metadata on a category", () => {
+    beforeAll(() => {
+      deployCategoryEdit(dir, seedPath, "metadata", (c) => {
+        c.metadata = { "e2e-flag": "on" };
+      });
+    });
+
+    it("writes the listed key to Saleor", async () => {
+      expect((await readCategory(category.slug))?.metadata).toContainEqual({
+        key: "e2e-flag",
+        value: "on",
+      });
+    });
+  });
+
   describe("a key the schema doesn't support", () => {
-    const metadata = [{ key: "e2e-flag", value: "on" }];
     let deploy: Envelope<DeployResult>;
 
     beforeAll(() => {
       deploy = deployCategoryEdit(dir, seedPath, "unknown-key", (c) => {
-        c.metadata = metadata;
+        (c as Category & { erpCode?: string }).erpCode = "E2E-1";
       });
     });
 
-    const isWritten = async () => {
-      const written = (await readCategory(category.slug))?.metadata ?? [];
-      return metadata.every((entry) =>
-        written.some((w) => w.key === entry.key && w.value === entry.value)
-      );
-    };
-
-    it("is never dropped silently", async () => {
+    it("is never dropped silently", () => {
       const warned = deploy.logs.some(
-        (log) => log.level === "warn" && log.message.includes(".metadata")
+        (log) => log.level === "warn" && log.message.includes("erpCode")
       );
-      expect(warned || (await isWritten())).toBe(true);
-    });
-
-    // Known bug: category `metadata` passes validation, the deploy warns it "was ignored" and
-    // succeeds, and the value never reaches Saleor. Either outcome fixes it: the value is
-    // written, or the deploy refuses the file.
-    it.fails("is either written to Saleor or rejected", async () => {
-      expect(deploy.exitCode !== 0 || (await isWritten())).toBe(true);
+      expect(warned || deploy.exitCode !== 0).toBe(true);
     });
   });
 });
