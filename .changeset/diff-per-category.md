@@ -1,5 +1,5 @@
 ---
-"@saleor/configurator": minor
+"@saleor/configurator": patch
 ---
 
 `diff`, the `deploy` preview and `introspect` now report each category on its own, including subcategories. Before, changes to subcategories were folded into their top-level category, a renamed subcategory was never detected (deploy reported no changes), and a subcategory missing from the config showed as a change to its parent. A subcategory moved to another parent is reported as a `parent` change on that category; Saleor can't move categories, so deploy leaves it where it is.
