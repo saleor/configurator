@@ -257,6 +257,22 @@ export class DeploymentResultFormatter {
   }
 }
 
+/** Each stage error and each failed entity, for the errors list of machine-readable output. */
+export function listDeploymentFailures(
+  result: DeploymentResult
+): Array<{ stage: string; entity?: string; message: string }> {
+  return result.stages.flatMap((stage) => [
+    ...(stage.error ? [{ stage: stage.name, message: stage.error }] : []),
+    ...(stage.entities ?? [])
+      .filter((entity) => !entity.success)
+      .map((entity) => ({
+        stage: stage.name,
+        entity: entity.name,
+        message: entity.error ?? `Failed to ${entity.operation} ${entity.name}`,
+      })),
+  ]);
+}
+
 /**
  * Helper to extract entity results from stage errors
  */
