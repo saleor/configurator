@@ -178,6 +178,7 @@ export const StageNames = {
   WAREHOUSES: "Managing warehouses",
   TAX_CLASSES: "Managing tax classes",
   SHIPPING_ZONES: "Managing shipping zones",
+  WAREHOUSE_SHIPPING_ZONES: "Linking warehouses to shipping zones",
   ATTRIBUTE_CHOICES_PREFLIGHT: "Preparing attribute choices",
   PRODUCTS: "Managing products",
 } as const;

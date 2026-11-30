@@ -291,51 +291,6 @@ describe("WarehouseService", () => {
     });
   });
 
-  describe("syncWarehouseShippingZones", () => {
-    it("should assign warehouse to shipping zones", async () => {
-      const mockOperations = {
-        getWarehouses: vi.fn(),
-        getWarehouse: vi.fn(),
-        createWarehouse: vi.fn(),
-        updateWarehouse: vi.fn(),
-        assignShippingZones: vi.fn(),
-        unassignShippingZones: vi.fn(),
-      };
-
-      const service = new WarehouseService(
-        mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
-      );
-
-      await service.syncWarehouseShippingZones("warehouse-1", ["zone-1", "zone-2"], []);
-
-      expect(mockOperations.assignShippingZones).toHaveBeenCalledWith("warehouse-1", [
-        "zone-1",
-        "zone-2",
-      ]);
-    });
-
-    it("should handle empty shipping zones", async () => {
-      const mockOperations = {
-        getWarehouses: vi.fn(),
-        getWarehouse: vi.fn(),
-        createWarehouse: vi.fn(),
-        updateWarehouse: vi.fn(),
-        assignShippingZones: vi.fn(),
-        unassignShippingZones: vi.fn(),
-      };
-
-      const service = new WarehouseService(
-        mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
-      );
-
-      await service.syncWarehouseShippingZones("warehouse-1", [], []);
-
-      expect(mockOperations.assignShippingZones).not.toHaveBeenCalled();
-    });
-  });
-
   describe("error handling", () => {
     it("should throw WarehouseOperationError on create failure", async () => {
       const mockOperations = {

@@ -3,6 +3,7 @@ import { logger } from "../../lib/logger";
 import { COMMAND_NAME } from "../../meta";
 import { checkConfiguration, summarizeUnknownKeys } from "./check-configuration";
 import type { SaleorConfig } from "./schema/schema";
+import { mergeWarehouseShippingZoneLinks } from "./warehouse-shipping-zone-links";
 
 /** Shared schema validation for file and in-memory configuration sources. */
 export function parseConfiguration(rawConfig: unknown): SaleorConfig {
@@ -23,5 +24,5 @@ export function parseConfiguration(rawConfig: unknown): SaleorConfig {
   for (const warning of summarizeUnknownKeys(result.unknownKeys)) {
     logger.warn(warning.message);
   }
-  return result.data;
+  return mergeWarehouseShippingZoneLinks(result.data);
 }

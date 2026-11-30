@@ -304,29 +304,4 @@ export class WarehouseService {
     });
     return results.successes.map((s) => s.result);
   }
-
-  async syncWarehouseShippingZones(
-    warehouseId: string,
-    desiredShippingZoneIds: string[],
-    currentShippingZoneIds: string[]
-  ): Promise<void> {
-    const toAssign = desiredShippingZoneIds.filter((id) => !currentShippingZoneIds.includes(id));
-    const toUnassign = currentShippingZoneIds.filter((id) => !desiredShippingZoneIds.includes(id));
-
-    if (toAssign.length > 0) {
-      logger.debug("Assigning shipping zones to warehouse", {
-        warehouseId,
-        shippingZoneIds: toAssign,
-      });
-      await this.repository.assignShippingZones(warehouseId, toAssign);
-    }
-
-    if (toUnassign.length > 0) {
-      logger.debug("Unassigning shipping zones from warehouse", {
-        warehouseId,
-        shippingZoneIds: toUnassign,
-      });
-      await this.repository.unassignShippingZones(warehouseId, toUnassign);
-    }
-  }
 }
