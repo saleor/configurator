@@ -1,5 +1,28 @@
 # saleor-configurator
 
+## 3.23.6
+
+### Patch Changes
+
+- 038bcec: `diff`, the `deploy` preview and `introspect` now report each category on its own, including subcategories. Before, changes to subcategories were folded into their top-level category, a renamed subcategory was never detected (deploy reported no changes), and a subcategory missing from the config showed as a change to its parent. A subcategory moved to another parent is reported as a `parent` change on that category; Saleor can't move categories, so deploy leaves it where it is.
+
+  Every change now reads the same in `diff`, the deploy preview, `introspect` and PR comments: the path to the changed value, then what happens there, e.g. `variants.TEE-S.weight: 1 → 2` or `countries: added SE`. Lists such as shipping methods, countries and channel listings are compared item by item. The `introspect` preview now shows values in the right order (file → Saleor); it used to show them reversed.
+
+  In JSON and library output, each change has a new `path` (one segment per key) and `kind` (`changed`, `added` or `removed`). Match on `path`: `field` is now the path joined with dots and, like `description`, is display text, so some values read differently, e.g. `items/Home.url` becomes `items.Home.url` and `countryRates` becomes `countryRates.FI`.
+
+- 1678b58: Fix the GitHub Action (`action/`). It installs the CLI version released with the action's tag, passes the Saleor URL and token through the environment, runs each command once and reads its outputs from `--json-file`, keeps the CLI's exit code, makes `fail-on-diff` work, stops interpolating diff output into the PR comment script, and posts the PR comment when a policy check fails. `ci-mode` has no effect.
+- 266abd0: `introspect`, `validate`, `diff` and `deploy` accept `--json-file <path>`, which writes the JSON result to a file in any output mode. CI steps can keep human-readable output and still read the change counts and exit status.
+- 62c2718: Categories, warehouses, shipping zones and shipping methods now support public `metadata` as a key → value map. Only keys listed in config are managed: `deploy` adds or overwrites them and leaves other keys on Saleor untouched, and `diff` reports only those keys. `introspect` brings every public key into the config file, including keys written by apps; once in the file, `deploy` writes the file's value back. Use the new `--metadata-include` / `--metadata-exclude` flags to keep integration-owned keys out of the file.
+- 549453e: `diff`, the `deploy` preview, `introspect` and PR comments list model type changes under "Model Types"; they used to appear under "Page Types". In JSON output their `entityType` is now `"Model Types"`, and `--entity-type "Model Types"` selects them (`--entity-type "Page Types"` no longer does). Deploy runs the model types stage, not the page types stage, for a model type change.
+- bf1a307: `diff`, the `deploy` preview and `introspect` now report attributes added to or removed from page types and model types, e.g. `attributes.Author: added`. Before, attributes listed with `attribute:` were never compared. A page type without an `attributes` list leaves its assigned attributes unmanaged on deploy. An attribute assigned only in Saleor is reported as "only in Saleor", and deploy leaves it assigned, as it does for product and customer types.
+- f4d6145: Fix deploy reports blaming the wrong entities. When one product type, warehouse, collection or customer type failed, every other entity processed in the same batch of 10 was also reported as failed, even though it had been saved. Failures are now reported per entity.
+- ee9812e: `deploy` now creates new products in fixed batches of 25 (overridable with `SALEOR_PRODUCT_BATCH_SIZE`) instead of sending all new products in a single `productBulkCreate` request. When a batch hits a 504 or network error, `deploy` polls Saleor by slug before resending only missing products once, continues with remaining batches, logs per-batch progress and duration, and notes that re-running `deploy` is safe.
+- 645dd43: `deploy` now updates existing product variants and their channel listings in batches via `productVariantBulkUpdate` (using the variants already fetched by `getProductsBySlugs` instead of querying each SKU one by one) and chunks `productVariantBulkCreate` using `SALEOR_PRODUCT_BATCH_SIZE` (default 25).
+- adc4dac: `recipe` commands work in the installed CLI again. They failed with "Failed to load recipe manifest" because the bundled CLI looked for its recipes outside the package.
+- 932a07b: Fix first-time deploys leaving collections empty and menu items without their page links. Collections and menus are now deployed after products and models, so the products and pages they reference already exist.
+- e488924: When a deploy is stopped by a rate limit or network error that persists through retries, the stages that already ran are now shown in the deployment summary and the deployment report is still saved. Remaining stages are listed as not run. The error message and exit code are unchanged.
+- aa2bccd: `deploy` now fails a collection or menu that references a product, channel, category, collection or page that doesn't exist, and names the missing references. Before, it logged a warning, skipped the reference and still reported success.
+
 ## 3.23.5
 
 ### Patch Changes
