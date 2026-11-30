@@ -1,23 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/config/schema/schema";
-import type { ShippingMethod, ShippingZone } from "../../../modules/shipping-zone/repository";
-import { ShippingZoneComparator } from "./shipping-zone-comparator";
-
-// Test subclass to expose protected methods for testing
-class TestableShippingZoneComparator extends ShippingZoneComparator {
-  public testValidateUniqueIdentifiers(entities: readonly ShippingZoneInput[]): void {
-    this.validateUniqueIdentifiers(entities as readonly (ShippingZoneInput | ShippingZone)[]);
-  }
-
-  public testDeduplicateEntities(
-    entities: readonly ShippingZoneInput[]
-  ): readonly (ShippingZoneInput | ShippingZone)[] {
-    return this.deduplicateEntities(entities as readonly (ShippingZoneInput | ShippingZone)[]);
-  }
-}
+import { shippingZoneComparator } from "./shipping-zone-comparator";
 
 describe("ShippingZoneComparator", () => {
-  const comparator = new TestableShippingZoneComparator();
+  const comparator = shippingZoneComparator;
 
   const mockShippingMethodInput: ShippingMethodInput = {
     name: "Standard Shipping",
@@ -45,37 +31,62 @@ describe("ShippingZoneComparator", () => {
     shippingMethods: [mockShippingMethodInput],
   };
 
-  const mockShippingMethod: ShippingMethod = {
-    id: "m1",
+  // Saleor's shipping zones reach comparators as introspected config.
+  const mockShippingMethod: ShippingMethodInput = {
     name: "Standard Shipping",
     description: "Standard delivery",
     type: "PRICE",
     minimumDeliveryDays: 3,
     maximumDeliveryDays: 5,
-    maximumOrderWeight: null,
-    minimumOrderWeight: null,
     channelListings: [
       {
-        channel: { slug: "default-channel" },
-        price: { amount: 10, currency: "USD" },
-        minimumOrderPrice: null,
-        maximumOrderPrice: { amount: 1000, currency: "USD" },
+        channel: "default-channel",
+        price: 10,
+        currency: "USD",
+        maximumOrderPrice: 1000,
       },
     ],
-    postalCodeRules: [],
-    excludedProducts: { edges: [] },
   };
 
-  const mockRemoteZone: ShippingZone = {
-    id: "1",
+  const mockRemoteZone: ShippingZoneInput = {
     name: "US Zone",
     description: "United States shipping zone",
     default: false,
-    countries: [{ code: "US", country: "United States" }],
-    warehouses: [{ id: "w1", name: "Main Warehouse", slug: "main-warehouse" }],
-    channels: [{ id: "c1", name: "Default Channel", slug: "default-channel" }],
+    countries: ["US"],
+    warehouses: ["main-warehouse"],
+    channels: ["default-channel"],
     shippingMethods: [mockShippingMethod],
   };
+
+  describe("metadata", () => {
+    it("compares zone and shipping method metadata by listed key", () => {
+      const local = [
+        {
+          ...mockLocalZone,
+          metadata: { region: "eu" },
+          shippingMethods: [{ ...mockShippingMethodInput, metadata: { carrier: "dhl" } }],
+        },
+      ];
+      const remote = [
+        {
+          ...mockRemoteZone,
+          metadata: { region: "eu", "erp.apiUrl": "https://erp.dev" },
+          shippingMethods: [{ ...mockShippingMethod, metadata: { carrier: "ups" } }],
+        },
+      ];
+
+      const results = comparator.compare(local, remote);
+
+      expect(results).toHaveLength(1);
+      expect(results[0].changes).toEqual([
+        expect.objectContaining({
+          field: "shippingMethods.Standard Shipping.metadata.carrier",
+          currentValue: "ups",
+          desiredValue: "dhl",
+        }),
+      ]);
+    });
+  });
 
   describe("compare", () => {
     it("should detect no changes when local and remote are identical", () => {
@@ -84,14 +95,12 @@ describe("ShippingZoneComparator", () => {
 
       const results = comparator.compare(local, remote);
 
-      // The comparator now correctly handles structural differences in channel listings
-      // and recognizes that local flat values and remote nested objects are equivalent
       expect(results).toHaveLength(0);
     });
 
     it("should detect shipping zone to create", () => {
       const local = [mockLocalZone];
-      const remote: ShippingZone[] = [];
+      const remote: ShippingZoneInput[] = [];
 
       const results = comparator.compare(local, remote);
 
@@ -165,12 +174,9 @@ describe("ShippingZoneComparator", () => {
       const results = comparator.compare(local, remote);
 
       expect(results).toHaveLength(1);
-      expect(results[0].changes).toContainEqual(
-        expect.objectContaining({
-          field: "countries",
-          description: "Countries: [US] → [CA, US]",
-        })
-      );
+      expect(results[0].changes).toEqual([
+        expect.objectContaining({ path: ["countries", "CA"], kind: "added", desiredValue: "CA" }),
+      ]);
     });
 
     it("should detect warehouse changes", () => {
@@ -185,12 +191,13 @@ describe("ShippingZoneComparator", () => {
       const results = comparator.compare(local, remote);
 
       expect(results).toHaveLength(1);
-      expect(results[0].changes).toContainEqual(
+      expect(results[0].changes).toEqual([
         expect.objectContaining({
-          field: "warehouses",
-          description: "Warehouses: [main-warehouse] → [main-warehouse, secondary-warehouse]",
-        })
-      );
+          path: ["warehouses", "secondary-warehouse"],
+          kind: "added",
+          desiredValue: "secondary-warehouse",
+        }),
+      ]);
     });
 
     it("should detect shipping method changes", () => {
@@ -213,10 +220,7 @@ describe("ShippingZoneComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].changes).toContainEqual(
-        expect.objectContaining({
-          field: "shippingMethods",
-          description: expect.stringContaining("Add: Express Shipping"),
-        })
+        expect.objectContaining({ path: ["shippingMethods", "Express Shipping"], kind: "added" })
       );
     });
 
@@ -233,10 +237,7 @@ describe("ShippingZoneComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].changes).toContainEqual(
-        expect.objectContaining({
-          field: "shippingMethods",
-          description: expect.stringContaining("Remove: Standard Shipping"),
-        })
+        expect.objectContaining({ path: ["shippingMethods", "Standard Shipping"], kind: "removed" })
       );
     });
 
@@ -265,12 +266,19 @@ describe("ShippingZoneComparator", () => {
       const results = comparator.compare(local, remote);
 
       expect(results).toHaveLength(1);
-      expect(results[0].changes).toContainEqual(
+      expect(results[0].changes).toEqual([
         expect.objectContaining({
-          field: "shippingMethods",
-          description: expect.stringContaining("Update: Standard Shipping"),
-        })
-      );
+          path: [
+            "shippingMethods",
+            "Standard Shipping",
+            "channelListings",
+            "default-channel",
+            "price",
+          ],
+          currentValue: 10,
+          desiredValue: 15,
+        }),
+      ]);
     });
   });
 
@@ -281,14 +289,14 @@ describe("ShippingZoneComparator", () => {
       const duplicateZone: ShippingZoneInput = { ...mockLocalZone, countries: ["CA"] };
       const zones = [mockLocalZone, duplicateZone];
 
-      expect(() => comparator.testValidateUniqueIdentifiers(zones)).toThrow(
+      expect(() => comparator.compare(zones, [])).toThrow(
         "Duplicate entity identifiers found in Shipping Zones: US Zone"
       );
     });
   });
 
-  describe("deduplicateEntities", () => {
-    it("should deduplicate by name", () => {
+  describe("duplicates in Saleor", () => {
+    it("uses the first zone with a name", () => {
       const caZone: ShippingZoneInput = { ...mockLocalZone, countries: ["CA"] };
       const euZone: ShippingZoneInput = {
         ...mockLocalZone,
@@ -297,11 +305,9 @@ describe("ShippingZoneComparator", () => {
       };
       const zones = [mockLocalZone, caZone, euZone];
 
-      const deduplicated = comparator.testDeduplicateEntities(zones);
+      const results = comparator.compare([], zones);
 
-      expect(deduplicated).toHaveLength(2);
-      expect(deduplicated[0]?.name).toBe("US Zone");
-      expect(deduplicated[1]?.name).toBe("EU Zone");
+      expect(results.map((result) => result.entityName)).toEqual(["US Zone", "EU Zone"]);
     });
   });
 });

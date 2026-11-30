@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ProductComparator } from "./product-comparator";
+import { productComparator } from "./product-comparator";
 
 describe("ProductComparator", () => {
-  const comparator = new ProductComparator();
+  const comparator = productComparator;
 
   const sampleProduct = {
     name: "Sample Product",
@@ -66,12 +66,14 @@ describe("ProductComparator", () => {
       expect(results[0].operation).toBe("UPDATE");
       expect(results[0].entityType).toBe("Products");
       expect(results[0].entityName).toBe("sample-product");
-      expect(results[0].changes).toContainEqual({
-        field: "productType",
-        currentValue: "Clothing",
-        desiredValue: "Electronics",
-        description: 'productType: "Clothing" → "Electronics"',
-      });
+      expect(results[0].changes).toContainEqual(
+        expect.objectContaining({
+          field: "productType",
+          currentValue: "Clothing",
+          desiredValue: "Electronics",
+          description: 'productType: "Clothing" → "Electronics"',
+        })
+      );
     });
 
     it("should detect attribute changes", () => {
@@ -89,12 +91,15 @@ describe("ProductComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
-      expect(results[0].changes).toContainEqual({
-        field: "attributes.color",
-        currentValue: "red",
-        desiredValue: "blue",
-        description: 'Attribute "color": "red" → "blue"',
-      });
+      expect(results[0].changes).toContainEqual(
+        expect.objectContaining({
+          field: "attributes.color",
+          currentValue: "red",
+          desiredValue: "blue",
+          path: ["attributes", "color"],
+          kind: "changed",
+        })
+      );
     });
 
     it("should detect variant changes", () => {
@@ -117,7 +122,8 @@ describe("ProductComparator", () => {
         (change) => change.field === "variants.BLUE-M"
       );
       expect(blueVariantChange).toBeDefined();
-      expect(blueVariantChange?.description).toBe('Variant "BLUE-M" will be added');
+      expect(blueVariantChange?.kind).toBe("added");
+      expect(blueVariantChange?.description).toBe("variants.BLUE-M: added");
       expect(blueVariantChange?.currentValue).toBeUndefined();
       expect(blueVariantChange?.desiredValue).toEqual({ name: "Blue M", sku: "BLUE-M" });
     });
@@ -138,14 +144,16 @@ describe("ProductComparator", () => {
       expect(variantChange).toMatchObject({
         currentValue: { name: "Old", sku: "OLD-1" },
         desiredValue: undefined,
-        description: 'Variant "OLD-1" is only in Saleor (deploy does not remove it)',
+        kind: "removed",
+        description: "variants.OLD-1: only in Saleor",
       });
 
       const channelChange = results[0].changes?.find((c) => c.field === "channels.legacy-channel");
       expect(channelChange).toMatchObject({
         currentValue: { channel: "legacy-channel", isPublished: true, visibleInListings: true },
         desiredValue: undefined,
-        description: 'Channel "legacy-channel" is only in Saleor (deploy does not remove it)',
+        kind: "removed",
+        description: "channels.legacy-channel: only in Saleor",
       });
     });
 

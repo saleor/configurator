@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
-import { ChannelComparator } from "./channel-comparator";
-import { ProductComparator } from "./product-comparator";
-import { ShopComparator } from "./shop-comparator";
+import { channelComparator } from "./channel-comparator";
+import { productComparator } from "./product-comparator";
+import { shopComparator } from "./shop-comparator";
 
 const deployDirection = { skipUnmanagedFields: true } as const;
 
@@ -68,7 +68,7 @@ const introspectedProduct: Product = {
 
 describe("fields the config leaves out (deploy direction)", () => {
   it("ignores channel settings and tax configuration the config omits", () => {
-    const results = new ChannelComparator().compare(
+    const results = channelComparator.compare(
       [handWrittenChannel],
       [introspectedChannel],
       deployDirection
@@ -78,7 +78,7 @@ describe("fields the config leaves out (deploy direction)", () => {
   });
 
   it("still reports a channel setting the config declares", () => {
-    const results = new ChannelComparator().compare(
+    const results = channelComparator.compare(
       [{ ...handWrittenChannel, settings: { expireOrdersAfter: 30 } }],
       [introspectedChannel],
       deployDirection
@@ -89,7 +89,7 @@ describe("fields the config leaves out (deploy direction)", () => {
   });
 
   it("ignores shop settings the config omits", () => {
-    const results = new ShopComparator().compare(
+    const results = shopComparator.compare(
       { defaultMailSenderName: "Store" },
       {
         defaultMailSenderName: "Store",
@@ -103,7 +103,7 @@ describe("fields the config leaves out (deploy direction)", () => {
   });
 
   it("ignores listing dates, variant weight, inventory tracking and cost price the config omits", () => {
-    const results = new ProductComparator().compare(
+    const results = productComparator.compare(
       [handWrittenProduct],
       [introspectedProduct],
       deployDirection
@@ -113,7 +113,7 @@ describe("fields the config leaves out (deploy direction)", () => {
   });
 
   it("still reports a listing field the config declares", () => {
-    const results = new ProductComparator().compare(
+    const results = productComparator.compare(
       [
         {
           ...handWrittenProduct,
@@ -125,15 +125,17 @@ describe("fields the config leaves out (deploy direction)", () => {
     );
 
     expect(results).toHaveLength(1);
-    expect(results[0].changes?.[0]).toMatchObject({
-      field: "channels.main",
-      currentValue: { channel: "main", isPublished: true, visibleInListings: true },
-      desiredValue: { channel: "main", isPublished: false, visibleInListings: true },
-    });
+    expect(results[0].changes).toEqual([
+      expect.objectContaining({
+        path: ["channels", "main", "isPublished"],
+        currentValue: true,
+        desiredValue: false,
+      }),
+    ]);
   });
 
   it("still reports variant inventory tracking the config declares", () => {
-    const results = new ProductComparator().compare(
+    const results = productComparator.compare(
       [
         {
           ...handWrittenProduct,
@@ -155,14 +157,8 @@ describe("fields the config leaves out (deploy direction)", () => {
 
 describe("fields the config leaves out (introspect direction)", () => {
   it("keeps comparing every field when the flag is not set", () => {
-    const channelResults = new ChannelComparator().compare(
-      [introspectedChannel],
-      [handWrittenChannel]
-    );
-    const productResults = new ProductComparator().compare(
-      [introspectedProduct],
-      [handWrittenProduct]
-    );
+    const channelResults = channelComparator.compare([introspectedChannel], [handWrittenChannel]);
+    const productResults = productComparator.compare([introspectedProduct], [handWrittenProduct]);
 
     expect(channelResults).toHaveLength(1);
     expect(productResults).toHaveLength(1);

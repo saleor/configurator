@@ -1,3 +1,5 @@
+import type { MetadataKeyFilter } from "../../modules/metadata/metadata";
+
 /**
  * Represents the type of diff operation that needs to be performed
  */
@@ -12,6 +14,7 @@ export const ENTITY_TYPES = [
   "Products",
   "Channels",
   "Page Types",
+  "Model Types",
   "Categories",
   "Collections",
   "Menus",
@@ -29,11 +32,23 @@ export const ENTITY_TYPES = [
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
 /**
+ * How a value differs: `changed` values exist on both sides; `added` exists only in the config;
+ * `removed` exists only in Saleor.
+ */
+export type DiffChangeKind = "changed" | "added" | "removed";
+
+/**
  * Represents a single field change in a diff operation
  */
 export interface DiffChange {
-  /** The field name that changed */
+  /** The path joined with dots, e.g. `variants.TEE-S.weight`. */
   readonly field: string;
+  /**
+   * Path from the entity to the changed value, one segment per key, e.g.
+   * `["variants", "TEE-S", "weight"]`. Unlike `field`, segments may contain dots.
+   */
+  readonly path: readonly string[];
+  readonly kind: DiffChangeKind;
   /** The current value in the remote system */
   readonly currentValue: unknown;
   /** The desired value from the local configuration */
@@ -92,6 +107,12 @@ export interface DiffOptions {
    * Media differences will not be reported in diff results.
    */
   readonly skipMedia?: boolean;
+  /**
+   * When true, metadata keys present only on the compared-against side are reported as removals.
+   * Introspect sets it because it rewrites the file with the full (filtered) remote metadata;
+   * deploy leaves it off so keys not listed in config stay unmanaged.
+   */
+  readonly compareAllMetadataKeys?: boolean;
   /** Sections to include (empty array means include all) */
   readonly includeSections?: readonly ConfigurationSection[];
   /** Sections to exclude */
@@ -140,6 +161,8 @@ export interface IntrospectDiffOptions {
   readonly includeSections?: readonly ConfigurationSection[];
   /** Sections to exclude */
   readonly excludeSections?: readonly ConfigurationSection[];
+  /** Metadata keys to bring into the config file */
+  readonly metadataKeyFilter?: MetadataKeyFilter;
 }
 
 /**
@@ -160,6 +183,8 @@ export interface DiffServiceIntrospectOptions {
   readonly includeSections?: readonly ConfigurationSection[];
   /** Sections to exclude */
   readonly excludeSections?: readonly ConfigurationSection[];
+  /** Metadata keys to bring into the config file */
+  readonly metadataKeyFilter?: MetadataKeyFilter;
 }
 
 /**

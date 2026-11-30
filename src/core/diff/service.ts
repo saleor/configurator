@@ -3,25 +3,26 @@ import { cliConsole } from "../../cli/console";
 import { logger } from "../../lib/logger";
 import { scopeConfig, shouldIncludeSection } from "../../lib/utils/selective-options";
 import type { SaleorConfig } from "../../modules/config/schema/schema";
+import type { MetadataKeyFilter } from "../../modules/metadata/metadata";
 import { ConfigurationLoadError, RemoteConfigurationError } from "../errors/configuration-errors";
 import type { ServiceContainer } from "../service-container";
 import {
-  AttributesComparator,
-  CategoryComparator,
-  ChannelComparator,
-  CollectionComparator,
+  attributesComparator,
   type ComparatorOptions,
-  CustomerTypeComparator,
+  categoryComparator,
+  channelComparator,
+  collectionComparator,
+  customerTypeComparator,
   type EntityComparator,
-  MenuComparator,
-  ModelComparator,
-  PageTypeComparator,
-  ProductComparator,
-  ProductTypeComparator,
-  ShippingZoneComparator,
-  ShopComparator,
-  TaxClassComparator,
-  WarehouseComparator,
+  menuComparator,
+  modelComparator,
+  pageTypeComparator,
+  productComparator,
+  productTypeComparator,
+  shippingZoneComparator,
+  shopComparator,
+  taxClassComparator,
+  warehouseComparator,
 } from "./comparators";
 import { DiffComparisonError } from "./errors";
 import { IntrospectDiffFormatter } from "./formatters";
@@ -167,7 +168,7 @@ export class DiffService {
       // Load configurations concurrently for better performance
       const [loadedLocalConfig, remoteConfig] = await Promise.all([
         this.loadLocalConfigurationTolerant(),
-        this.loadRemoteConfiguration(selectiveOptions),
+        this.loadRemoteConfiguration(selectiveOptions, options.metadataKeyFilter),
       ]);
       const localConfig = scopeConfig(loadedLocalConfig, selectiveOptions);
 
@@ -183,6 +184,7 @@ export class DiffService {
       const results = await this.performSelectiveComparisons(remoteConfig, localConfig, {
         includeSections: selectiveOptions.includeSections,
         excludeSections: selectiveOptions.excludeSections,
+        diffOptions: { compareAllMetadataKeys: true, direction: "introspect" },
       });
 
       // Calculate summary statistics
@@ -246,7 +248,13 @@ export class DiffService {
   async diffForIntrospectWithFormatting(
     options: IntrospectDiffOptions = {}
   ): Promise<IntrospectDiffResult> {
-    const { format = "table", quiet = false, includeSections, excludeSections } = options;
+    const {
+      format = "table",
+      quiet = false,
+      includeSections,
+      excludeSections,
+      metadataKeyFilter,
+    } = options;
 
     logger.info("Starting diff process for introspect");
 
@@ -262,6 +270,7 @@ export class DiffService {
       const summary = await this.compareForIntrospect({
         includeSections,
         excludeSections,
+        metadataKeyFilter,
       });
 
       if (!quiet) {
@@ -312,23 +321,23 @@ export class DiffService {
    */
   private createComparators(): ReadonlyMap<string, EntityComparator> {
     return new Map([
-      ["shop", new ShopComparator() as EntityComparator],
-      ["channels", new ChannelComparator() as EntityComparator],
-      ["productAttributes", new AttributesComparator("Product Attributes") as EntityComparator],
-      ["contentAttributes", new AttributesComparator("Content Attributes") as EntityComparator],
-      ["productTypes", new ProductTypeComparator() as EntityComparator],
-      ["pageTypes", new PageTypeComparator() as EntityComparator],
-      ["modelTypes", new PageTypeComparator() as EntityComparator], // ModelTypes use PageType comparator
-      ["customerAttributes", new AttributesComparator("Customer Attributes") as EntityComparator],
-      ["customerTypes", new CustomerTypeComparator() as EntityComparator],
-      ["categories", new CategoryComparator() as EntityComparator],
-      ["products", new ProductComparator() as EntityComparator],
-      ["collections", new CollectionComparator() as EntityComparator],
-      ["menus", new MenuComparator() as EntityComparator],
-      ["models", new ModelComparator() as EntityComparator],
-      ["warehouses", new WarehouseComparator() as EntityComparator],
-      ["shippingZones", new ShippingZoneComparator() as EntityComparator],
-      ["taxClasses", new TaxClassComparator() as EntityComparator],
+      ["shop", shopComparator],
+      ["channels", channelComparator],
+      ["productAttributes", attributesComparator("Product Attributes")],
+      ["contentAttributes", attributesComparator("Content Attributes")],
+      ["productTypes", productTypeComparator],
+      ["pageTypes", pageTypeComparator("Page Types")],
+      ["modelTypes", pageTypeComparator("Model Types")],
+      ["customerAttributes", attributesComparator("Customer Attributes")],
+      ["customerTypes", customerTypeComparator],
+      ["categories", categoryComparator],
+      ["products", productComparator],
+      ["collections", collectionComparator],
+      ["menus", menuComparator],
+      ["models", modelComparator],
+      ["warehouses", warehouseComparator],
+      ["shippingZones", shippingZoneComparator],
+      ["taxClasses", taxClassComparator],
     ]);
   }
 
@@ -353,7 +362,8 @@ export class DiffService {
    * Loads remote configuration with error handling and timeout
    */
   private async loadRemoteConfiguration(
-    selectiveOptions?: DiffServiceIntrospectOptions
+    selectiveOptions?: DiffServiceIntrospectOptions,
+    metadataKeyFilter?: MetadataKeyFilter
   ): Promise<SaleorConfig> {
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -368,7 +378,8 @@ export class DiffService {
       });
 
       const configPromise = this.services.configuration.retrieveWithoutSaving(
-        selectiveOptions ? this.toSelectiveOptions(selectiveOptions) : undefined
+        selectiveOptions ? this.toSelectiveOptions(selectiveOptions) : undefined,
+        metadataKeyFilter
       );
       const config = await Promise.race([configPromise, timeoutPromise]);
 

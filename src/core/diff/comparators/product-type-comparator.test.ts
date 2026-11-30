@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ProductTypeComparator } from "./product-type-comparator";
+import { productTypeComparator } from "./product-type-comparator";
 
 describe("ProductTypeComparator", () => {
   describe("variantSelection changes", () => {
     it("should detect variantSelection change from false to true", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       const local = [
         {
@@ -45,13 +45,17 @@ describe("ProductTypeComparator", () => {
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
       expect(results[0].changes).toHaveLength(1);
-      expect(results[0].changes?.[0].field).toBe("attributes.Color.variantSelection");
+      expect(results[0].changes?.[0].path).toEqual([
+        "variantAttributes",
+        "Color",
+        "variantSelection",
+      ]);
       expect(results[0].changes?.[0].currentValue).toBe(false);
       expect(results[0].changes?.[0].desiredValue).toBe(true);
     });
 
     it("should detect variantSelection change from true to false", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       const local = [
         {
@@ -92,13 +96,17 @@ describe("ProductTypeComparator", () => {
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
       expect(results[0].changes).toHaveLength(1);
-      expect(results[0].changes?.[0].field).toBe("attributes.Size.variantSelection");
+      expect(results[0].changes?.[0].path).toEqual([
+        "variantAttributes",
+        "Size",
+        "variantSelection",
+      ]);
       expect(results[0].changes?.[0].currentValue).toBe(true);
       expect(results[0].changes?.[0].desiredValue).toBe(false);
     });
 
     it("should not report change when variantSelection is the same", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       const local = [
         {
@@ -141,7 +149,7 @@ describe("ProductTypeComparator", () => {
     });
 
     it("should treat undefined as false when comparing variantSelection", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       const local = [
         {
@@ -184,7 +192,7 @@ describe("ProductTypeComparator", () => {
     });
 
     it("should detect variantSelection: true when remote has undefined", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       const local = [
         {
@@ -225,13 +233,17 @@ describe("ProductTypeComparator", () => {
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
       expect(results[0].changes).toHaveLength(1);
-      expect(results[0].changes?.[0].field).toBe("attributes.Color.variantSelection");
+      expect(results[0].changes?.[0].path).toEqual([
+        "variantAttributes",
+        "Color",
+        "variantSelection",
+      ]);
       expect(results[0].changes?.[0].currentValue).toBe(false);
       expect(results[0].changes?.[0].desiredValue).toBe(true);
     });
 
     it("should detect variantSelection change with referenced attribute format", () => {
-      const comparator = new ProductTypeComparator();
+      const comparator = productTypeComparator;
 
       // Local config uses referenced attribute format { attribute: "Color", variantSelection: true }
       const local = [
@@ -268,7 +280,11 @@ describe("ProductTypeComparator", () => {
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
       expect(results[0].changes).toHaveLength(1);
-      expect(results[0].changes?.[0].field).toBe("attributes.Color.variantSelection");
+      expect(results[0].changes?.[0].path).toEqual([
+        "variantAttributes",
+        "Color",
+        "variantSelection",
+      ]);
       expect(results[0].changes?.[0].currentValue).toBe(false);
       expect(results[0].changes?.[0].desiredValue).toBe(true);
     });

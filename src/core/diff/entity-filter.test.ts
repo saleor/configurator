@@ -18,7 +18,15 @@ const mockSummary: DiffSummary = {
       operation: "UPDATE",
       entityType: "Product Types",
       entityName: "T-Shirt",
-      changes: [{ field: "name", currentValue: "Old", desiredValue: "New" }],
+      changes: [
+        {
+          field: "name",
+          path: ["name"],
+          kind: "changed",
+          currentValue: "Old",
+          desiredValue: "New",
+        },
+      ],
     },
     {
       operation: "DELETE",
@@ -37,6 +45,24 @@ describe("filterDiffResults", () => {
     expect(filtered.creates).toBe(1);
     expect(filtered.deletes).toBe(1);
     expect(filtered.updates).toBe(0);
+  });
+
+  it("tells model types apart from page types", () => {
+    const summary: DiffSummary = {
+      totalChanges: 2,
+      creates: 0,
+      updates: 0,
+      deletes: 2,
+      results: [
+        { operation: "DELETE", entityType: "Page Types", entityName: "Blog post" },
+        { operation: "DELETE", entityType: "Model Types", entityName: "Banner" },
+      ],
+    };
+
+    const filtered = filterDiffResults(summary, { entityType: "Model Types" });
+
+    expect(filtered.results.map((r) => r.entityName)).toEqual(["Banner"]);
+    expect(filtered.deletes).toBe(1);
   });
 
   it("filters by specific entity (Type/name)", () => {
