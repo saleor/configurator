@@ -4,10 +4,7 @@ import { AttributeResolver } from "./attribute-resolver";
 import type { ProductOperations } from "./repository";
 
 const mockRepository: ProductOperations = {
-  createProduct: vi.fn(),
   updateProduct: vi.fn(),
-  createProductVariant: vi.fn(),
-  updateProductVariant: vi.fn(),
   getProductByName: vi.fn(),
   getProductBySlug: vi.fn(),
   getProductsBySlugs: vi.fn(),
@@ -18,7 +15,6 @@ const mockRepository: ProductOperations = {
   getCategoryByPath: vi.fn(),
   getChannelBySlug: vi.fn(),
   updateProductChannelListings: vi.fn(),
-  updateProductVariantChannelListings: vi.fn(),
   listProductMedia: vi.fn(),
   createProductMedia: vi.fn(),
   updateProductMedia: vi.fn(),

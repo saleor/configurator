@@ -22,52 +22,6 @@ function slugify(value: string): string {
 
 const BULK_SLUG_QUERY_LIMIT = 100;
 
-const createProductMutation = graphql(`
-  mutation CreateProduct($input: ProductCreateInput!) {
-    productCreate(input: $input) {
-      product {
-        id
-        name
-        slug
-        description
-        productType {
-          id
-          name
-        }
-        category {
-          id
-          name
-        }
-        channelListings {
-          id
-          channel {
-            id
-            name
-          }
-          isPublished
-          visibleInListings
-        }
-        media {
-          id
-          alt
-          type
-          url
-          metadata {
-            key
-            value
-          }
-        }
-      }
-      errors {
-        field
-        message
-      }
-    }
-  }
-`);
-
-export type ProductCreateInput = VariablesOf<typeof createProductMutation>["input"];
-
 const updateProductMutation = graphql(`
   mutation UpdateProduct($id: ID!, $input: ProductInput!) {
     productUpdate(id: $id, input: $input) {
@@ -113,41 +67,6 @@ const updateProductMutation = graphql(`
 `);
 
 export type ProductUpdateInput = VariablesOf<typeof updateProductMutation>["input"];
-
-const createProductVariantMutation = graphql(`
-  mutation CreateProductVariant($input: ProductVariantCreateInput!) {
-    productVariantCreate(input: $input) {
-      productVariant {
-        id
-        name
-        sku
-        weight {
-          value
-        }
-        channelListings {
-          id
-          channel {
-            id
-            name
-          }
-          price {
-            amount
-          }
-          costPrice {
-            amount
-          }
-        }
-      }
-      errors {
-        field
-        message
-      }
-    }
-  }
-`);
-
-type ProductVariantCreateInput = VariablesOf<typeof createProductVariantMutation>["input"];
-type ProductVariantUpdateInput = VariablesOf<typeof updateProductVariantMutation>["input"];
 
 // Bulk operation types
 type ProductBulkCreateInput = VariablesOf<typeof productBulkCreateMutation>;
@@ -446,38 +365,6 @@ const getProductVariantBySkuQuery = graphql(`
   }
 `);
 
-const updateProductVariantMutation = graphql(`
-  mutation UpdateProductVariant($id: ID!, $input: ProductVariantInput!) {
-    productVariantUpdate(id: $id, input: $input) {
-      productVariant {
-        id
-        name
-        sku
-        weight {
-          value
-        }
-        channelListings {
-          id
-          channel {
-            id
-            name
-          }
-          price {
-            amount
-          }
-          costPrice {
-            amount
-          }
-        }
-      }
-      errors {
-        field
-        message
-      }
-    }
-  }
-`);
-
 const productBulkCreateMutation = graphql(`
   mutation ProductBulkCreate(
     $products: [ProductBulkCreateInput!]!
@@ -680,35 +567,6 @@ const productChannelListingUpdateMutation = graphql(`
   }
 `);
 
-const productVariantChannelListingUpdateMutation = graphql(`
-  mutation ProductVariantChannelListingUpdate($id: ID!, $input: [ProductVariantChannelListingAddInput!]!) {
-    productVariantChannelListingUpdate(id: $id, input: $input) {
-      variant {
-        id
-        name
-        sku
-        channelListings {
-          id
-          channel {
-            id
-            slug
-          }
-          price {
-            amount
-          }
-          costPrice {
-            amount
-          }
-        }
-      }
-      errors {
-        field
-        message
-      }
-    }
-  }
-`);
-
 export type ExistingProductVariantSummary = {
   readonly id: string;
   readonly sku?: string | null;
@@ -724,11 +582,9 @@ export type Product = NonNullable<
   readonly variants?: readonly ExistingProductVariantSummary[] | null;
 };
 
-export type ProductVariant = NonNullable<
-  NonNullable<
-    ResultOf<typeof createProductVariantMutation>["productVariantCreate"]
-  >["productVariant"]
->;
+type ProductVariant = NonNullable<
+  ResultOf<typeof getProductVariantBySkuQuery>["productVariants"]
+>["edges"][number]["node"];
 
 export type ProductMedia = NonNullable<
   NonNullable<ResultOf<typeof createProductMediaMutation>["productMediaCreate"]>["media"]
@@ -738,21 +594,9 @@ export type ProductMediaCreateInput = VariablesOf<typeof createProductMediaMutat
 
 type ProductMediaUpdateInput = VariablesOf<typeof updateProductMediaMutation>["input"];
 
-export type ProductVariantWithChannelListings = NonNullable<
-  NonNullable<
-    ResultOf<
-      typeof productVariantChannelListingUpdateMutation
-    >["productVariantChannelListingUpdate"]
-  >["variant"]
->;
-
 type ProductChannelListingUpdateInput = VariablesOf<
   typeof productChannelListingUpdateMutation
 >["input"];
-
-type ProductVariantChannelListingAddInput = VariablesOf<
-  typeof productVariantChannelListingUpdateMutation
->["input"][number];
 
 // Extract Channel type from query result using any to bypass type issues
 type Channel = {
@@ -763,10 +607,7 @@ type Channel = {
 };
 
 export interface ProductOperations {
-  createProduct(input: ProductCreateInput): Promise<Product>;
   updateProduct(id: string, input: ProductUpdateInput): Promise<Product>;
-  createProductVariant(input: ProductVariantCreateInput): Promise<ProductVariant>;
-  updateProductVariant(id: string, input: ProductVariantUpdateInput): Promise<ProductVariant>;
   getProductByName(name: string): Promise<Product | null | undefined>;
   getProductBySlug(slug: string): Promise<Product | null | undefined>;
 
@@ -786,10 +627,6 @@ export interface ProductOperations {
     id: string,
     input: ProductChannelListingUpdateInput
   ): Promise<Product | null>;
-  updateProductVariantChannelListings(
-    id: string,
-    input: ProductVariantChannelListingAddInput[]
-  ): Promise<ProductVariantWithChannelListings | null>;
   listProductMedia(productId: string): Promise<ProductMedia[]>;
   createProductMedia(input: ProductMediaCreateInput): Promise<ProductMedia>;
   updateProductMedia(id: string, input: ProductMediaUpdateInput): Promise<ProductMedia>;
@@ -809,32 +646,6 @@ export interface ProductOperations {
 
 export class ProductRepository implements ProductOperations {
   constructor(private client: Client) {}
-
-  async createProduct(input: ProductCreateInput): Promise<Product> {
-    logger.debug("Creating product", { name: input.name, input });
-
-    const result = await this.client.mutation(createProductMutation, {
-      input,
-    });
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    if (!result.data?.productCreate?.product) {
-      const businessErrors = result.data?.productCreate?.errors;
-      if (businessErrors && businessErrors.length > 0) {
-        const errorMessage = businessErrors.map((e) => e.message).join(", ");
-        throw new Error(`Failed to create product: ${errorMessage}`);
-      }
-      throw new Error(`Failed to create product: Unknown error`);
-    }
-
-    const product = result.data.productCreate.product;
-    logger.debug("Product created", { id: product.id, name: product.name });
-
-    return product;
-  }
 
   async updateProduct(id: string, input: ProductUpdateInput): Promise<Product> {
     logger.debug("Updating product", { id, input });
@@ -861,74 +672,6 @@ export class ProductRepository implements ProductOperations {
     logger.debug("Product updated", { id: product.id, name: product.name });
 
     return product;
-  }
-
-  async createProductVariant(input: ProductVariantCreateInput): Promise<ProductVariant> {
-    logger.debug("Creating product variant", {
-      productId: input.product,
-      name: input.name,
-      sku: input.sku,
-    });
-
-    const result = await this.client.mutation(createProductVariantMutation, {
-      input,
-    });
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    if (!result.data?.productVariantCreate?.productVariant) {
-      const businessErrors = result.data?.productVariantCreate?.errors;
-      if (businessErrors && businessErrors.length > 0) {
-        const errorMessage = businessErrors.map((e) => e.message).join(", ");
-        throw new Error(`Failed to create product variant: ${errorMessage}`);
-      }
-      throw new Error(`Failed to create product variant: Unknown error`);
-    }
-
-    const variant = result.data.productVariantCreate.productVariant;
-    logger.debug("Product variant created", {
-      id: variant.id,
-      name: variant.name,
-      sku: variant.sku,
-    });
-
-    return variant;
-  }
-
-  async updateProductVariant(
-    id: string,
-    input: ProductVariantUpdateInput
-  ): Promise<ProductVariant> {
-    logger.debug("Updating product variant", { variantId: id, input });
-
-    const result = await this.client.mutation(updateProductVariantMutation, {
-      id,
-      input,
-    });
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    if (!result.data?.productVariantUpdate?.productVariant) {
-      const businessErrors = result.data?.productVariantUpdate?.errors;
-      if (businessErrors && businessErrors.length > 0) {
-        const errorMessage = businessErrors.map((e) => e.message).join(", ");
-        throw new Error(`Failed to update product variant: ${errorMessage}`);
-      }
-      throw new Error(`Failed to update product variant: Unknown error`);
-    }
-
-    const variant = result.data.productVariantUpdate.productVariant;
-    logger.debug("Product variant updated", {
-      id: variant.id,
-      name: variant.name,
-      sku: variant.sku,
-    });
-
-    return variant;
   }
 
   async getProductVariantBySku(sku: string): Promise<ProductVariant | null> {
@@ -1221,44 +964,6 @@ export class ProductRepository implements ProductOperations {
     });
 
     return product as unknown as Product;
-  }
-
-  async updateProductVariantChannelListings(
-    id: string,
-    input: ProductVariantChannelListingAddInput[]
-  ): Promise<ProductVariantWithChannelListings | null> {
-    logger.debug("Updating product variant channel listings", {
-      variantId: id,
-      channelCount: input.length,
-    });
-
-    const result = await this.client.mutation(productVariantChannelListingUpdateMutation, {
-      id,
-      input,
-    });
-
-    if (result.error) {
-      throw result.error;
-    }
-
-    if (!result.data?.productVariantChannelListingUpdate?.variant) {
-      const businessErrors = result.data?.productVariantChannelListingUpdate?.errors;
-      if (businessErrors && Array.isArray(businessErrors) && businessErrors.length > 0) {
-        const errorMessage = businessErrors.map((e) => e.message).join(", ");
-        throw new Error(`Failed to update variant channel listings: ${errorMessage}`);
-      }
-      logger.warn("Variant channel listings update returned no variant", { variantId: id });
-      return null;
-    }
-
-    const variant = result.data.productVariantChannelListingUpdate.variant as ProductVariant;
-
-    logger.debug("Product variant channel listings updated", {
-      variantId: variant.id,
-      channelListings: variant.channelListings?.length || 0,
-    });
-
-    return variant;
   }
 
   async listProductMedia(productId: string): Promise<ProductMedia[]> {
