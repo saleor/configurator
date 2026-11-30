@@ -6,13 +6,23 @@ import { stringify } from "yaml";
 import { z } from "zod";
 import { baseCommandArgsSchema, confirmAction } from "../cli/command";
 import { Console, cliConsole } from "../cli/console";
-import { startSpinner } from "../cli/progress";
+import { SilentProgressReporter, startSpinner } from "../cli/progress";
 import { createConfigurator } from "../core/configurator";
+import { getAllStages, ProgressIndicator } from "../core/deployment";
+import { executeEnhancedDeployment } from "../core/deployment/enhanced-pipeline";
+import {
+  type DeploymentResult,
+  DeploymentResultFormatter,
+  listDeploymentFailures,
+} from "../core/deployment/results";
+import { countAppliedChanges, type DiffSummary } from "../core/diff";
 import { DeployDiffFormatter } from "../core/diff/formatters";
+import { runPreflightValidation } from "../core/validation/preflight";
 import { isNonInteractiveEnvironment } from "../lib/ci-mode";
 import { ZodValidationError } from "../lib/errors/zod";
 import { logger } from "../lib/logger";
 import { COMMAND_NAME } from "../meta";
+import { AttributeCache } from "../modules/attribute/attribute-cache";
 import { RecipeLoadError, RecipeNotFoundError } from "../modules/recipe/errors";
 import { loadManifest, loadRecipe } from "../modules/recipe/recipe-repository";
 import {
@@ -25,6 +35,7 @@ import {
   loadRecipeConfig,
 } from "../modules/recipe/recipe-service";
 import { recipeCategorySchema } from "../modules/recipe/schema";
+import type { DeployCommandArgs } from "./deploy";
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -158,99 +169,186 @@ function writeJsonOutput(data: Record<string, unknown>): void {
   process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
 }
 
-function showDiffPreview(recipeName: string, totalChanges: number, formattedDiff: string): void {
+function showDiffPreview(recipeName: string, appliedChanges: number, formattedDiff: string): void {
   process.stdout.write(`\n📊 Recipe Apply Preview: ${recipeName}\n`);
   process.stdout.write("╭─────────────────────────────────────────────────────────╮\n");
-  process.stdout.write(`│ 🔄 ${totalChanges} changes will be applied to your Saleor instance │\n`);
+  process.stdout.write(
+    `│ 🔄 ${appliedChanges} ${pluralizeChanges(appliedChanges)} will be applied to your Saleor instance │\n`
+  );
   process.stdout.write("╰─────────────────────────────────────────────────────────╯\n\n");
   process.stdout.write(`${formattedDiff}\n`);
 }
 
-async function applyHandler(args: z.infer<typeof recipeApplyArgsSchema>): Promise<void> {
+function pluralizeChanges(count: number): string {
+  return count === 1 ? "change" : "changes";
+}
+
+type RecipeApplyArgs = z.infer<typeof recipeApplyArgsSchema>;
+
+/** Runs the same deployment stages as `deploy` against the recipe's temporary config. */
+async function deployRecipeConfig(
+  args: RecipeApplyArgs,
+  configurator: ReturnType<typeof createConfigurator>,
+  configPath: string,
+  summary: DiffSummary
+): Promise<{ result: DeploymentResult; exitCode: number }> {
+  const config = await configurator.services.configStorage.load();
+  runPreflightValidation(config, configPath);
+
+  const deployArgs: DeployCommandArgs = {
+    url: args.url,
+    token: args.token,
+    config: configPath,
+    quiet: args.quiet,
+    verbose: false,
+    json: args.json,
+    plan: false,
+    failOnDelete: false,
+    skipMedia: false,
+    text: !args.json,
+  };
+  const { result, exitCode, abortError } = await executeEnhancedDeployment(
+    getAllStages(),
+    {
+      configurator,
+      args: deployArgs,
+      summary,
+      startTime: new Date(),
+      attributeCache: new AttributeCache(),
+      config,
+    },
+    args.json ? new ProgressIndicator(new SilentProgressReporter()) : undefined
+  );
+  if (abortError !== undefined) throw abortError;
+  return { result, exitCode };
+}
+
+function showDeploymentResult(console: Console, recipeName: string, result: DeploymentResult) {
+  const formatted = new DeploymentResultFormatter().format(result);
+  switch (result.overallStatus) {
+    case "success":
+      console.success(formatted);
+      console.success(`\n✅ Recipe "${recipeName}" applied successfully!`);
+      console.hint(`Run '${COMMAND_NAME} diff' to verify the configuration`);
+      return;
+    case "partial":
+      console.warn(formatted);
+      console.warn(`\n⚠️  Recipe "${recipeName}" was only partially applied`);
+      return;
+    case "failed":
+      console.error(formatted);
+      console.error(`\nRecipe "${recipeName}" was not applied`);
+      return;
+  }
+}
+
+/** Applies the recipe and returns the exit code. Never exits, so the caller can clean up first. */
+async function applyRecipe(
+  args: RecipeApplyArgs,
+  console: Console,
+  tempConfig: { path: string | null }
+): Promise<number> {
+  if (!args.json) console.header("🍳 Recipe Apply\n");
+  logger.info("Applying recipe", { name: args.name });
+
+  const spinner = args.json ? null : startSpinner("Loading recipe...");
+  const recipe = loadRecipeConfig(args.name);
+  spinner?.succeed(`Loaded recipe: ${recipe.metadata.name}`);
+  if (!args.json) console.muted(`Recipe requires Saleor ${recipe.metadata.saleorVersion}`);
+
+  tempConfig.path = writeTempConfig(recipe.config);
+  const configurator = createConfigurator({ ...args, config: tempConfig.path });
+
+  const diffSpinner = args.json ? null : startSpinner("Analyzing configuration differences...");
+  const { summary } = await configurator.diff({ skipMedia: false });
+  diffSpinner?.succeed(`Found ${summary.totalChanges} changes`);
+
+  if (summary.totalChanges === 0) {
+    if (args.json) {
+      writeJsonOutput({
+        status: "no_changes",
+        recipe: recipe.metadata.name,
+        message: "Recipe configuration already matches remote",
+      });
+    } else {
+      console.success("✅ No changes detected - recipe configuration already matches remote");
+    }
+    return 0;
+  }
+
+  const appliedChanges = countAppliedChanges(summary);
+
+  if (!args.json)
+    showDiffPreview(
+      recipe.metadata.name,
+      appliedChanges,
+      new DeployDiffFormatter().format(summary)
+    );
+
+  if (args.plan) {
+    if (args.json) {
+      writeJsonOutput({
+        status: "plan",
+        recipe: recipe.metadata.name,
+        changes: toChangeSummary(summary),
+        results: summary.results,
+      });
+    } else {
+      console.muted("\n📋 Plan mode: No changes will be applied");
+    }
+    return 1;
+  }
+
+  if (appliedChanges === 0) {
+    const message = "No changes to apply - entities only in Saleor are left in place";
+    if (args.json) {
+      writeJsonOutput({ status: "no_changes", recipe: recipe.metadata.name, message });
+    } else {
+      console.success(`✅ ${message}`);
+    }
+    return 0;
+  }
+
+  if (!isNonInteractiveEnvironment() && !args.json) {
+    const shouldProceed = await confirmAction(
+      `Apply recipe "${recipe.metadata.name}" with ${appliedChanges} ${pluralizeChanges(appliedChanges)}?`,
+      "This will modify your Saleor instance.",
+      true
+    );
+    if (!shouldProceed) {
+      console.cancelled("Recipe apply cancelled by user");
+      return 0;
+    }
+  }
+
+  const { result, exitCode } = await deployRecipeConfig(
+    args,
+    configurator,
+    tempConfig.path,
+    summary
+  );
+
+  if (args.json) {
+    writeJsonOutput({
+      status: result.overallStatus,
+      recipe: recipe.metadata.name,
+      changes: toChangeSummary(summary),
+      errors: listDeploymentFailures(result),
+    });
+  } else {
+    showDeploymentResult(console, recipe.metadata.name, result);
+  }
+  return exitCode;
+}
+
+async function applyHandler(args: RecipeApplyArgs): Promise<void> {
   const console = new Console();
   console.setOptions({ quiet: args.quiet || args.json });
-  let tempConfigPath: string | null = null;
+  const tempConfig: { path: string | null } = { path: null };
+  let exitCode: number;
 
   try {
-    if (!args.json) console.header("🍳 Recipe Apply\n");
-    logger.info("Applying recipe", { name: args.name });
-
-    const spinner = args.json ? null : startSpinner("Loading recipe...");
-    const recipe = loadRecipeConfig(args.name);
-    spinner?.succeed(`Loaded recipe: ${recipe.metadata.name}`);
-    if (!args.json) console.muted(`Recipe requires Saleor ${recipe.metadata.saleorVersion}`);
-
-    tempConfigPath = writeTempConfig(recipe.config);
-    const configurator = createConfigurator({ ...args, config: tempConfigPath });
-
-    const diffSpinner = args.json ? null : startSpinner("Analyzing configuration differences...");
-    const { summary } = await configurator.diff({ skipMedia: false });
-    diffSpinner?.succeed(`Found ${summary.totalChanges} changes`);
-
-    if (summary.totalChanges === 0) {
-      if (args.json) {
-        writeJsonOutput({
-          status: "no_changes",
-          recipe: recipe.metadata.name,
-          message: "Recipe configuration already matches remote",
-        });
-      } else {
-        console.success("✅ No changes detected - recipe configuration already matches remote");
-      }
-      return;
-    }
-
-    if (!args.json)
-      showDiffPreview(
-        recipe.metadata.name,
-        summary.totalChanges,
-        new DeployDiffFormatter().format(summary)
-      );
-
-    if (args.plan) {
-      if (args.json) {
-        writeJsonOutput({
-          status: "plan",
-          recipe: recipe.metadata.name,
-          changes: toChangeSummary(summary),
-          results: summary.results,
-        });
-      } else {
-        console.muted("\n📋 Plan mode: No changes will be applied");
-      }
-      process.exit(summary.totalChanges > 0 ? 1 : 0);
-    }
-
-    if (!isNonInteractiveEnvironment() && !args.json) {
-      const shouldProceed = await confirmAction(
-        `Apply recipe "${recipe.metadata.name}" with ${summary.totalChanges} changes?`,
-        "This will modify your Saleor instance.",
-        true
-      );
-      if (!shouldProceed) {
-        console.cancelled("Recipe apply cancelled by user");
-        return;
-      }
-    }
-
-    const deploySpinner = args.json ? null : startSpinner("Applying recipe configuration...");
-    try {
-      await configurator.push();
-      deploySpinner?.succeed("Recipe applied successfully!");
-      if (args.json) {
-        writeJsonOutput({
-          status: "success",
-          recipe: recipe.metadata.name,
-          changes: toChangeSummary(summary),
-        });
-      } else {
-        console.success(`\n✅ Recipe "${recipe.metadata.name}" applied successfully!`);
-        console.hint(`Run '${COMMAND_NAME} diff' to verify the configuration`);
-      }
-    } catch (error) {
-      deploySpinner?.fail("Deployment failed");
-      throw error;
-    }
+    exitCode = await applyRecipe(args, console, tempConfig);
   } catch (error) {
     logger.error("Recipe apply failed", { error });
     if (args.json) {
@@ -258,10 +356,12 @@ async function applyHandler(args: z.infer<typeof recipeApplyArgsSchema>): Promis
     } else {
       console.error(`Recipe apply failed: ${getErrorMessage(error)}`);
     }
-    process.exit(1);
+    exitCode = 1;
   } finally {
-    if (tempConfigPath) cleanupTempConfig(tempConfigPath);
+    if (tempConfig.path) cleanupTempConfig(tempConfig.path);
   }
+
+  if (exitCode !== 0) process.exit(exitCode);
 }
 
 // ============================================================================
