@@ -231,9 +231,7 @@ describe("deploying a store slice to an empty Saleor", () => {
     value: product.media[0].externalUrl,
   };
 
-  // Known bug: the first deploy creates the collection before its products exist and skips them
-  // ("Product with slug ... not found, skipping"). A second deploy assigns them.
-  it.fails("assigns the collection's products on the first deploy", () => {
+  it("assigns the collection's products on the first deploy", () => {
     expect(collectionProducts(store)).toEqual(collection.products);
   });
 
