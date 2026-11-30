@@ -168,37 +168,20 @@ export class ShippingZoneService {
     input: ShippingZoneInput,
     currentZone?: ShippingZone
   ): Promise<ShippingZoneUpdateInput> {
-    const desiredWarehouseIds = input.warehouses
-      ? await this.resolveWarehouseSlugsToIds(input.warehouses)
-      : [];
-    const desiredChannelIds = input.channels
-      ? await this.resolveChannelSlugsToIds(input.channels)
-      : [];
-
-    // Calculate warehouses to add and remove
-    const currentWarehouseIds = currentZone?.warehouses?.map((w) => w.id) || [];
-    const addWarehouses = desiredWarehouseIds.filter((id) => !currentWarehouseIds.includes(id));
-    const removeWarehouses = currentWarehouseIds.filter((id) => !desiredWarehouseIds.includes(id));
-
-    // Calculate channels to add and remove
-    const currentChannelIds = currentZone?.channels?.map((c) => c.id) || [];
-    const addChannels = desiredChannelIds.filter((id) => !currentChannelIds.includes(id));
-    const removeChannels = currentChannelIds.filter((id) => !desiredChannelIds.includes(id));
+    // A list the config leaves out is unmanaged: the zone keeps what it has.
+    const warehouses = assignmentChanges(
+      input.warehouses && (await this.resolveWarehouseSlugsToIds(input.warehouses)),
+      currentZone?.warehouses?.map((w) => w.id) ?? []
+    );
+    const channels = assignmentChanges(
+      input.channels && (await this.resolveChannelSlugsToIds(input.channels)),
+      currentZone?.channels?.map((c) => c.id) ?? []
+    );
 
     logger.debug("Warehouse/channel assignment changes", {
       shippingZone: input.name,
-      warehouses: {
-        desired: input.warehouses,
-        current: currentZone?.warehouses?.map((w) => w.slug) || [],
-        add: addWarehouses,
-        remove: removeWarehouses,
-      },
-      channels: {
-        desired: input.channels,
-        current: currentZone?.channels?.map((c) => c.slug) || [],
-        add: addChannels,
-        remove: removeChannels,
-      },
+      warehouses: { desired: input.warehouses, ...warehouses },
+      channels: { desired: input.channels, ...channels },
     });
 
     return object.filterUndefinedValues({
@@ -206,10 +189,10 @@ export class ShippingZoneService {
       description: input.description,
       countries: input.countries,
       default: input.default,
-      addWarehouses: addWarehouses.length > 0 ? addWarehouses : undefined,
-      removeWarehouses: removeWarehouses.length > 0 ? removeWarehouses : undefined,
-      addChannels: addChannels.length > 0 ? addChannels : undefined,
-      removeChannels: removeChannels.length > 0 ? removeChannels : undefined,
+      addWarehouses: nonEmpty(warehouses.add),
+      removeWarehouses: nonEmpty(warehouses.remove),
+      addChannels: nonEmpty(channels.add),
+      removeChannels: nonEmpty(channels.remove),
     });
   }
 
@@ -565,4 +548,20 @@ export class ShippingZoneService {
     });
     return results.successes.map((s) => s.result);
   }
+}
+
+/** IDs to add and remove so `current` matches `desired`; nothing when `desired` is undefined. */
+function assignmentChanges(
+  desired: readonly string[] | undefined,
+  current: readonly string[]
+): { add: string[]; remove: string[] } {
+  if (desired === undefined) return { add: [], remove: [] };
+  return {
+    add: desired.filter((id) => !current.includes(id)),
+    remove: current.filter((id) => !desired.includes(id)),
+  };
+}
+
+function nonEmpty(ids: string[]): string[] | undefined {
+  return ids.length > 0 ? ids : undefined;
 }
