@@ -231,15 +231,11 @@ describe("deploying a store slice to an empty Saleor", () => {
     value: product.media[0].externalUrl,
   };
 
-  // Known bug: the first deploy creates the collection before its products exist and skips them
-  // ("Product with slug ... not found, skipping"). A second deploy assigns them.
-  it.fails("assigns the collection's products on the first deploy", () => {
+  it("assigns the collection's products on the first deploy", () => {
     expect(collectionProducts(store)).toEqual(collection.products);
   });
 
-  // Known bug: bulk product create skips the `configurator.externalUrl` media metadata that the
-  // per-product media update writes, so introspect returns Saleor's thumbnail URL instead.
-  it.fails("stores each media item's source URL on the first deploy", () => {
+  it("stores each media item's source URL on the first deploy", () => {
     expect(store.product.media[0].metadata).toContainEqual(mediaSource);
   });
 

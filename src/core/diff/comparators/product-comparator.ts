@@ -192,6 +192,8 @@ function compareVariant(
     });
   }
 
+  changes.managedValue("trackInventory", desired.trackInventory, current.trackInventory);
+
   changes.at("attributes").fields(desired.attributes ?? {}, current.attributes ?? {});
 
   const listingsByChannel = (listings: ProductVariantInput["channelListings"]) =>
