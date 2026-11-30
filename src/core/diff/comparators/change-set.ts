@@ -75,8 +75,16 @@ export class ChangeSet {
     current: unknown,
     options: ValueOptions = {}
   ): void {
-    if (isUnmanagedField(desired, this.options)) return;
+    if (!this.manages(desired)) return;
     this.value(segment, desired, current, options);
+  }
+
+  /**
+   * Whether the config manages a field: false when it leaves the field out and the comparison
+   * treats absent fields as unmanaged (deploy direction).
+   */
+  manages(desired: unknown): boolean {
+    return !isUnmanagedField(desired, this.options);
   }
 
   /** Records members of an unordered list that only one side has, e.g. `countries.SE: added`. */

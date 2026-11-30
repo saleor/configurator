@@ -261,7 +261,7 @@ export const productComparator = entityComparator<ProductEntity>({
     compareChannelListings(changes, desired, current);
     compareVariants(changes, desired, current);
 
-    if (!(changes.options.skipMedia ?? false)) {
+    if (!(changes.options.skipMedia ?? false) && changes.manages(desired.media)) {
       const desiredMedia = normalizeMediaArray(desired.media);
       const currentMedia = normalizeMediaArray(current.media);
       if (!equalsMedia(desiredMedia, currentMedia)) {

@@ -35,7 +35,9 @@ export const collectionComparator = entityComparator<CollectionInput>({
     changes.value("description", description(desired), description(current));
 
     // isPublished is handled via channelListings, not as a top-level field.
-    changes.set("products", productSlugs(desired), productSlugs(current));
+    if (changes.manages(desired.products)) {
+      changes.set("products", productSlugs(desired), productSlugs(current));
+    }
     changes.members(
       "channelListings",
       channelListings(desired),
