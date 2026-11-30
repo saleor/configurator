@@ -417,28 +417,39 @@ describe("Deploy Command", () => {
   });
 
   describe("interactive JSON confirmation", () => {
-    it.each([false, true])("preserves confirmation with destructive=%s", async (destructive) => {
+    const removedMember = (entityType: string, path: string[], deployRemoves: boolean) => ({
+      operation: "UPDATE" as const,
+      entityType,
+      entityName: "Main",
+      changes: [
+        {
+          field: path.join("."),
+          path,
+          kind: "removed" as const,
+          currentValue: path.at(-1),
+          desiredValue: undefined,
+          deployRemoves,
+        },
+      ],
+    });
+
+    it.each([
+      ["no removal", undefined, false],
+      [
+        "a member deploy keeps",
+        removedMember("Product Attributes", ["values", "Red"], false),
+        false,
+      ],
+      ["a member deploy removes", removedMember("Menus", ["items", "Sale"], true), true],
+    ])("asks for confirmation with %s (defaults to no: %s)", async (_name, result, destructive) => {
       const { confirmAction } = await import("../cli/command");
       vi.mocked(confirmAction).mockResolvedValueOnce(false);
       const ciModeModule = await import("../lib/ci-mode");
       vi.spyOn(ciModeModule, "isNonInteractiveEnvironment").mockReturnValue(false);
-      if (destructive) {
+      if (result) {
         const configurator = createMockConfigurator(mockDiffService);
         configurator.diff.mockResolvedValue({
-          summary: {
-            totalChanges: 1,
-            creates: 0,
-            updates: 1,
-            deletes: 0,
-            results: [
-              {
-                operation: "UPDATE",
-                entityType: "Product Attributes",
-                entityName: "Color",
-                changes: [{ field: "values", currentValue: "Red", desiredValue: undefined }],
-              },
-            ],
-          },
+          summary: { totalChanges: 1, creates: 0, updates: 1, deletes: 0, results: [result] },
           output: "",
         });
         mockCreateConfigurator.mockReturnValue(configurator);
@@ -449,7 +460,7 @@ describe("Deploy Command", () => {
       );
       expect(confirmAction).toHaveBeenCalledWith(
         expect.any(String),
-        expect.any(String),
+        destructive ? expect.stringContaining('Menus "Main" › items: Sale') : expect.any(String),
         !destructive,
         true
       );

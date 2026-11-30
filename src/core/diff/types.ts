@@ -55,6 +55,11 @@ export interface DiffChange {
   readonly desiredValue: unknown;
   /** Optional human-readable description of the change */
   readonly description?: string;
+  /**
+   * Set on `removed` members: whether deploy deletes the member from Saleor. When false, the
+   * member is only in Saleor and deploy leaves it in place.
+   */
+  readonly deployRemoves?: boolean;
 }
 
 /**

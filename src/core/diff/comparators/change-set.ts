@@ -14,11 +14,23 @@ interface ValueOptions {
   readonly equals?: (a: unknown, b: unknown) => boolean;
 }
 
-interface RecordedChange {
-  readonly kind?: DiffChangeKind;
+/** Whether deploy deletes from Saleor the members a list comparison reports as removed. */
+interface RemovalPolicy {
+  readonly deployRemoves: boolean;
+}
+
+/** Deploy deletes members that only Saleor has, e.g. menu items missing from the config. */
+export const DEPLOY_REMOVES: RemovalPolicy = { deployRemoves: true };
+/** Deploy leaves members that only Saleor has in place, e.g. attribute values. */
+export const DEPLOY_KEEPS: RemovalPolicy = { deployRemoves: false };
+
+type RecordedChange = {
   readonly current: unknown;
   readonly desired: unknown;
-}
+} & (
+  | { readonly kind?: Exclude<DiffChangeKind, "removed"> }
+  | ({ readonly kind: "removed" } & RemovalPolicy)
+);
 
 /**
  * Collects the changes for one entity. Every change carries the path from the entity to the
@@ -50,6 +62,7 @@ export class ChangeSet {
       kind: change.kind ?? "changed",
       currentValue: change.current,
       desiredValue: change.desired,
+      ...(change.kind === "removed" ? { deployRemoves: change.deployRemoves } : {}),
     };
     this.sink.push({
       ...recorded,
@@ -88,7 +101,12 @@ export class ChangeSet {
   }
 
   /** Records members of an unordered list that only one side has, e.g. `countries.SE: added`. */
-  set(segment: string, desired: readonly string[], current: readonly string[]): void {
+  set(
+    segment: string,
+    desired: readonly string[],
+    current: readonly string[],
+    removal: RemovalPolicy
+  ): void {
     const desiredSet = new Set(desired);
     const currentSet = new Set(current);
     for (const member of desiredSet) {
@@ -98,7 +116,12 @@ export class ChangeSet {
     }
     for (const member of currentSet) {
       if (!desiredSet.has(member)) {
-        this.record([segment, member], { kind: "removed", current: member, desired: undefined });
+        this.record([segment, member], {
+          kind: "removed",
+          current: member,
+          desired: undefined,
+          ...removal,
+        });
       }
     }
   }
@@ -112,7 +135,8 @@ export class ChangeSet {
     desired: readonly T[],
     current: readonly T[],
     key: (item: T) => string,
-    compare: (changes: ChangeSet, desired: T, current: T) => void
+    compare: (changes: ChangeSet, desired: T, current: T) => void,
+    removal: RemovalPolicy
   ): void {
     const currentByKey = new Map(current.map((item) => [key(item), item]));
     const desiredKeys = new Set(desired.map(key));
@@ -126,7 +150,12 @@ export class ChangeSet {
     }
     for (const item of current) {
       if (!desiredKeys.has(key(item))) {
-        this.record([segment, key(item)], { kind: "removed", current: item, desired: undefined });
+        this.record([segment, key(item)], {
+          kind: "removed",
+          current: item,
+          desired: undefined,
+          ...removal,
+        });
       }
     }
   }

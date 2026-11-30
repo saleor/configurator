@@ -1,5 +1,5 @@
 import type { MenuInput } from "../../../modules/config/schema/schema";
-import type { ChangeSet } from "./change-set";
+import { type ChangeSet, DEPLOY_REMOVES } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 type MenuItemInput = NonNullable<MenuInput["items"]>[number];
@@ -32,6 +32,7 @@ function compareMenuItems(
         kind: "removed",
         current: item.name,
         desired: null,
+        ...DEPLOY_REMOVES,
       });
     }
   }

@@ -31,8 +31,6 @@ DELETE Product Attributes "Legacy"
 Total: 3 changes (3 to update)
 1 only in Saleor: deploy leaves them in place
 
-Note: Attribute value removals may fail if values are in use by products
-
 ===== diff =====
 📊 Configuration Diff Results
 ══════════════════════════════════════════════════

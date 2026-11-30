@@ -1,5 +1,5 @@
 import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/config/schema/schema";
-import type { ChangeSet } from "./change-set";
+import { type ChangeSet, DEPLOY_KEEPS, DEPLOY_REMOVES } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 interface NormalizedChannelListing {
@@ -72,9 +72,12 @@ function compareShippingMethods(
         (currentListings as NormalizedChannelListing[] | undefined) ?? [],
         (listing) => listing.channel,
         (listingChanges, desiredListing, currentListing) =>
-          listingChanges.fields({ ...desiredListing }, { ...currentListing })
+          listingChanges.fields({ ...desiredListing }, { ...currentListing }),
+        // Deploy only adds and updates a method's prices; removing the zone's channel drops them.
+        DEPLOY_KEEPS
       );
-    }
+    },
+    DEPLOY_REMOVES
   );
 }
 
@@ -93,12 +96,17 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     changes.value("description", desired.description, current.description);
     changes.value("default", desired.default ?? false, current.default);
 
-    changes.set("countries", sorted(desired.countries), sorted(current.countries));
+    changes.set("countries", sorted(desired.countries), sorted(current.countries), DEPLOY_REMOVES);
     if (changes.manages(desired.warehouses)) {
-      changes.set("warehouses", sorted(desired.warehouses), sorted(current.warehouses));
+      changes.set(
+        "warehouses",
+        sorted(desired.warehouses),
+        sorted(current.warehouses),
+        DEPLOY_REMOVES
+      );
     }
     if (changes.manages(desired.channels)) {
-      changes.set("channels", sorted(desired.channels), sorted(current.channels));
+      changes.set("channels", sorted(desired.channels), sorted(current.channels), DEPLOY_REMOVES);
     }
     if (changes.manages(desired.shippingMethods)) {
       compareShippingMethods(changes, desired.shippingMethods, current.shippingMethods);

@@ -1,4 +1,5 @@
 import type { TaxClassInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_KEEPS } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 export const taxClassComparator = entityComparator<TaxClassInput>({
@@ -41,6 +42,7 @@ export const taxClassComparator = entityComparator<TaxClassInput>({
           kind: "removed",
           current: rate,
           desired: null,
+          ...DEPLOY_KEEPS,
         });
       }
     }

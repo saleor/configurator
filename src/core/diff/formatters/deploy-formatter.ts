@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import { DIFF_ICONS, DIFF_MESSAGES, FORMAT_CONFIG } from "../constants";
-import { countAppliedChanges } from "../diff-operations";
+import { countAppliedChanges, formatDeployRemovals, listDeployRemovals } from "../diff-operations";
 import { renderChanges } from "../render-change";
 import type { DiffResult, DiffSummary, EntityType } from "../types";
 import { BaseDiffFormatter } from "./base-formatter";
@@ -189,18 +189,13 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
       lines.push(chalk.gray(`${summary.deletes} only in Saleor: deploy leaves them in place`));
     }
 
-    // Add note about attribute value removals
-    const hasAttributeValueRemovals = summary.results.some(
-      (r) =>
-        r.operation === "UPDATE" &&
-        r.changes?.some((c) => c.field.includes("values") && c.currentValue && !c.desiredValue)
-    );
-
-    if (hasAttributeValueRemovals) {
+    const removals = listDeployRemovals(summary);
+    if (removals.length > 0) {
       lines.push("");
-      lines.push(
-        chalk.gray("Note: Attribute value removals may fail if values are in use by products")
-      );
+      lines.push(chalk.bold.red("Deploy removes from Saleor:"));
+      for (const line of formatDeployRemovals(removals)) {
+        lines.push(chalk.red(`  • ${line}`));
+      }
     }
   }
 }

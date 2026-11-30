@@ -12,7 +12,8 @@ UPDATE Products "tee"
   {"field":"variants.TEE-S.channelListings.default-channel.price","currentValue":10,"desiredValue":12,"description":"variants.TEE-S.channelListings.default-channel.price: 10 → 12"}
   {"field":"variants.TEE-L","desiredValue":{"name":"L","sku":"TEE-L","attributes":{"Size":"L"},"channelListings":[{"channel":"default-channel","price":11}]},"description":"variants.TEE-L: added"}
   {"field":"variants.TEE-M","currentValue":{"name":"M","sku":"TEE-M","weight":1,"attributes":{"Size":"M"},"channelListings":[{"channel":"default-channel","price":10}]},"description":"variants.TEE-M: only in Saleor"}
-  {"field":"media","currentValue":[{"externalUrl":"https://example.com/tee.png","alt":"Tee"}],"desiredValue":[{"externalUrl":"https://example.com/tee-2.png"}],"description":"media: [{\"externalUrl\":\"https://example.com/tee.png\",\"alt\":\"Tee\"}] → [{\"externalUrl\":\"https://example.com/tee-2.png\"}]"}
+  {"field":"media.https://example.com/tee-2.png","desiredValue":{"externalUrl":"https://example.com/tee-2.png"},"description":"media.https://example.com/tee-2.png: added"}
+  {"field":"media.https://example.com/tee.png","currentValue":{"externalUrl":"https://example.com/tee.png","alt":"Tee"},"description":"media.https://example.com/tee.png: only in Saleor"}
 CREATE Products "hoodie"
 
 ===== deploy preview =====
@@ -32,7 +33,7 @@ CREATE Products "hoodie"
     │ variants.TEE-S.attributes.Size: "S" → "Small"
     │ variants.TEE-S.channelListings.default-channel.price: 10 → 12
     │ variants: added TEE-L; only in Saleor TEE-M
-    │ media: [{"externalUrl":"https://example.com/tee.png","alt":"Tee"}] → [{"externalUrl":"https://example.com/tee-2.png"}]
+    │ media: added https://example.com/tee-2.png; only in Saleor https://example.com/tee.png
 
   ➕ Create: "hoodie"
     │ slug: hoodie
@@ -44,6 +45,9 @@ CREATE Products "hoodie"
 📈 Summary
 ──────────
 Total: 2 changes (1 to create, 1 to update)
+
+Deploy removes from Saleor:
+  • Products "tee" › media: https://example.com/tee.png
 
 ===== diff =====
 📊 Configuration Diff Results
@@ -64,7 +68,7 @@ The following changes would be applied to reconcile Saleor with your local confi
     │ variants.TEE-S.attributes.Size: "S" → "Small"
     │ variants.TEE-S.channelListings.default-channel.price: 10 → 12
     │ variants: added TEE-L; only in Saleor TEE-M
-    │ media: [{"externalUrl":"https://example.com/tee.png","alt":"Tee"}] → [{"externalUrl":"https://example.com/tee-2.png"}]
+    │ media: added https://example.com/tee-2.png; only in Saleor https://example.com/tee.png
 
   ➕ Create: "hoodie"
     │ productType: Apparel
@@ -133,7 +137,8 @@ UPDATE Products "tee"
   {"field":"variants.TEE-S.channelListings.default-channel.price","currentValue":12,"desiredValue":10,"description":"variants.TEE-S.channelListings.default-channel.price: 12 → 10"}
   {"field":"variants.TEE-M","desiredValue":{"name":"M","sku":"TEE-M","weight":1,"attributes":{"Size":"M"},"channelListings":[{"channel":"default-channel","price":10}]},"description":"variants.TEE-M: added"}
   {"field":"variants.TEE-L","currentValue":{"name":"L","sku":"TEE-L","attributes":{"Size":"L"},"channelListings":[{"channel":"default-channel","price":11}]},"description":"variants.TEE-L: removed"}
-  {"field":"media","currentValue":[{"externalUrl":"https://example.com/tee-2.png"}],"desiredValue":[{"externalUrl":"https://example.com/tee.png","alt":"Tee"}],"description":"media: [{\"externalUrl\":\"https://example.com/tee-2.png\"}] → [{\"externalUrl\":\"https://example.com/tee.png\",\"alt\":\"Tee\"}]"}
+  {"field":"media.https://example.com/tee.png","desiredValue":{"externalUrl":"https://example.com/tee.png","alt":"Tee"},"description":"media.https://example.com/tee.png: added"}
+  {"field":"media.https://example.com/tee-2.png","currentValue":{"externalUrl":"https://example.com/tee-2.png"},"description":"media.https://example.com/tee-2.png: removed"}
 DELETE Products "hoodie"
 
 ===== introspect preview =====
@@ -156,7 +161,7 @@ when pulling the current state from Saleor:
     │ variants.TEE-S.attributes.Size: "Small" → "S"
     │ variants.TEE-S.channelListings.default-channel.price: 12 → 10
     │ variants: added TEE-M; removed TEE-L
-    │ media: [{"externalUrl":"https://example.com/tee-2.png"}] → [{"externalUrl":"https://example.com/tee.png","alt":"Tee"}]
+    │ media: added https://example.com/tee.png; removed https://example.com/tee-2.png
 
   ➖ Will be removed: "hoodie" (not present on Saleor)
 

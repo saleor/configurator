@@ -29,6 +29,9 @@ UPDATE Shipping Zones "Europe"
 ──────────
 Total: 1 change (1 to update)
 
+Deploy removes from Saleor:
+  • Shipping Zones "Europe" › shippingMethods: Express
+
 ===== diff =====
 📊 Configuration Diff Results
 ══════════════════════════════════════════════════
