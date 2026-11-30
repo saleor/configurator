@@ -136,7 +136,7 @@ pnpm dev introspect
 
 [`.claude/CLAUDE.md`](.claude/CLAUDE.md) lists the checks CI runs and the end-to-end round trip against a sandbox. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps the code.
 
-Every pull request needs a changeset (`pnpm changeset`) or the `skip changeset` label. Fixes for the current Saleor target are patch changesets. Moving to the next Saleor minor updates `package.json#saleor.schemaVersion` and is a minor changeset. Releases are published from `main` by the release workflow; see [PUBLISHING.md](PUBLISHING.md).
+Every pull request needs a changeset (`pnpm changeset`) or the `skip changeset` label. Every change for the current Saleor target is a patch changeset, new features included. Moving to the next Saleor minor updates `package.json#saleor.schemaVersion` and is a minor changeset. Releases are published from `main` by the release workflow; see [PUBLISHING.md](PUBLISHING.md).
 
 ## License
 
