@@ -275,6 +275,44 @@ describe("ShippingZoneService", () => {
     });
   });
 
+  describe("warehouse and channel assignments", () => {
+    const updateZone = async (input: ShippingZoneInput) => {
+      const mockOperations = {
+        getShippingZones: vi.fn().mockResolvedValue([mockShippingZone]),
+        getShippingZone: vi.fn().mockResolvedValue(mockShippingZone),
+        createShippingZone: vi.fn(),
+        updateShippingZone: vi.fn().mockResolvedValue(mockShippingZone),
+        createShippingMethod: vi.fn(),
+        updateShippingMethod: vi.fn().mockResolvedValue(mockShippingMethod),
+        deleteShippingMethod: vi.fn(),
+        updateShippingMethodChannelListing: vi.fn(),
+      };
+      const service = new ShippingZoneService(
+        mockOperations,
+        createMockWarehouseOperations(),
+        createMockChannelOperations(),
+        new MetadataService({ updateMetadata: vi.fn() })
+      );
+      await service.getOrCreateShippingZone(input);
+      return mockOperations.updateShippingZone.mock.calls[0][1];
+    };
+
+    it("keeps the zone's warehouses and channels when the config leaves them out", async () => {
+      const { warehouses: _w, channels: _c, ...input } = mockShippingZoneInput;
+
+      const update = await updateZone(input);
+
+      expect(update).not.toHaveProperty("removeWarehouses");
+      expect(update).not.toHaveProperty("removeChannels");
+    });
+
+    it("removes every warehouse and channel when the config lists none", async () => {
+      const update = await updateZone({ ...mockShippingZoneInput, warehouses: [], channels: [] });
+
+      expect(update).toMatchObject({ removeWarehouses: ["w1"], removeChannels: ["c1"] });
+    });
+  });
+
   describe("syncShippingMethods", () => {
     it("should create new shipping methods", async () => {
       const mockOperations = {
