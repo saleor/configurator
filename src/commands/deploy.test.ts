@@ -33,7 +33,9 @@ vi.mock("../core/deployment");
 vi.mock("../core/deployment/enhanced-pipeline", () => ({
   executeEnhancedDeployment: vi.fn(),
 }));
-vi.mock("../core/deployment/results", () => ({
+vi.mock("../core/deployment/results", async (importOriginal) => ({
+  listDeploymentFailures: (await importOriginal<typeof import("../core/deployment/results")>())
+    .listDeploymentFailures,
   DeploymentResultFormatter: vi.fn(() => ({
     format: vi.fn().mockReturnValue("Mock deployment result"),
   })),

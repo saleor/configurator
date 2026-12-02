@@ -31,7 +31,11 @@ import {
   pruneOldReports,
   resolveReportPath,
 } from "../core/deployment/report-storage";
-import { type DeploymentResult, DeploymentResultFormatter } from "../core/deployment/results";
+import {
+  type DeploymentResult,
+  DeploymentResultFormatter,
+  listDeploymentFailures,
+} from "../core/deployment/results";
 import { countAppliedChanges, type DiffSummary } from "../core/diff";
 import { DeployDiffFormatter } from "../core/diff/formatters";
 import {
@@ -566,16 +570,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     deployment: { result: DeploymentResult; exitCode: number; reportPath: string | undefined }
   ): void {
     const stages = deployment.result.stages ?? [];
-    const errors: EnvelopeError[] = stages.flatMap((stage) => [
-      ...(stage.error ? [{ stage: stage.name, message: stage.error }] : []),
-      ...(stage.entities ?? [])
-        .filter((entity) => !entity.success)
-        .map((entity) => ({
-          stage: stage.name,
-          entity: entity.name,
-          message: entity.error ?? `Failed to ${entity.operation} ${entity.name}`,
-        })),
-    ]);
+    const errors: EnvelopeError[] = listDeploymentFailures(deployment.result);
 
     outputEnvelope(
       buildEnvelope({

@@ -61,6 +61,7 @@ warehouses:
       city: New York
       postalCode: "10001"
       country: US
+      countryArea: NY
     shippingZones:
       - US Domestic
 
