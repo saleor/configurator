@@ -22,7 +22,7 @@ on:
 
   # Also trigger after successful staging deployment. Only runs of the staging
   # workflow on main start it, and it checks out main, never pull request code.
-  workflow_run: # zizmor: ignore[dangerous-triggers]
+  workflow_run:
     workflows: ["Deploy to Staging"]
     types:
       - completed
