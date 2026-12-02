@@ -1,5 +1,12 @@
 # saleor-configurator
 
+## 3.23.7
+
+### Patch Changes
+
+- 5332335: `recipe apply` now deploys every section of a recipe. It used to skip warehouses and shipping zones, so `click-and-collect`, `custom-shipping` and `multi-region` reported success without creating them. It now runs the same stages as `deploy`, prints the stage results, and exits with code 5 when some of them fail. The preview counts only changes it will apply, and entities that exist only in Saleor no longer count as changes.
+- 0cc256f: The New York warehouses in the `click-and-collect` and `multi-region` recipes now include their state (`countryArea: NY`), which Saleor requires for US addresses.
+
 ## 3.23.6
 
 ### Patch Changes
