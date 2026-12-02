@@ -1322,6 +1322,7 @@ async function cmdRecord(argv: string[]) {
     "keys",
     "tape",
     "wait",
+    "timeout",
     "feature",
     "as",
     "line",
@@ -1330,6 +1331,7 @@ async function cmdRecord(argv: string[]) {
   const state = currentState();
   const served = pickServed(state, flags.as);
   const name = typeof flags.name === "string" ? flags.name : "terminal";
+  const timeout = typeof flags.timeout === "string" ? flags.timeout : "600s";
   if (args.length && typeof flags.line === "string")
     die("Pass either CLI arguments or --line, not both.");
   if (sh("which", ["vhs"], { allowFail: true }).status !== 0)
@@ -1378,10 +1380,12 @@ async function cmdRecord(argv: string[]) {
     `Type ${vhsString(`cd ${path.join(state.runDir, "work")} && clear`)}`,
     "Enter",
     "Show",
-    typed
-      ? `Type ${vhsString(typed)}\nEnter\nSleep ${typeof flags.wait === "string" ? flags.wait : "8s"}`
-      : "",
+    typed ? `Type ${vhsString(typed)}\nEnter` : "",
+    // Before answering prompts, give the command a fixed time to reach the first one.
+    keyLines.length ? `Sleep ${typeof flags.wait === "string" ? flags.wait : "8s"}` : "",
     ...keyLines,
+    // The recording ends once the shell prompt (`> `) is back, so the last frame shows the output.
+    typed ? `Wait@${timeout}` : "",
     tapeBody,
     "Sleep 2s",
   ]
@@ -1392,6 +1396,10 @@ async function cmdRecord(argv: string[]) {
   log(`recording ${name} with vhs`);
   const result = sh("vhs", [tapeFile], { allowFail: true, timeoutMs: 20 * 60_000 });
   fs.rmSync(tapeFile); // holds the token
+  if (!result.ok && /timeout waiting/.test(result.err))
+    die(
+      `The command didn't finish within --timeout ${timeout}: raise it, or answer its prompts with --keys.`
+    );
   if (!result.ok) die(`vhs failed (harness blocked):\n${result.err.slice(-1500)}`);
   // vhs's Screenshot is unreliable; the last frame of the gif is what the user saw at the end.
   sh("ffmpeg", [
@@ -1512,11 +1520,13 @@ const USAGE = `verify-configurator <command>
   upgrade                         old release's file → checkout validate, diff, deploy, introspect
   gql '<query>' [--vars json] [--feature id]
                                   independent read with the app token
-  record --name <n> [--as checkout|from] [--keys a,b] [--tape file] [--wait 8s] [--feature id]
+  record --name <n> [--as checkout|from] [--keys a,b] [--tape file] [--wait 8s] [--timeout 600s]
+         [--feature id]
          [--line '<shell line>' | [--] <args>]
                                   record the CLI in a real terminal (vhs): gif + png.
                                   --line types a shell line as is, e.g. 'configurator diff | grep -v x'
-                                  (the URL and token come from the environment)
+                                  (the URL and token come from the environment). Ends when the
+                                  shell prompt is back (--timeout); --wait pauses before --keys
   scenario <id> <passed|failed|blocked> --feature <f> [--note] [--evidence a,b]
   report                          scenarios, evidence, stale checks, unexercised features
   down                            remove run-prefixed objects and release the lock; evidence stays`;
