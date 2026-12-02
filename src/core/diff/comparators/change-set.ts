@@ -1,3 +1,4 @@
+import { matchLists } from "../../../lib/utils/match-lists";
 import { diffMetadata, readConfigMetadata } from "../../../modules/metadata/metadata";
 import { type DiffDirection, describeChange } from "../render-change";
 import type { DiffChange, DiffChangeKind, DiffOptions } from "../types";
@@ -98,23 +99,14 @@ export class ChangeSet {
     current: readonly string[],
     deployRemoves: boolean
   ): void {
-    const desiredSet = new Set(desired);
-    const currentSet = new Set(current);
-    for (const member of desiredSet) {
-      if (!currentSet.has(member)) {
-        this.record([segment, member], { kind: "added", current: undefined, desired: member });
-      }
-    }
-    for (const member of currentSet) {
-      if (!desiredSet.has(member)) {
-        this.record([segment, member], {
-          kind: "removed",
-          current: member,
-          desired: undefined,
-          deployRemoves,
-        });
-      }
-    }
+    this.members(
+      segment,
+      [...new Set(desired)],
+      [...new Set(current)],
+      (member) => member,
+      () => {},
+      deployRemoves
+    );
   }
 
   /**
@@ -129,25 +121,21 @@ export class ChangeSet {
     compare: (changes: ChangeSet, desired: T, current: T) => void,
     deployRemoves: boolean
   ): void {
-    const currentByKey = new Map(current.map((item) => [key(item), item]));
-    const desiredKeys = new Set(desired.map(key));
-    for (const item of desired) {
-      const existing = currentByKey.get(key(item));
+    const lists = matchLists(desired, current, key);
+    for (const { desired: item, current: existing } of lists.desired) {
       if (existing === undefined) {
         this.record([segment, key(item)], { kind: "added", current: undefined, desired: item });
       } else {
         compare(this.at(segment, key(item)), item, existing);
       }
     }
-    for (const item of current) {
-      if (!desiredKeys.has(key(item))) {
-        this.record([segment, key(item)], {
-          kind: "removed",
-          current: item,
-          desired: undefined,
-          deployRemoves,
-        });
-      }
+    for (const item of lists.removed) {
+      this.record([segment, key(item)], {
+        kind: "removed",
+        current: item,
+        desired: undefined,
+        deployRemoves,
+      });
     }
   }
 
