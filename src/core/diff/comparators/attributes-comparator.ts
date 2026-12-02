@@ -1,6 +1,6 @@
 import type { FullAttribute } from "../../../modules/config/schema/attribute.schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { EntityType } from "../types";
-import { DEPLOY_KEEPS } from "./change-set";
 import { type EntityComparator, entityComparator } from "./entity-comparator";
 
 const isReferenceType = (inputType: string) =>
@@ -59,7 +59,7 @@ export function attributesComparator(
               kind: "removed",
               current: name,
               desired: null,
-              ...DEPLOY_KEEPS,
+              deployRemoves: DEPLOY_REMOVES.attribute.values,
             });
           }
         }

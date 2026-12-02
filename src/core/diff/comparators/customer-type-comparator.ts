@@ -1,4 +1,5 @@
 import type { CustomerTypeInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import { compareAssignedAttributes } from "./attribute-references";
 import { entityComparator } from "./entity-comparator";
 
@@ -15,6 +16,11 @@ export const customerTypeComparator = entityComparator<CustomerTypeInput>({
     changes.value("name", desired.name, current.name);
     // Default to false: the schema defaults it, and Saleor always reports a boolean.
     changes.value("isDefault", desired.isDefault ?? false, current.isDefault ?? false);
-    compareAssignedAttributes(changes, desired.attributes ?? [], current.attributes ?? []);
+    compareAssignedAttributes(
+      changes,
+      desired.attributes ?? [],
+      current.attributes ?? [],
+      DEPLOY_REMOVES.customerType.attributes
+    );
   },
 });

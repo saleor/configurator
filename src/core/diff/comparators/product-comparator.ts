@@ -1,5 +1,6 @@
 import type { ProductVariantInput, SaleorConfig } from "../../../modules/config/schema/schema";
-import { type ChangeSet, DEPLOY_KEEPS, DEPLOY_REMOVES } from "./change-set";
+import { DEPLOY_REMOVES } from "../deploy-removes";
+import type { ChangeSet } from "./change-set";
 import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
 import { entityComparator } from "./entity-comparator";
 import { isUnmanagedField, withoutUnmanagedFields } from "./field-comparison";
@@ -118,7 +119,7 @@ function compareChannelListings(
         kind: "removed",
         current: currentListing,
         desired: undefined,
-        ...DEPLOY_KEEPS,
+        deployRemoves: DEPLOY_REMOVES.product.channelListings,
       });
     } else if (desiredListing && !currentListing) {
       changes.record(["channels", channel], {
@@ -153,7 +154,7 @@ function compareVariants(changes: ChangeSet, desired: ProductEntity, current: Pr
         kind: "removed",
         current: currentVariant,
         desired: undefined,
-        ...DEPLOY_KEEPS,
+        deployRemoves: DEPLOY_REMOVES.product.variants,
       });
     } else if (desiredVariant && !currentVariant) {
       changes.record(["variants", sku], {
@@ -214,7 +215,7 @@ function compareVariant(
         kind: "removed",
         current: currentListing,
         desired: desiredListing,
-        ...DEPLOY_KEEPS,
+        deployRemoves: DEPLOY_REMOVES.variant.channelListings,
       });
     }
   }
@@ -264,8 +265,7 @@ export const productComparator = entityComparator<ProductEntity>({
         (item) => item.externalUrl,
         (mediaChanges, desiredItem, currentItem) =>
           mediaChanges.value("alt", desiredItem.alt ?? "", currentItem.alt ?? ""),
-        // Deploy replaces a product's media with the config's list.
-        DEPLOY_REMOVES
+        DEPLOY_REMOVES.product.media
       );
     }
   },

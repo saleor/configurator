@@ -1,5 +1,6 @@
 import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/config/schema/schema";
-import { type ChangeSet, DEPLOY_KEEPS, DEPLOY_REMOVES } from "./change-set";
+import { DEPLOY_REMOVES } from "../deploy-removes";
+import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 interface NormalizedChannelListing {
@@ -73,11 +74,10 @@ function compareShippingMethods(
         (listing) => listing.channel,
         (listingChanges, desiredListing, currentListing) =>
           listingChanges.fields({ ...desiredListing }, { ...currentListing }),
-        // Deploy only adds and updates a method's prices; removing the zone's channel drops them.
-        DEPLOY_KEEPS
+        DEPLOY_REMOVES.shippingMethod.channelListings
       );
     },
-    DEPLOY_REMOVES
+    DEPLOY_REMOVES.shippingZone.shippingMethods
   );
 }
 
@@ -96,17 +96,27 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     changes.value("description", desired.description, current.description);
     changes.value("default", desired.default ?? false, current.default);
 
-    changes.set("countries", sorted(desired.countries), sorted(current.countries), DEPLOY_REMOVES);
+    changes.set(
+      "countries",
+      sorted(desired.countries),
+      sorted(current.countries),
+      DEPLOY_REMOVES.shippingZone.countries
+    );
     if (changes.manages(desired.warehouses)) {
       changes.set(
         "warehouses",
         sorted(desired.warehouses),
         sorted(current.warehouses),
-        DEPLOY_REMOVES
+        DEPLOY_REMOVES.shippingZone.warehouses
       );
     }
     if (changes.manages(desired.channels)) {
-      changes.set("channels", sorted(desired.channels), sorted(current.channels), DEPLOY_REMOVES);
+      changes.set(
+        "channels",
+        sorted(desired.channels),
+        sorted(current.channels),
+        DEPLOY_REMOVES.shippingZone.channels
+      );
     }
     if (changes.manages(desired.shippingMethods)) {
       compareShippingMethods(changes, desired.shippingMethods, current.shippingMethods);

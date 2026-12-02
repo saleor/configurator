@@ -1,5 +1,5 @@
 import type { AttributeInput } from "../../../modules/config/schema/attribute.schema";
-import { type ChangeSet, DEPLOY_KEEPS } from "./change-set";
+import type { ChangeSet } from "./change-set";
 
 /** The attribute's name, whether it is defined inline (`name`) or referenced (`attribute`). */
 function attributeName(attribute: AttributeInput): string {
@@ -13,7 +13,8 @@ function attributeName(attribute: AttributeInput): string {
 export function compareAssignedAttributes(
   changes: ChangeSet,
   desired: readonly AttributeInput[],
-  current: readonly AttributeInput[]
+  current: readonly AttributeInput[],
+  deployRemoves: boolean
 ): void {
   const desiredNames = new Set(desired.map(attributeName));
   const currentNames = new Set(current.map(attributeName));
@@ -28,7 +29,7 @@ export function compareAssignedAttributes(
         kind: "removed",
         current: name,
         desired: null,
-        ...DEPLOY_KEEPS,
+        deployRemoves,
       });
     }
   }

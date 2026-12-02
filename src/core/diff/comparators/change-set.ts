@@ -14,22 +14,13 @@ interface ValueOptions {
   readonly equals?: (a: unknown, b: unknown) => boolean;
 }
 
-/** Whether deploy deletes from Saleor the members a list comparison reports as removed. */
-interface RemovalPolicy {
-  readonly deployRemoves: boolean;
-}
-
-/** Deploy deletes members that only Saleor has, e.g. menu items missing from the config. */
-export const DEPLOY_REMOVES: RemovalPolicy = { deployRemoves: true };
-/** Deploy leaves members that only Saleor has in place, e.g. attribute values. */
-export const DEPLOY_KEEPS: RemovalPolicy = { deployRemoves: false };
-
 type RecordedChange = {
   readonly current: unknown;
   readonly desired: unknown;
 } & (
   | { readonly kind?: Exclude<DiffChangeKind, "removed"> }
-  | ({ readonly kind: "removed" } & RemovalPolicy)
+  /** `deployRemoves`: whether deploy deletes the member from Saleor; see `DEPLOY_REMOVES`. */
+  | { readonly kind: "removed"; readonly deployRemoves: boolean }
 );
 
 /**
@@ -105,7 +96,7 @@ export class ChangeSet {
     segment: string,
     desired: readonly string[],
     current: readonly string[],
-    removal: RemovalPolicy
+    deployRemoves: boolean
   ): void {
     const desiredSet = new Set(desired);
     const currentSet = new Set(current);
@@ -120,7 +111,7 @@ export class ChangeSet {
           kind: "removed",
           current: member,
           desired: undefined,
-          ...removal,
+          deployRemoves,
         });
       }
     }
@@ -136,7 +127,7 @@ export class ChangeSet {
     current: readonly T[],
     key: (item: T) => string,
     compare: (changes: ChangeSet, desired: T, current: T) => void,
-    removal: RemovalPolicy
+    deployRemoves: boolean
   ): void {
     const currentByKey = new Map(current.map((item) => [key(item), item]));
     const desiredKeys = new Set(desired.map(key));
@@ -154,7 +145,7 @@ export class ChangeSet {
           kind: "removed",
           current: item,
           desired: undefined,
-          ...removal,
+          deployRemoves,
         });
       }
     }

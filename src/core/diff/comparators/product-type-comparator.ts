@@ -1,6 +1,7 @@
 import type { AttributeInput } from "../../../modules/config/schema/attribute.schema";
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
-import { type ChangeSet, DEPLOY_KEEPS } from "./change-set";
+import { DEPLOY_REMOVES } from "../deploy-removes";
+import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 type ProductTypeEntity = NonNullable<SaleorConfig["productTypes"]>[number];
@@ -83,7 +84,7 @@ function compareAttributes(
         kind: "removed",
         current: name,
         desired: null,
-        ...DEPLOY_KEEPS,
+        deployRemoves: DEPLOY_REMOVES.productType.attributes,
       });
     }
   }

@@ -1,5 +1,6 @@
 import type { WarehouseInput } from "../../../modules/config/schema/schema";
-import { type ChangeSet, DEPLOY_KEEPS } from "./change-set";
+import { DEPLOY_REMOVES } from "../deploy-removes";
+import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
 const ADDRESS_FIELDS = [
@@ -85,12 +86,11 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
     compareAddresses(changes, desired.address, current.address);
 
     if (changes.manages(desired.shippingZones)) {
-      // Deploy never writes a warehouse's shipping zones; zones list their warehouses instead.
       changes.set(
         "shippingZones",
         shippingZoneNames(desired),
         shippingZoneNames(current),
-        DEPLOY_KEEPS
+        DEPLOY_REMOVES.warehouse.shippingZones
       );
     }
 
