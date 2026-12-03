@@ -15,11 +15,14 @@ interface ValueOptions {
   readonly equals?: (a: unknown, b: unknown) => boolean;
 }
 
-interface RecordedChange {
-  readonly kind?: DiffChangeKind;
+type RecordedChange = {
   readonly current: unknown;
   readonly desired: unknown;
-}
+} & (
+  | { readonly kind?: Exclude<DiffChangeKind, "removed"> }
+  /** `deployRemoves`: whether deploy deletes the member from Saleor; see `DEPLOY_REMOVES`. */
+  | { readonly kind: "removed"; readonly deployRemoves: boolean }
+);
 
 /**
  * Collects the changes for one entity. Every change carries the path from the entity to the
@@ -51,6 +54,7 @@ export class ChangeSet {
       kind: change.kind ?? "changed",
       currentValue: change.current,
       desiredValue: change.desired,
+      ...(change.kind === "removed" ? { deployRemoves: change.deployRemoves } : {}),
     };
     this.sink.push({
       ...recorded,
@@ -89,13 +93,19 @@ export class ChangeSet {
   }
 
   /** Records members of an unordered list that only one side has, e.g. `countries.SE: added`. */
-  set(segment: string, desired: readonly string[], current: readonly string[]): void {
+  set(
+    segment: string,
+    desired: readonly string[],
+    current: readonly string[],
+    deployRemoves: boolean
+  ): void {
     this.members(
       segment,
       [...new Set(desired)],
       [...new Set(current)],
       (member) => member,
-      () => {}
+      () => {},
+      deployRemoves
     );
   }
 
@@ -108,7 +118,8 @@ export class ChangeSet {
     desired: readonly T[],
     current: readonly T[],
     key: (item: T) => string,
-    compare: (changes: ChangeSet, desired: T, current: T) => void
+    compare: (changes: ChangeSet, desired: T, current: T) => void,
+    deployRemoves: boolean
   ): void {
     const lists = matchLists(desired, current, key);
     for (const { desired: item, current: existing } of lists.desired) {
@@ -119,7 +130,12 @@ export class ChangeSet {
       }
     }
     for (const item of lists.removed) {
-      this.record([segment, key(item)], { kind: "removed", current: item, desired: undefined });
+      this.record([segment, key(item)], {
+        kind: "removed",
+        current: item,
+        desired: undefined,
+        deployRemoves,
+      });
     }
   }
 

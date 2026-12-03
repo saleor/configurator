@@ -4,8 +4,10 @@ export {
   countAppliedChanges,
   filterDiffByEntityType,
   filterDiffByOperation,
+  formatDeployRemovals,
   hasDiffChanges,
   hasSafeDiffChangesOnly,
+  listDeployRemovals,
 } from "./diff-operations";
 // Main formatter functions
 export { formatDiff, formatDiffSummary } from "./formatter";

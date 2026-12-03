@@ -36,7 +36,12 @@ import {
   DeploymentResultFormatter,
   listDeploymentFailures,
 } from "../core/deployment/results";
-import { countAppliedChanges, type DiffSummary } from "../core/diff";
+import {
+  countAppliedChanges,
+  type DiffSummary,
+  formatDeployRemovals,
+  listDeployRemovals,
+} from "../core/diff";
 import { DeployDiffFormatter } from "../core/diff/formatters";
 import {
   ConfigurationLoadError,
@@ -210,47 +215,20 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     );
   }
 
-  private formatDestructiveOperationsWarning(summary: DiffSummary): string {
-    const attributeValueRemovals = summary.results.filter(
-      (r) =>
-        r.operation === "UPDATE" &&
-        r.changes?.some((c) => c.field.includes("values") && c.currentValue && !c.desiredValue)
-    );
-
-    if (attributeValueRemovals.length === 0) {
-      return "";
-    }
-
-    const lines: string[] = [];
-
-    if (attributeValueRemovals.length > 0) {
-      lines.push("\nAttribute values will be removed (if not in use):");
-      for (const result of attributeValueRemovals) {
-        if (!result.changes) continue;
-        const removals = result.changes.filter(
-          (c) => c.field.includes("values") && c.currentValue && !c.desiredValue
-        );
-        if (removals.length > 0) {
-          lines.push(`• ${result.entityName}: ${removals.map((r) => r.currentValue).join(", ")}`);
-        }
-      }
-    }
-
-    return lines.join("\n");
-  }
-
   private async confirmDeployment(summary: DiffSummary, useJson: boolean): Promise<boolean> {
     if (isNonInteractiveEnvironment()) return true;
 
-    // Entities only in Saleor are never removed; removing attribute values is the only
-    // destructive change deploy makes.
-    const warningMessage = this.formatDestructiveOperationsWarning(summary);
-    if (warningMessage) {
-      if (!useJson) this.console.warn(warningMessage);
-
+    // Entities only in Saleor are never deleted, but deploy removes members of lists it
+    // manages (shipping methods, menu items, media). The preview lists them; confirming
+    // them defaults to no.
+    const removals = listDeployRemovals(summary);
+    if (removals.length > 0) {
+      const count = removals.reduce((total, removal) => total + removal.members.length, 0);
       return await confirmAction(
-        "Are you sure you want to continue? This action cannot be undone.",
-        useJson ? warningMessage || "This will modify your production environment." : undefined,
+        `Deploy removes ${count} ${count === 1 ? "item" : "items"} from Saleor. This cannot be undone. Continue?`,
+        useJson
+          ? ["Deploy removes from Saleor:", ...formatDeployRemovals(removals)].join("\n")
+          : undefined,
         false,
         useJson
       );

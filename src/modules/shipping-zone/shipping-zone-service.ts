@@ -1,3 +1,4 @@
+import { DEPLOY_REMOVES } from "../../core/diff/deploy-removes";
 import { logger } from "../../lib/logger";
 import { BulkOperationThresholds, DelayConfig } from "../../lib/utils/bulk-operation-constants";
 import { isTransientError } from "../../lib/utils/error-classification";
@@ -171,11 +172,13 @@ export class ShippingZoneService {
   ): Promise<ShippingZoneUpdateInput> {
     const warehouses = assignmentChanges(
       input.warehouses && (await this.resolveWarehouseSlugsToIds(input.warehouses)),
-      currentZone?.warehouses?.map((w) => w.id) ?? []
+      currentZone?.warehouses?.map((w) => w.id) ?? [],
+      DEPLOY_REMOVES.shippingZone.warehouses
     );
     const channels = assignmentChanges(
       input.channels && (await this.resolveChannelSlugsToIds(input.channels)),
-      currentZone?.channels?.map((c) => c.id) ?? []
+      currentZone?.channels?.map((c) => c.id) ?? [],
+      DEPLOY_REMOVES.shippingZone.channels
     );
 
     logger.debug("Warehouse/channel assignment changes", {
@@ -446,12 +449,14 @@ export class ShippingZoneService {
       (method) => method.name
     );
 
-    for (const currentMethod of methods.removed) {
-      logger.debug("Deleting shipping method", {
-        id: currentMethod.id,
-        name: currentMethod.name,
-      });
-      await this.repository.deleteShippingMethod(currentMethod.id);
+    if (DEPLOY_REMOVES.shippingZone.shippingMethods) {
+      for (const currentMethod of methods.removed) {
+        logger.debug("Deleting shipping method", {
+          id: currentMethod.id,
+          name: currentMethod.name,
+        });
+        await this.repository.deleteShippingMethod(currentMethod.id);
+      }
     }
 
     for (const { desired: desiredMethod, current: currentMethod } of methods.desired) {
@@ -551,12 +556,13 @@ export class ShippingZoneService {
 /** IDs to add and remove so `current` matches `desired`; nothing when `desired` is undefined. */
 function assignmentChanges(
   desired: readonly string[] | undefined,
-  current: readonly string[]
+  current: readonly string[],
+  deployRemoves: boolean
 ): { add: string[]; remove: string[] } {
   const lists = matchLists(desired, current, (id) => id);
   return {
     add: lists.desired.filter((id) => id.current === undefined).map((id) => id.desired),
-    remove: [...lists.removed],
+    remove: deployRemoves ? [...lists.removed] : [],
   };
 }
 

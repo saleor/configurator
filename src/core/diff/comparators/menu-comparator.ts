@@ -1,4 +1,5 @@
 import type { MenuInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
@@ -32,6 +33,7 @@ function compareMenuItems(
         kind: "removed",
         current: item.name,
         desired: null,
+        deployRemoves: DEPLOY_REMOVES.menu.items,
       });
     }
   }

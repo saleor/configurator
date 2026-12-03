@@ -309,12 +309,19 @@ describe("ProductComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].operation).toBe("UPDATE");
-      const mediaChange = results[0].changes?.find((change) => change.field === "media");
-      expect(mediaChange).toBeDefined();
-      expect(mediaChange?.desiredValue).toEqual([
-        { externalUrl: "https://cdn.example.com/detail.jpg", alt: undefined },
-        { externalUrl: "https://cdn.example.com/product.jpg", alt: "Updated alt" },
-      ]);
+      expect(results[0].changes).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: ["media", "https://cdn.example.com/detail.jpg"],
+            kind: "added",
+          }),
+          expect.objectContaining({
+            path: ["media", "https://cdn.example.com/product.jpg", "alt"],
+            currentValue: "Hero",
+            desiredValue: "Updated alt",
+          }),
+        ])
+      );
     });
 
     describe("skipMedia option", () => {
@@ -376,7 +383,7 @@ describe("ProductComparator", () => {
 
         expect(results).toHaveLength(1);
         expect(results[0].operation).toBe("UPDATE");
-        const mediaChange = results[0].changes?.find((change) => change.field === "media");
+        const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
         expect(mediaChange).toBeDefined();
       });
 
@@ -398,7 +405,7 @@ describe("ProductComparator", () => {
         const results = comparator.compare(local, remote);
 
         expect(results).toHaveLength(1);
-        const mediaChange = results[0].changes?.find((change) => change.field === "media");
+        const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
         expect(mediaChange).toBeDefined();
       });
 
@@ -426,7 +433,7 @@ describe("ProductComparator", () => {
         expect(results[0].changes).toContainEqual(
           expect.objectContaining({ field: "productType" })
         );
-        const mediaChange = results[0].changes?.find((change) => change.field === "media");
+        const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
         expect(mediaChange).toBeUndefined();
       });
     });

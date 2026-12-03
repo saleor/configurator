@@ -1,5 +1,6 @@
 import type { AttributeInput } from "../../../modules/config/schema/attribute.schema";
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
@@ -83,6 +84,7 @@ function compareAttributes(
         kind: "removed",
         current: name,
         desired: null,
+        deployRemoves: DEPLOY_REMOVES.productType.attributes,
       });
     }
   }

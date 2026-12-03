@@ -1,4 +1,5 @@
 import type { ProductVariantInput, SaleorConfig } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
 import { entityComparator } from "./entity-comparator";
@@ -66,20 +67,6 @@ function normalizeMediaArray(
     .sort((a, b) => a.externalUrl.localeCompare(b.externalUrl));
 }
 
-function equalsMedia(
-  local: ReadonlyArray<{ externalUrl: string; alt?: string }>,
-  remote: ReadonlyArray<{ externalUrl: string; alt?: string }>
-): boolean {
-  if (local.length !== remote.length) return false;
-  for (let i = 0; i < local.length; i++) {
-    const l = local[i];
-    const r = remote[i];
-    if (l.externalUrl !== r.externalUrl) return false;
-    if ((l.alt || "") !== (r.alt || "")) return false;
-  }
-  return true;
-}
-
 /** Variants keyed by SKU; of duplicate SKUs, the one with more channel listings wins. */
 function variantsBySku(variants: readonly ProductVariantInput[]): Map<string, ProductVariantInput> {
   const pickRicher = (a: ProductVariantInput, b: ProductVariantInput) => {
@@ -132,6 +119,7 @@ function compareChannelListings(
         kind: "removed",
         current: currentListing,
         desired: undefined,
+        deployRemoves: DEPLOY_REMOVES.product.channelListings,
       });
     } else if (desiredListing && !currentListing) {
       changes.record(["channels", channel], {
@@ -166,6 +154,7 @@ function compareVariants(changes: ChangeSet, desired: ProductEntity, current: Pr
         kind: "removed",
         current: currentVariant,
         desired: undefined,
+        deployRemoves: DEPLOY_REMOVES.product.variants,
       });
     } else if (desiredVariant && !currentVariant) {
       changes.record(["variants", sku], {
@@ -215,11 +204,18 @@ function compareVariant(
           desiredListing,
           withoutUnmanagedFields(currentListing, desiredListing, changes.options)
         );
-    } else {
+    } else if (desiredListing) {
       changes.record(["channelListings", channel], {
-        kind: desiredListing ? "added" : "removed",
+        kind: "added",
         current: currentListing,
         desired: desiredListing,
+      });
+    } else {
+      changes.record(["channelListings", channel], {
+        kind: "removed",
+        current: currentListing,
+        desired: desiredListing,
+        deployRemoves: DEPLOY_REMOVES.variant.channelListings,
       });
     }
   }
@@ -262,14 +258,15 @@ export const productComparator = entityComparator<ProductEntity>({
     compareVariants(changes, desired, current);
 
     if (!(changes.options.skipMedia ?? false) && changes.manages(desired.media)) {
-      const desiredMedia = normalizeMediaArray(desired.media);
-      const currentMedia = normalizeMediaArray(current.media);
-      if (!equalsMedia(desiredMedia, currentMedia)) {
-        changes.record(["media"], {
-          current: currentMedia,
-          desired: desiredMedia,
-        });
-      }
+      changes.members(
+        "media",
+        normalizeMediaArray(desired.media),
+        normalizeMediaArray(current.media),
+        (item) => item.externalUrl,
+        (mediaChanges, desiredItem, currentItem) =>
+          mediaChanges.value("alt", desiredItem.alt ?? "", currentItem.alt ?? ""),
+        DEPLOY_REMOVES.product.media
+      );
     }
   },
 });

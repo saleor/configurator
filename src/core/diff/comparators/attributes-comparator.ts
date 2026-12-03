@@ -1,4 +1,5 @@
 import type { FullAttribute } from "../../../modules/config/schema/attribute.schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { EntityType } from "../types";
 import { type EntityComparator, entityComparator } from "./entity-comparator";
 
@@ -58,6 +59,7 @@ export function attributesComparator(
               kind: "removed",
               current: name,
               desired: null,
+              deployRemoves: DEPLOY_REMOVES.attribute.values,
             });
           }
         }
