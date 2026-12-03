@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
 import { channelComparator } from "./channel-comparator";
+import { collectionComparator } from "./collection-comparator";
+import { menuComparator } from "./menu-comparator";
 import { productComparator } from "./product-comparator";
+import { shippingZoneComparator } from "./shipping-zone-comparator";
 import { shopComparator } from "./shop-comparator";
+import { warehouseComparator } from "./warehouse-comparator";
 
 const deployDirection = { skipUnmanagedFields: true } as const;
 
@@ -152,6 +156,78 @@ describe("fields the config leaves out (deploy direction)", () => {
       currentValue: false,
       desiredValue: true,
     });
+  });
+});
+
+describe("lists the config leaves out (deploy direction)", () => {
+  const zone: NonNullable<SaleorConfig["shippingZones"]>[number] = {
+    name: "EU",
+    default: false,
+    countries: ["DE"],
+    warehouses: ["main"],
+    channels: ["main"],
+    shippingMethods: [{ name: "Standard", type: "PRICE" }],
+  };
+  const warehouse: NonNullable<SaleorConfig["warehouses"]>[number] = {
+    name: "Main",
+    slug: "main",
+    isPrivate: false,
+    clickAndCollectOption: "DISABLED",
+    address: { streetAddress1: "1 Street", city: "BERLIN", country: "DE" },
+    shippingZones: ["EU"],
+  };
+  const collection: NonNullable<SaleorConfig["collections"]>[number] = {
+    name: "Featured",
+    slug: "featured",
+    products: ["tee"],
+  };
+  const menu: NonNullable<SaleorConfig["menus"]>[number] = {
+    name: "Main",
+    slug: "main",
+    items: [{ name: "Home", url: "https://example.com/" }],
+  };
+  const productWithMedia: Product = {
+    ...handWrittenProduct,
+    media: [{ externalUrl: "https://example.com/tee.png" }],
+  };
+
+  const { warehouses: _w, channels: _c, shippingMethods: _m, ...zoneWithoutLists } = zone;
+  const { shippingZones: _z, ...warehouseWithoutZones } = warehouse;
+  const { products: _p, ...collectionWithoutProducts } = collection;
+  const { items: _i, ...menuWithoutItems } = menu;
+  const { media: _media, ...productWithoutMedia } = productWithMedia;
+
+  it.each([
+    [
+      "shipping zone warehouses, channels and methods",
+      () => shippingZoneComparator.compare([zoneWithoutLists], [zone], deployDirection),
+    ],
+    [
+      "warehouse shipping zones",
+      () => warehouseComparator.compare([warehouseWithoutZones], [warehouse], deployDirection),
+    ],
+    [
+      "collection products",
+      () =>
+        collectionComparator.compare([collectionWithoutProducts], [collection], deployDirection),
+    ],
+    ["menu items", () => menuComparator.compare([menuWithoutItems], [menu], deployDirection)],
+    [
+      "product media",
+      () => productComparator.compare([productWithoutMedia], [productWithMedia], deployDirection),
+    ],
+  ])("ignores %s the config omits", (_name, compare) => {
+    expect(compare()).toEqual([]);
+  });
+
+  it("still reports members missing from a list the config declares empty", () => {
+    const results = collectionComparator.compare(
+      [{ ...collection, products: [] }],
+      [collection],
+      deployDirection
+    );
+
+    expect(results[0].changes?.map((c) => c.field)).toEqual(["products.tee"]);
   });
 });
 

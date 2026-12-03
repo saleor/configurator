@@ -84,7 +84,9 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
 
     compareAddresses(changes, desired.address, current.address);
 
-    changes.set("shippingZones", shippingZoneNames(desired), shippingZoneNames(current));
+    if (changes.manages(desired.shippingZones)) {
+      changes.set("shippingZones", shippingZoneNames(desired), shippingZoneNames(current));
+    }
 
     changes.metadata(desired, current);
   },

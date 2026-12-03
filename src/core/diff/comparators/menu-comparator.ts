@@ -78,6 +78,8 @@ export const menuComparator = entityComparator<MenuInput>({
 
   compareFields(changes, desired, current) {
     changes.value("name", desired.name, current.name);
-    compareMenuItems(changes.at("items"), desired.items ?? [], current.items ?? []);
+    if (changes.manages(desired.items)) {
+      compareMenuItems(changes.at("items"), desired.items ?? [], current.items ?? []);
+    }
   },
 });

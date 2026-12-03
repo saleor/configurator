@@ -1,3 +1,4 @@
+import { matchLists } from "../../../lib/utils/match-lists";
 import { diffMetadata, readConfigMetadata } from "../../../modules/metadata/metadata";
 import { type DiffDirection, describeChange } from "../render-change";
 import type { DiffChange, DiffChangeKind, DiffOptions } from "../types";
@@ -75,24 +76,27 @@ export class ChangeSet {
     current: unknown,
     options: ValueOptions = {}
   ): void {
-    if (isUnmanagedField(desired, this.options)) return;
+    if (!this.manages(desired)) return;
     this.value(segment, desired, current, options);
+  }
+
+  /**
+   * Whether the config manages a field: false when it leaves the field out and the comparison
+   * treats absent fields as unmanaged (deploy direction).
+   */
+  manages(desired: unknown): boolean {
+    return !isUnmanagedField(desired, this.options);
   }
 
   /** Records members of an unordered list that only one side has, e.g. `countries.SE: added`. */
   set(segment: string, desired: readonly string[], current: readonly string[]): void {
-    const desiredSet = new Set(desired);
-    const currentSet = new Set(current);
-    for (const member of desiredSet) {
-      if (!currentSet.has(member)) {
-        this.record([segment, member], { kind: "added", current: undefined, desired: member });
-      }
-    }
-    for (const member of currentSet) {
-      if (!desiredSet.has(member)) {
-        this.record([segment, member], { kind: "removed", current: member, desired: undefined });
-      }
-    }
+    this.members(
+      segment,
+      [...new Set(desired)],
+      [...new Set(current)],
+      (member) => member,
+      () => {}
+    );
   }
 
   /**
@@ -106,20 +110,16 @@ export class ChangeSet {
     key: (item: T) => string,
     compare: (changes: ChangeSet, desired: T, current: T) => void
   ): void {
-    const currentByKey = new Map(current.map((item) => [key(item), item]));
-    const desiredKeys = new Set(desired.map(key));
-    for (const item of desired) {
-      const existing = currentByKey.get(key(item));
+    const lists = matchLists(desired, current, key);
+    for (const { desired: item, current: existing } of lists.desired) {
       if (existing === undefined) {
         this.record([segment, key(item)], { kind: "added", current: undefined, desired: item });
       } else {
         compare(this.at(segment, key(item)), item, existing);
       }
     }
-    for (const item of current) {
-      if (!desiredKeys.has(key(item))) {
-        this.record([segment, key(item)], { kind: "removed", current: item, desired: undefined });
-      }
+    for (const item of lists.removed) {
+      this.record([segment, key(item)], { kind: "removed", current: item, desired: undefined });
     }
   }
 

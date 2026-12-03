@@ -94,10 +94,15 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     changes.value("default", desired.default ?? false, current.default);
 
     changes.set("countries", sorted(desired.countries), sorted(current.countries));
-    changes.set("warehouses", sorted(desired.warehouses), sorted(current.warehouses));
-    changes.set("channels", sorted(desired.channels), sorted(current.channels));
-
-    compareShippingMethods(changes, desired.shippingMethods, current.shippingMethods);
+    if (changes.manages(desired.warehouses)) {
+      changes.set("warehouses", sorted(desired.warehouses), sorted(current.warehouses));
+    }
+    if (changes.manages(desired.channels)) {
+      changes.set("channels", sorted(desired.channels), sorted(current.channels));
+    }
+    if (changes.manages(desired.shippingMethods)) {
+      compareShippingMethods(changes, desired.shippingMethods, current.shippingMethods);
+    }
     changes.metadata(desired, current);
 
     const currentMethods = new Map((current.shippingMethods ?? []).map((m) => [m.name, m]));
