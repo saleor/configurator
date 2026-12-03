@@ -2,6 +2,7 @@ import { logger } from "../../lib/logger";
 import { BulkOperationThresholds, DelayConfig } from "../../lib/utils/bulk-operation-constants";
 import { isTransientError } from "../../lib/utils/error-classification";
 import { ServiceErrorWrapper } from "../../lib/utils/error-wrapper";
+import { matchLists } from "../../lib/utils/match-lists";
 import { object } from "../../lib/utils/object";
 import { delay } from "../../lib/utils/resilience";
 import type { ChannelOperations } from "../channel/repository";
@@ -168,7 +169,6 @@ export class ShippingZoneService {
     input: ShippingZoneInput,
     currentZone?: ShippingZone
   ): Promise<ShippingZoneUpdateInput> {
-    // A list the config leaves out is unmanaged: the zone keeps what it has.
     const warehouses = assignmentChanges(
       input.warehouses && (await this.resolveWarehouseSlugsToIds(input.warehouses)),
       currentZone?.warehouses?.map((w) => w.id) ?? []
@@ -439,25 +439,23 @@ export class ShippingZoneService {
       ? desiredMethods.filter((m) => m?.name)
       : [];
 
-    // Create a map of current methods by name for easy lookup
-    const currentMethodsMap = new Map(validCurrentMethods.map((m) => [m.name, m]));
-    const desiredMethodNames = new Set(validDesiredMethods.map((m) => m.name));
+    const methods = matchLists(
+      validDesiredMethods,
+      validCurrentMethods,
+      (method) => method.name,
+      (method) => method.name
+    );
 
-    // Delete methods that are no longer desired
-    for (const currentMethod of validCurrentMethods) {
-      if (!desiredMethodNames.has(currentMethod.name)) {
-        logger.debug("Deleting shipping method", {
-          id: currentMethod.id,
-          name: currentMethod.name,
-        });
-        await this.repository.deleteShippingMethod(currentMethod.id);
-      }
+    for (const currentMethod of methods.removed) {
+      logger.debug("Deleting shipping method", {
+        id: currentMethod.id,
+        name: currentMethod.name,
+      });
+      await this.repository.deleteShippingMethod(currentMethod.id);
     }
 
-    // Create or update methods
-    for (const desiredMethod of validDesiredMethods) {
+    for (const { desired: desiredMethod, current: currentMethod } of methods.desired) {
       this.validateShippingMethodInput(desiredMethod);
-      const currentMethod = currentMethodsMap.get(desiredMethod.name);
       let methodId: string;
 
       if (currentMethod) {
@@ -555,10 +553,10 @@ function assignmentChanges(
   desired: readonly string[] | undefined,
   current: readonly string[]
 ): { add: string[]; remove: string[] } {
-  if (desired === undefined) return { add: [], remove: [] };
+  const lists = matchLists(desired, current, (id) => id);
   return {
-    add: desired.filter((id) => !current.includes(id)),
-    remove: current.filter((id) => !desired.includes(id)),
+    add: lists.desired.filter((id) => id.current === undefined).map((id) => id.desired),
+    remove: [...lists.removed],
   };
 }
 

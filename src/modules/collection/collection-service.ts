@@ -6,6 +6,7 @@ import { logger } from "../../lib/logger";
 import { DelayConfig } from "../../lib/utils/bulk-operation-constants";
 import { processEachInChunks } from "../../lib/utils/chunked-processor";
 import { isTransientError } from "../../lib/utils/error-classification";
+import { matchLists } from "../../lib/utils/match-lists";
 import { object } from "../../lib/utils/object";
 import type { ChannelService } from "../channel/channel-service";
 import { EntityNotFoundError } from "../config/errors";
@@ -267,8 +268,11 @@ export class CollectionService {
     currentProductSlugs: string[]
   ): Promise<string[]> {
     const missingSlugs: string[] = [];
-    const toAdd = desiredProductSlugs.filter((slug) => !currentProductSlugs.includes(slug));
-    const toRemove = currentProductSlugs.filter((slug) => !desiredProductSlugs.includes(slug));
+    const products = matchLists(desiredProductSlugs, currentProductSlugs, (slug) => slug);
+    const toAdd = products.desired
+      .filter((slug) => slug.current === undefined)
+      .map((slug) => slug.desired);
+    const toRemove = products.removed;
 
     if (toAdd.length > 0) {
       logger.debug("Adding products to collection", {
