@@ -1,3 +1,4 @@
+import { DEPLOY_REMOVES } from "../../core/diff/deploy-removes";
 import type {
   CollectionChannelListingUpdateInput,
   PublishableChannelListingInput,
@@ -272,7 +273,7 @@ export class CollectionService {
     const toAdd = products.desired
       .filter((slug) => slug.current === undefined)
       .map((slug) => slug.desired);
-    const toRemove = products.removed;
+    const toRemove = DEPLOY_REMOVES.collection.products ? products.removed : [];
 
     if (toAdd.length > 0) {
       logger.debug("Adding products to collection", {
