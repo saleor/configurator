@@ -1,4 +1,5 @@
 import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
@@ -72,9 +73,11 @@ function compareShippingMethods(
         (currentListings as NormalizedChannelListing[] | undefined) ?? [],
         (listing) => listing.channel,
         (listingChanges, desiredListing, currentListing) =>
-          listingChanges.fields({ ...desiredListing }, { ...currentListing })
+          listingChanges.fields({ ...desiredListing }, { ...currentListing }),
+        DEPLOY_REMOVES.shippingMethod.channelListings
       );
-    }
+    },
+    DEPLOY_REMOVES.shippingZone.shippingMethods
   );
 }
 
@@ -93,12 +96,27 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     changes.value("description", desired.description, current.description);
     changes.value("default", desired.default ?? false, current.default);
 
-    changes.set("countries", sorted(desired.countries), sorted(current.countries));
+    changes.set(
+      "countries",
+      sorted(desired.countries),
+      sorted(current.countries),
+      DEPLOY_REMOVES.shippingZone.countries
+    );
     if (changes.manages(desired.warehouses)) {
-      changes.set("warehouses", sorted(desired.warehouses), sorted(current.warehouses));
+      changes.set(
+        "warehouses",
+        sorted(desired.warehouses),
+        sorted(current.warehouses),
+        DEPLOY_REMOVES.shippingZone.warehouses
+      );
     }
     if (changes.manages(desired.channels)) {
-      changes.set("channels", sorted(desired.channels), sorted(current.channels));
+      changes.set(
+        "channels",
+        sorted(desired.channels),
+        sorted(current.channels),
+        DEPLOY_REMOVES.shippingZone.channels
+      );
     }
     if (changes.manages(desired.shippingMethods)) {
       compareShippingMethods(changes, desired.shippingMethods, current.shippingMethods);

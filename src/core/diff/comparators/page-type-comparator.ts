@@ -1,4 +1,5 @@
 import type { ModelTypeInput, PageTypeInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import { compareAssignedAttributes } from "./attribute-references";
 import { type EntityComparator, entityComparator } from "./entity-comparator";
 import { isUnmanagedField } from "./field-comparison";
@@ -19,7 +20,12 @@ export function pageTypeComparator(entityType: "Page Types" | "Model Types"): En
       const currentAttributes = "attributes" in current ? current.attributes : undefined;
       // Deploy leaves the attributes of a type that doesn't list any as they are.
       if (isUnmanagedField(desiredAttributes, changes.options)) return;
-      compareAssignedAttributes(changes, desiredAttributes ?? [], currentAttributes ?? []);
+      compareAssignedAttributes(
+        changes,
+        desiredAttributes ?? [],
+        currentAttributes ?? [],
+        DEPLOY_REMOVES.pageType.attributes
+      );
     },
   });
 }

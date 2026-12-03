@@ -109,3 +109,46 @@ function recalculateDiffSummary(results: readonly DiffResult[]): DiffSummary {
 export function countAppliedChanges(summary: Pick<DiffSummary, "creates" | "updates">): number {
   return summary.creates + summary.updates;
 }
+
+/** Members deploy deletes from one Saleor entity, grouped by the list they are removed from. */
+interface DeployRemoval {
+  readonly entityType: EntityType;
+  readonly entityName: string;
+  /** The list the members leave, e.g. `shippingMethods` or `items.Shop.children`. */
+  readonly list: string;
+  readonly members: readonly string[];
+}
+
+/**
+ * What deploy deletes inside entities it updates: members of a list that only Saleor has and
+ * that deploy removes (`deployRemoves`), such as shipping methods or menu items.
+ */
+export function listDeployRemovals(summary: Pick<DiffSummary, "results">): DeployRemoval[] {
+  const removals: DeployRemoval[] = [];
+  for (const result of summary.results) {
+    if (result.operation !== "UPDATE") continue;
+    const membersByList = new Map<string, string[]>();
+    for (const change of result.changes ?? []) {
+      if (change.kind !== "removed" || change.deployRemoves !== true) continue;
+      const list = change.path.slice(0, -1).join(".");
+      membersByList.set(list, [...(membersByList.get(list) ?? []), String(change.path.at(-1))]);
+    }
+    for (const [list, members] of membersByList) {
+      removals.push({
+        entityType: result.entityType,
+        entityName: result.entityName,
+        list,
+        members,
+      });
+    }
+  }
+  return removals;
+}
+
+/** One line per list, e.g. `Shipping Zones "EU" › shippingMethods: Express, Standard`. */
+export function formatDeployRemovals(removals: readonly DeployRemoval[]): string[] {
+  return removals.map(
+    (removal) =>
+      `${removal.entityType} "${removal.entityName}" › ${removal.list}: ${removal.members.join(", ")}`
+  );
+}
