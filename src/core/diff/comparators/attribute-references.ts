@@ -13,7 +13,8 @@ function attributeName(attribute: AttributeInput): string {
 export function compareAssignedAttributes(
   changes: ChangeSet,
   desired: readonly AttributeInput[],
-  current: readonly AttributeInput[]
+  current: readonly AttributeInput[],
+  deployRemoves: boolean
 ): void {
   const desiredNames = new Set(desired.map(attributeName));
   const currentNames = new Set(current.map(attributeName));
@@ -24,7 +25,12 @@ export function compareAssignedAttributes(
   }
   for (const name of currentNames) {
     if (!desiredNames.has(name)) {
-      changes.record(["attributes", name], { kind: "removed", current: name, desired: null });
+      changes.record(["attributes", name], {
+        kind: "removed",
+        current: name,
+        desired: null,
+        deployRemoves,
+      });
     }
   }
 }

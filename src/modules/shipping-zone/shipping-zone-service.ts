@@ -1,7 +1,9 @@
+import { DEPLOY_REMOVES } from "../../core/diff/deploy-removes";
 import { logger } from "../../lib/logger";
 import { BulkOperationThresholds, DelayConfig } from "../../lib/utils/bulk-operation-constants";
 import { isTransientError } from "../../lib/utils/error-classification";
 import { ServiceErrorWrapper } from "../../lib/utils/error-wrapper";
+import { matchLists } from "../../lib/utils/match-lists";
 import { object } from "../../lib/utils/object";
 import { delay } from "../../lib/utils/resilience";
 import type { ChannelOperations } from "../channel/repository";
@@ -168,37 +170,21 @@ export class ShippingZoneService {
     input: ShippingZoneInput,
     currentZone?: ShippingZone
   ): Promise<ShippingZoneUpdateInput> {
-    const desiredWarehouseIds = input.warehouses
-      ? await this.resolveWarehouseSlugsToIds(input.warehouses)
-      : [];
-    const desiredChannelIds = input.channels
-      ? await this.resolveChannelSlugsToIds(input.channels)
-      : [];
-
-    // Calculate warehouses to add and remove
-    const currentWarehouseIds = currentZone?.warehouses?.map((w) => w.id) || [];
-    const addWarehouses = desiredWarehouseIds.filter((id) => !currentWarehouseIds.includes(id));
-    const removeWarehouses = currentWarehouseIds.filter((id) => !desiredWarehouseIds.includes(id));
-
-    // Calculate channels to add and remove
-    const currentChannelIds = currentZone?.channels?.map((c) => c.id) || [];
-    const addChannels = desiredChannelIds.filter((id) => !currentChannelIds.includes(id));
-    const removeChannels = currentChannelIds.filter((id) => !desiredChannelIds.includes(id));
+    const warehouses = assignmentChanges(
+      input.warehouses && (await this.resolveWarehouseSlugsToIds(input.warehouses)),
+      currentZone?.warehouses?.map((w) => w.id) ?? [],
+      DEPLOY_REMOVES.shippingZone.warehouses
+    );
+    const channels = assignmentChanges(
+      input.channels && (await this.resolveChannelSlugsToIds(input.channels)),
+      currentZone?.channels?.map((c) => c.id) ?? [],
+      DEPLOY_REMOVES.shippingZone.channels
+    );
 
     logger.debug("Warehouse/channel assignment changes", {
       shippingZone: input.name,
-      warehouses: {
-        desired: input.warehouses,
-        current: currentZone?.warehouses?.map((w) => w.slug) || [],
-        add: addWarehouses,
-        remove: removeWarehouses,
-      },
-      channels: {
-        desired: input.channels,
-        current: currentZone?.channels?.map((c) => c.slug) || [],
-        add: addChannels,
-        remove: removeChannels,
-      },
+      warehouses: { desired: input.warehouses, ...warehouses },
+      channels: { desired: input.channels, ...channels },
     });
 
     return object.filterUndefinedValues({
@@ -206,10 +192,10 @@ export class ShippingZoneService {
       description: input.description,
       countries: input.countries,
       default: input.default,
-      addWarehouses: addWarehouses.length > 0 ? addWarehouses : undefined,
-      removeWarehouses: removeWarehouses.length > 0 ? removeWarehouses : undefined,
-      addChannels: addChannels.length > 0 ? addChannels : undefined,
-      removeChannels: removeChannels.length > 0 ? removeChannels : undefined,
+      addWarehouses: nonEmpty(warehouses.add),
+      removeWarehouses: nonEmpty(warehouses.remove),
+      addChannels: nonEmpty(channels.add),
+      removeChannels: nonEmpty(channels.remove),
     });
   }
 
@@ -456,13 +442,15 @@ export class ShippingZoneService {
       ? desiredMethods.filter((m) => m?.name)
       : [];
 
-    // Create a map of current methods by name for easy lookup
-    const currentMethodsMap = new Map(validCurrentMethods.map((m) => [m.name, m]));
-    const desiredMethodNames = new Set(validDesiredMethods.map((m) => m.name));
+    const methods = matchLists(
+      validDesiredMethods,
+      validCurrentMethods,
+      (method) => method.name,
+      (method) => method.name
+    );
 
-    // Delete methods that are no longer desired
-    for (const currentMethod of validCurrentMethods) {
-      if (!desiredMethodNames.has(currentMethod.name)) {
+    if (DEPLOY_REMOVES.shippingZone.shippingMethods) {
+      for (const currentMethod of methods.removed) {
         logger.debug("Deleting shipping method", {
           id: currentMethod.id,
           name: currentMethod.name,
@@ -471,10 +459,8 @@ export class ShippingZoneService {
       }
     }
 
-    // Create or update methods
-    for (const desiredMethod of validDesiredMethods) {
+    for (const { desired: desiredMethod, current: currentMethod } of methods.desired) {
       this.validateShippingMethodInput(desiredMethod);
-      const currentMethod = currentMethodsMap.get(desiredMethod.name);
       let methodId: string;
 
       if (currentMethod) {
@@ -565,4 +551,21 @@ export class ShippingZoneService {
     });
     return results.successes.map((s) => s.result);
   }
+}
+
+/** IDs to add and remove so `current` matches `desired`; nothing when `desired` is undefined. */
+function assignmentChanges(
+  desired: readonly string[] | undefined,
+  current: readonly string[],
+  deployRemoves: boolean
+): { add: string[]; remove: string[] } {
+  const lists = matchLists(desired, current, (id) => id);
+  return {
+    add: lists.desired.filter((id) => id.current === undefined).map((id) => id.desired),
+    remove: deployRemoves ? [...lists.removed] : [],
+  };
+}
+
+function nonEmpty(ids: string[]): string[] | undefined {
+  return ids.length > 0 ? ids : undefined;
 }

@@ -1,4 +1,5 @@
 import type { CollectionInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import { entityComparator } from "./entity-comparator";
 
 function productSlugs(collection: CollectionInput): string[] {
@@ -35,14 +36,22 @@ export const collectionComparator = entityComparator<CollectionInput>({
     changes.value("description", description(desired), description(current));
 
     // isPublished is handled via channelListings, not as a top-level field.
-    changes.set("products", productSlugs(desired), productSlugs(current));
+    if (changes.manages(desired.products)) {
+      changes.set(
+        "products",
+        productSlugs(desired),
+        productSlugs(current),
+        DEPLOY_REMOVES.collection.products
+      );
+    }
     changes.members(
       "channelListings",
       channelListings(desired),
       channelListings(current),
       (listing) => listing.channelSlug,
       (listingChanges, desiredListing, currentListing) =>
-        listingChanges.value("isPublished", desiredListing.isPublished, currentListing.isPublished)
+        listingChanges.value("isPublished", desiredListing.isPublished, currentListing.isPublished),
+      DEPLOY_REMOVES.collection.channelListings
     );
   },
 });

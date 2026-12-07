@@ -1,4 +1,5 @@
 import type { MenuInput } from "../../../modules/config/schema/schema";
+import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
 
@@ -32,6 +33,7 @@ function compareMenuItems(
         kind: "removed",
         current: item.name,
         desired: null,
+        deployRemoves: DEPLOY_REMOVES.menu.items,
       });
     }
   }
@@ -78,6 +80,8 @@ export const menuComparator = entityComparator<MenuInput>({
 
   compareFields(changes, desired, current) {
     changes.value("name", desired.name, current.name);
-    compareMenuItems(changes.at("items"), desired.items ?? [], current.items ?? []);
+    if (changes.manages(desired.items)) {
+      compareMenuItems(changes.at("items"), desired.items ?? [], current.items ?? []);
+    }
   },
 });
