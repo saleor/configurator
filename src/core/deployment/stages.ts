@@ -929,6 +929,33 @@ const shippingZonesStage: DeploymentStage = {
   },
 };
 
+const warehouseShippingZoneLinksStage: DeploymentStage = {
+  name: StageNames.WAREHOUSE_SHIPPING_ZONES,
+  async execute(context) {
+    try {
+      const config = await getDeploymentConfig(context);
+      if (!config.warehouses?.length) return;
+
+      await context.configurator.services.shippingZone.syncWarehouseShippingZones(
+        config.warehouses
+      );
+    } catch (error) {
+      if (isTransientError(error)) {
+        throw error;
+      }
+      throw new Error(
+        `Failed to link warehouses to shipping zones: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
+  },
+  skip(context) {
+    // Deploy never removes entities only in Saleor, so their DELETE results are no work here.
+    return !context.summary.results.some(
+      (r) => r.entityType === "Warehouses" && r.operation !== "DELETE"
+    );
+  },
+};
+
 async function primeCategoryCacheForProductProcessing(context: DeploymentContext): Promise<void> {
   const allCategories = await context.configurator.services.category.getAllCategories();
   if (allCategories && allCategories.length > 0) {
@@ -1117,6 +1144,8 @@ export function getAllStages(): DeploymentStage[] {
     modelsStage,
     warehousesStage,
     shippingZonesStage,
+    // Warehouses can name zones the file doesn't manage, which exist only once both stages ran
+    warehouseShippingZoneLinksStage,
     attributeChoicesPreflightStage,
     productsStage,
     // Collections assign products and menus link to categories, collections and models,

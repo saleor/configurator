@@ -7,7 +7,11 @@ import { matchLists } from "../../lib/utils/match-lists";
 import { object } from "../../lib/utils/object";
 import { delay } from "../../lib/utils/resilience";
 import type { ChannelOperations } from "../channel/repository";
-import type { ShippingMethodInput, ShippingZoneInput } from "../config/schema/schema";
+import type {
+  ShippingMethodInput,
+  ShippingZoneInput,
+  WarehouseInput,
+} from "../config/schema/schema";
 import type { MetadataService } from "../metadata/metadata-service";
 import type { WarehouseOperations } from "../warehouse/repository";
 import {
@@ -231,10 +235,17 @@ export class ShippingZoneService {
 
     const warehouseIds = await this.resolveWarehouseSlugsToIds(input.warehouses);
     const channelIds = await this.resolveChannelSlugsToIds(input.channels);
+    await this.assignWarehousesToChannels(warehouseIds, channelIds);
+  }
 
+  /** Saleor links a warehouse to a zone only when they share a channel. */
+  private async assignWarehousesToChannels(
+    warehouseIds: readonly string[],
+    channelIds: readonly string[]
+  ): Promise<void> {
     for (const chId of channelIds) {
       try {
-        await this.channelRepository.updateChannel(chId, { addWarehouses: warehouseIds });
+        await this.channelRepository.updateChannel(chId, { addWarehouses: [...warehouseIds] });
         logger.debug("Assigned warehouses to channel for shipping zone preconditions", {
           channelId: chId,
           warehouseCount: warehouseIds.length,
@@ -488,6 +499,81 @@ export class ShippingZoneService {
 
       await this.applyShippingMethodChannelListings(methodId, desiredMethod.channelListings);
       await this.delayAfterChannelListingUpdate(desiredMethod.channelListings);
+    }
+  }
+
+  /**
+   * Links each warehouse to exactly the shipping zones its `shippingZones` lists. Runs after
+   * the zones exist; a warehouse without the list is left alone. Zones in the file already get
+   * these links from their merged `warehouses` list; this covers zones the file doesn't manage.
+   * Links go through zone updates, which accept a zone shared by several warehouses, unlike
+   * `warehouseShippingZoneAssign`.
+   */
+  async syncWarehouseShippingZones(warehouses: readonly WarehouseInput[]): Promise<void> {
+    const listed = warehouses.filter((warehouse) => warehouse.shippingZones !== undefined);
+    if (listed.length === 0) return;
+
+    const [existingWarehouses, zones] = await Promise.all([
+      this.warehouseRepository.getWarehouses(),
+      this.repository.getShippingZones(),
+    ]);
+    const zoneByName = new Map(zones.map((zone) => [zone.name, zone]));
+    const changesByZone = new Map<string, { add: string[]; remove: string[] }>();
+    const changesFor = (zoneId: string) => {
+      const changes = changesByZone.get(zoneId) ?? { add: [], remove: [] };
+      changesByZone.set(zoneId, changes);
+      return changes;
+    };
+    const failures: string[] = [];
+
+    for (const input of listed) {
+      const warehouse = existingWarehouses.find((existing) => existing.slug === input.slug);
+      if (!warehouse) {
+        failures.push(`${input.slug}: warehouse not found`);
+        continue;
+      }
+      const missing = (input.shippingZones ?? []).filter((name) => !zoneByName.has(name));
+      if (missing.length > 0) {
+        failures.push(`${input.slug}: shipping zone(s) not found: ${missing.join(", ")}`);
+        continue;
+      }
+      const desired = zones
+        .filter((zone) => input.shippingZones?.includes(zone.name))
+        .map((zone) => zone.id);
+      const current = warehouse.shippingZones?.edges.map((edge) => edge.node.id) ?? [];
+      for (const zoneId of desired.filter((id) => !current.includes(id))) {
+        changesFor(zoneId).add.push(warehouse.id);
+      }
+      for (const zoneId of current.filter((id) => !desired.includes(id))) {
+        changesFor(zoneId).remove.push(warehouse.id);
+      }
+    }
+
+    for (const [zoneId, { add, remove }] of changesByZone) {
+      const zone = zones.find((candidate) => candidate.id === zoneId);
+      try {
+        if (add.length > 0) {
+          await this.assignWarehousesToChannels(add, zone?.channels?.map((c) => c.id) ?? []);
+        }
+        await this.repository.updateShippingZone(
+          zoneId,
+          object.filterUndefinedValues({
+            addWarehouses: add.length > 0 ? add : undefined,
+            removeWarehouses: remove.length > 0 ? remove : undefined,
+          })
+        );
+      } catch (error) {
+        if (isTransientError(error)) throw error;
+        failures.push(`${zone?.name ?? zoneId}: ${error instanceof Error ? error.message : error}`);
+      }
+    }
+
+    if (failures.length > 0) {
+      throw new ShippingZoneOperationError(
+        "link warehouses to",
+        "shipping zones",
+        failures.join("; ")
+      );
     }
   }
 

@@ -29,6 +29,8 @@ References use the identifier of the referenced entity. It must be defined in th
 | `models[].modelType` | model type name |
 | `customerTypes[].attributes` | attribute names from `customerAttributes` |
 
+`warehouses[].shippingZones` and `shippingZones[].warehouses` are two views of the same links, and `introspect` writes both. A link listed on either side is deployed, so removing one from the store means deleting it from both lists.
+
 ## Attributes
 
 Attributes can be defined once and reused. Define them in `productAttributes` (for product and variant attributes), `contentAttributes` (for model and page types) or `customerAttributes`, then refer to them by name:
