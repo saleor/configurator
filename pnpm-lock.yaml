@@ -9,49 +9,49 @@ importers:
   .:
     dependencies:
       '@commander-js/extra-typings':
-        specifier: 14.0.0
+        specifier: ^14.0.0
         version: 14.0.0(commander@14.0.3)
       '@inquirer/prompts':
-        specifier: 7.6.0
+        specifier: ^7.6.0
         version: 7.6.0(@types/node@24.1.0)
       '@urql/core':
-        specifier: 5.2.0
+        specifier: ^5.2.0
         version: 5.2.0(graphql@16.11.0)
       '@urql/exchange-auth':
-        specifier: 2.2.1
+        specifier: ^2.2.1
         version: 2.2.1(@urql/core@5.2.0(graphql@16.11.0))
       '@urql/exchange-retry':
-        specifier: 2.0.0
+        specifier: ^2.0.0
         version: 2.0.0(@urql/core@5.2.0(graphql@16.11.0))
       bottleneck:
-        specifier: 2.19.5
+        specifier: ^2.19.5
         version: 2.19.5
       chalk:
-        specifier: 5.4.1
+        specifier: ^5.4.1
         version: 5.4.1
       commander:
-        specifier: 14.0.3
+        specifier: ^14.0.3
         version: 14.0.3
       dotenv:
-        specifier: 16.6.1
+        specifier: ^16.6.1
         version: 16.6.1
       gql.tada:
-        specifier: 1.8.11
+        specifier: ^1.8.11
         version: 1.8.11(graphql@16.11.0)(typescript@5.8.2)
       ora:
-        specifier: 8.2.0
+        specifier: ^8.2.0
         version: 8.2.0
       tiny-invariant:
-        specifier: 1.3.3
+        specifier: ^1.3.3
         version: 1.3.3
       tslog:
-        specifier: 4.9.2
-        version: 4.9.2
+        specifier: ^4.9.3
+        version: 4.9.3
       yaml:
-        specifier: 2.9.1
+        specifier: ^2.9.1
         version: 2.9.1
       zod:
-        specifier: 4.0.14
+        specifier: ^4.0.14
         version: 4.0.14
     devDependencies:
       '@changesets/cli':
@@ -2222,8 +2222,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tslog@4.9.2:
-    resolution: {integrity: sha512-wBM+LRJoNl34Bdu8mYEFxpvmOUedpNUwMNQB/NcuPIZKwdDde6xLHUev3bBjXQU7gdurX++X/YE7gLH8eXYsiQ==}
+  tslog@4.9.3:
+    resolution: {integrity: sha512-oDWuGVONxhVEBtschLf2cs/Jy8i7h1T+CpdkTNWQgdAF7DhRo2G8vMCgILKe7ojdEkLhICWgI1LYSSKaJsRgcw==}
     engines: {node: '>=16'}
 
   tsx@4.19.3:
@@ -2709,7 +2709,7 @@ snapshots:
   '@eslint/config-array@0.23.7':
     dependencies:
       '@eslint/object-schema': 3.0.5
-      debug: 4.4.1
+      debug: 4.4.3
       minimatch: 11.0.10
     transitivePeerDependencies:
       - supports-color
@@ -3601,7 +3601,7 @@ snapshots:
       '@types/estree': 1.0.8
       ajv: 6.15.0
       cross-spawn: 7.0.6
-      debug: 4.4.1
+      debug: 4.4.3
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
       eslint-visitor-keys: 5.0.1
@@ -4346,7 +4346,7 @@ snapshots:
   tslib@2.9.1:
     optional: true
 
-  tslog@4.9.2: {}
+  tslog@4.9.3: {}
 
   tsx@4.19.3:
     dependencies:
