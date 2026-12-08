@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: npx @saleor/configurator diff --github-comment --text --output-file diff.md
       - run: gh pr comment ${{ github.event.pull_request.number }} --body-file diff.md --edit-last --create-if-none
       - run: npx @saleor/configurator diff --fail-on-delete --text
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: npx @saleor/configurator deploy --fail-on-delete
       - uses: actions/upload-artifact@v4
         if: always()
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       - run: npx @saleor/configurator introspect --drift-check
 ```
 
