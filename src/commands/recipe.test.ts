@@ -136,7 +136,7 @@ describe("recipe apply deployment", () => {
 
     const { exitCode, output } = await apply("click-and-collect", clickAndCollectChanges, {
       warehouse: { bootstrapWarehouses },
-      shippingZone: { bootstrapShippingZones },
+      shippingZone: { bootstrapShippingZones, syncWarehouseShippingZones: vi.fn() },
     });
 
     expect(bootstrapWarehouses).toHaveBeenCalled();
@@ -150,6 +150,7 @@ describe("recipe apply deployment", () => {
       warehouse: { bootstrapWarehouses: vi.fn().mockResolvedValue([]) },
       shippingZone: {
         bootstrapShippingZones: vi.fn().mockRejectedValue(new Error("Invalid shipping zone")),
+        syncWarehouseShippingZones: vi.fn(),
       },
     });
 
