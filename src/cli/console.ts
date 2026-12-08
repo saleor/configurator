@@ -1,7 +1,8 @@
 import chalk from "chalk";
 
+import { type ProgressReporter, SilentProgressReporter } from "../core/progress-reporter";
 import { isCiOutputMode } from "../lib/ci-mode";
-import { OraProgressReporter, type ProgressReporter, SilentProgressReporter } from "./progress";
+import { OraProgressReporter } from "./progress";
 
 /**
  * Pure text formatters: return styled text without printing it.

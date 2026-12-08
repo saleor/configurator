@@ -1,16 +1,8 @@
 import chalk from "chalk";
 import ora, { type Ora } from "ora";
 
+import type { ProgressReporter } from "../core/progress-reporter";
 import { trackSpinner } from "../lib/terminal-output";
-
-export interface ProgressReporter {
-  start(text: string): void;
-  update(text: string): void;
-  succeed(text?: string): void;
-  fail(text?: string): void;
-  info(text: string): void;
-  warn(text: string): void;
-}
 
 /**
  * Starts a spinner that log output knows to write above instead of into.
@@ -21,19 +13,6 @@ export function startSpinner(text: string): Ora {
   trackSpinner(spinner);
 
   return spinner;
-}
-
-/**
- * Silent progress reporter for CI output mode
- * Does nothing - ensures clean parseable output
- */
-export class SilentProgressReporter implements ProgressReporter {
-  start(_text: string): void {}
-  update(_text: string): void {}
-  succeed(_text?: string): void {}
-  fail(_text?: string): void {}
-  info(_text: string): void {}
-  warn(_text: string): void {}
 }
 
 /**

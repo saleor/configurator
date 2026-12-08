@@ -7,9 +7,9 @@ import {
   jsonFileArg,
   shouldOutputJson,
 } from "../cli/command";
+import { createConfigurator } from "../cli/configurator";
 import { Console } from "../cli/console";
 import { printDuplicateIssues } from "../cli/reporters/duplicates";
-import { createConfigurator } from "../core/configurator";
 import { EXIT_CODES } from "../core/deployment/errors";
 import { countAppliedChanges, type DiffSummary } from "../core/diff";
 import { type EntityFilterOptions, filterDiffResults } from "../core/diff/entity-filter";

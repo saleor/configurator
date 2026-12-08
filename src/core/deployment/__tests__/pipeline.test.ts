@@ -13,18 +13,7 @@ describe("DeploymentPipeline", () => {
     pipeline = new DeploymentPipeline();
     mockContext = {
       configurator: {} as SaleorConfigurator,
-      args: {
-        url: "test",
-        token: "test",
-        config: "test.yml",
-        quiet: false,
-        verbose: false,
-        json: false,
-        plan: false,
-        failOnDelete: false,
-        skipMedia: false,
-        text: true,
-      },
+      args: { skipMedia: false },
       summary: { totalChanges: 0, creates: 0, updates: 0, deletes: 0, results: [] },
       startTime: new Date(),
       attributeCache: new AttributeCache(),

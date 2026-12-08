@@ -9,8 +9,6 @@
 import { CombinedError } from "@urql/core";
 import { stringify, YAMLParseError } from "yaml";
 
-import { SilentProgressReporter } from "./cli/progress";
-import type { DeployCommandArgs } from "./commands/deploy";
 import type { DeploymentResult, DiffSummary, SaleorConfig } from "./configurator-types";
 import { SaleorConfigurator } from "./core/configurator";
 import { getAllStages } from "./core/deployment";
@@ -151,29 +149,17 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
     ): Promise<{ result: DeploymentResult; exitCode: number }> => {
       return operation(async () => {
         const config = await loadConfiguration(input);
-        const args: DeployCommandArgs = {
-          config: typeof input === "string" ? input : "<memory>",
-          failOnDelete: false,
-          json: true,
-          plan: false,
-          quiet: true,
-          skipMedia: false,
-          text: false,
-          token,
-          url,
-          verbose: false,
-        };
         const { result, exitCode, abortError } = await executeEnhancedDeployment(
           getAllStages(),
           {
-            args,
+            args: { skipMedia: false },
             attributeCache: new AttributeCache(),
             config,
             configurator: configurator(new MemoryConfigurationStorage(config)),
             startTime: new Date(),
             summary: summary as InternalDiffSummary,
           },
-          new ProgressIndicator(new SilentProgressReporter()),
+          new ProgressIndicator(),
         );
 
         if (abortError !== undefined) throw abortError;

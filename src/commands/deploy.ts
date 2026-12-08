@@ -8,16 +8,13 @@ import {
   jsonFileArg,
   shouldOutputJson,
 } from "../cli/command";
+import { createConfigurator } from "../cli/configurator";
 import { cliConsole, Console } from "../cli/console";
-import { SilentProgressReporter } from "../cli/progress";
+import { OraProgressReporter } from "../cli/progress";
+import { DeploymentSummaryReport } from "../cli/reporters/deployment-summary";
 import { printDuplicateIssues } from "../cli/reporters/duplicates";
-import { createConfigurator } from "../core/configurator";
 import type { DeploymentContext, DeploymentMetrics } from "../core/deployment";
-import {
-  DeploymentReportGenerator,
-  DeploymentSummaryReport,
-  getAllStages,
-} from "../core/deployment";
+import { DeploymentReportGenerator, getAllStages, ProgressIndicator } from "../core/deployment";
 import { analyzeDeploymentCleanup } from "../core/deployment/cleanup-advisor";
 import { executeEnhancedDeployment } from "../core/deployment/enhanced-pipeline";
 import {
@@ -48,6 +45,7 @@ import {
   ConfigurationLoadError,
   ConfigurationValidationError,
 } from "../core/errors/configuration-errors";
+import { SilentProgressReporter } from "../core/progress-reporter";
 import type { DuplicateIssue } from "../core/validation/preflight";
 import { isEntitySection, runPreflightValidation } from "../core/validation/preflight";
 import { isNonInteractiveEnvironment } from "../lib/ci-mode";
@@ -382,6 +380,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     const { metrics, result, exitCode, abortError } = await executeEnhancedDeployment(
       getAllStages(),
       context,
+      new ProgressIndicator(new OraProgressReporter()),
     );
 
     this.console.text("");

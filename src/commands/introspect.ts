@@ -9,8 +9,9 @@ import {
   jsonFileArg,
   shouldOutputJson,
 } from "../cli/command";
+import { createConfigurator } from "../cli/configurator";
 import { Console } from "../cli/console";
-import { createConfigurator, type SaleorConfigurator } from "../core/configurator";
+import type { SaleorConfigurator } from "../core/configurator";
 import { DiffService } from "../core/diff";
 import type { DiffSummary, IntrospectDiffResult, ParsedSelectiveOptions } from "../core/diff/types";
 import { isNonInteractiveEnvironment } from "../lib/ci-mode";
@@ -277,7 +278,6 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
     return await diffService.diffForIntrospectWithFormatting({
       format: outputFormat === "yaml" ? "table" : outputFormat,
-      quiet: true,
       includeSections,
       excludeSections,
       metadataKeyFilter: context.metadataKeyFilter,

@@ -2,11 +2,11 @@ import * as fs from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createConfigurator } from "../core/configurator";
+import { createConfigurator } from "../cli/configurator";
 import { loadRecipeConfig } from "../modules/recipe/recipe-service";
 import { createRecipeCommand } from "./recipe";
 
-vi.mock("../core/configurator", () => ({ createConfigurator: vi.fn() }));
+vi.mock("../cli/configurator", () => ({ createConfigurator: vi.fn() }));
 vi.mock("../modules/recipe/recipe-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../modules/recipe/recipe-service")>()),
   loadRecipeConfig: vi.fn(() => ({ metadata: { name: "test" }, config: {} })),

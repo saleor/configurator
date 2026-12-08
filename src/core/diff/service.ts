@@ -1,6 +1,5 @@
 import yaml from "yaml";
 
-import { cliConsole } from "../../cli/console";
 import { logger } from "../../lib/logger";
 import { scopeConfig, shouldIncludeSection } from "../../lib/utils/selective-options";
 import type { SaleorConfig } from "../../modules/config/schema/schema";
@@ -252,41 +251,23 @@ export class DiffService {
   }
 
   /**
-   * Performs diff for introspect with formatting and output handling
+   * Performs diff for introspect and formats the result
    * @param options - Options for diff formatting and filtering
    * @returns Promise resolving to diff result with formatted output
    */
   async diffForIntrospectWithFormatting(
     options: IntrospectDiffOptions = {},
   ): Promise<IntrospectDiffResult> {
-    const {
-      format = "table",
-      quiet = false,
-      includeSections,
-      excludeSections,
-      metadataKeyFilter,
-    } = options;
+    const { format = "table", includeSections, excludeSections, metadataKeyFilter } = options;
 
     logger.info("Starting diff process for introspect");
 
     try {
-      if (!quiet) {
-        cliConsole.muted("📥 Loading local configuration...");
-      }
-
-      if (!quiet) {
-        cliConsole.muted("🌐 Fetching remote configuration...");
-      }
-
       const summary = await this.compareForIntrospect({
         includeSections,
         excludeSections,
         metadataKeyFilter,
       });
-
-      if (!quiet) {
-        cliConsole.muted("🔍 Analyzing differences...\n");
-      }
 
       // Format output (filtering is now handled in diff service)
       let formattedOutput: string | undefined;
@@ -306,10 +287,6 @@ export class DiffService {
           }
       }
 
-      if (!quiet && formattedOutput) {
-        cliConsole.info(formattedOutput);
-      }
-
       logger.info("Introspect diff process completed successfully", {
         totalChanges: summary.totalChanges,
         creates: summary.creates,
@@ -319,7 +296,7 @@ export class DiffService {
 
       return {
         summary,
-        formattedOutput: quiet ? formattedOutput : undefined,
+        formattedOutput,
       };
     } catch (error) {
       logger.error("Failed to perform introspect diff", { error });

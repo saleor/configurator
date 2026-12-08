@@ -1,10 +1,10 @@
-import { OraProgressReporter, type ProgressReporter } from "../../cli/progress";
+import { type ProgressReporter, SilentProgressReporter } from "../progress-reporter";
 
 /**
  * Progress indicator for deployment pipeline
  */
 export class ProgressIndicator {
-  constructor(private readonly reporter: ProgressReporter = new OraProgressReporter()) {}
+  constructor(private readonly reporter: ProgressReporter = new SilentProgressReporter()) {}
 
   startSpinner(text: string): () => void {
     this.reporter.start(text);

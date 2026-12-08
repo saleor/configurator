@@ -1,7 +1,7 @@
-import { cliConsole } from "../../cli/console";
-import { countAppliedChanges, type DiffSummary } from "../diff";
-import type { DeploymentMetrics } from "./types";
-import { formatDuration, getTopOperationResilienceHotspots } from "./utils";
+import type { DeploymentMetrics } from "../../core/deployment/types";
+import { formatDuration, getTopOperationResilienceHotspots } from "../../core/deployment/utils";
+import { countAppliedChanges, type DiffSummary } from "../../core/diff";
+import { cliConsole } from "../console";
 
 /**
  * Generates and displays a human-readable summary of deployment results
