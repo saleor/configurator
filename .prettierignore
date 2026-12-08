@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.changeset/
+pnpm-lock.yaml
+CHANGELOG.md
+schema.json
+src/lib/graphql/schema.graphql
+src/lib/graphql/graphql-env.d.ts

@@ -32,7 +32,7 @@ jobs:
         run: pnpm run schema:check
 
       - name: Typecheck
-        run: pnpm run typecheck
+        run: pnpm run check-types
 
       - name: Lint
         run: pnpm run check:ci

@@ -31,7 +31,7 @@ pnpm check:ci
 
 | CI Step | Local Command |
 |---------|---------------|
-| Type check | `pnpm typecheck` or `npx tsc --noEmit` |
+| Type check | `pnpm check-types` or `npx tsc --noEmit` |
 | Lint | `pnpm lint` |
 | Tests | `pnpm test` or `CI=true pnpm test` |
 | Build | `pnpm build` |
@@ -66,7 +66,7 @@ rm -rf dist
 
 # Reinstall and check
 pnpm install --frozen-lockfile
-pnpm typecheck
+pnpm check-types
 ```
 
 ### Common TypeScript Errors

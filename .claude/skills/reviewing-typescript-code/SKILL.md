@@ -112,7 +112,7 @@ Well-implemented patterns worth highlighting.
 
 ### Project Resources
 - `docs/ARCHITECTURE.md` - Service patterns
-- `biome.json` - Linting rules
+- `.oxlintrc.json` - Linting rules
 
 ## Related Skills
 

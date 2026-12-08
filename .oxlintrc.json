@@ -1,0 +1,227 @@
+{
+  // The Saleor apps monorepo's lint rules (its root .oxlintrc.json), without the rules for
+  // Next.js, React and Turborepo and without the monorepo's own JS plugin.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "vitest", "node", "unicorn"],
+  "categories": { "correctness": "off" },
+  "jsPlugins": [
+    "@stylistic/eslint-plugin",
+    "eslint-plugin-simple-import-sort",
+    "eslint-plugin-depend",
+    { "name": "vitest-js", "specifier": "@vitest/eslint-plugin" }
+  ],
+  "env": { "node": true },
+  "ignorePatterns": [
+    ".claude/**",
+    "plugin/**",
+    "specs/**",
+    "dist/**",
+    "coverage/**",
+    "src/lib/graphql/graphql-env.d.ts"
+  ],
+  "rules": {
+    "for-direction": "error",
+    "no-async-promise-executor": "error",
+    "no-case-declarations": "error",
+    "no-compare-neg-zero": "error",
+    "no-cond-assign": "error",
+    "no-constant-binary-expression": "error",
+    "no-constant-condition": "error",
+    "no-control-regex": "error",
+    "no-debugger": "error",
+    "no-delete-var": "error",
+    "no-dupe-else-if": "error",
+    "no-duplicate-case": "error",
+    "no-empty": "error",
+    "no-empty-character-class": "error",
+    "no-empty-pattern": "error",
+    "no-empty-static-block": "error",
+    "no-ex-assign": "error",
+    "no-extra-boolean-cast": "error",
+    "no-fallthrough": "error",
+    "no-global-assign": "error",
+    "no-invalid-regexp": "error",
+    "no-irregular-whitespace": [
+      "error",
+      {
+        "skipComments": false,
+        "skipJSXText": false,
+        "skipRegExps": false,
+        "skipStrings": true,
+        "skipTemplates": false
+      }
+    ],
+    "no-loss-of-precision": "error",
+    "no-misleading-character-class": "error",
+    "no-nonoctal-decimal-escape": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-self-assign": "error",
+    "no-shadow-restricted-names": "error",
+    "no-sparse-arrays": "error",
+    "no-unsafe-finally": "error",
+    "no-unsafe-optional-chaining": "error",
+    "no-unused-labels": "error",
+    "no-unused-private-class-members": "error",
+    "no-useless-backreference": "error",
+    "no-useless-catch": "error",
+    "no-useless-escape": "error",
+    "require-yield": "error",
+    "use-isnan": "error",
+    "valid-typeof": "error",
+    "typescript/ban-ts-comment": "error",
+    "no-array-constructor": "error",
+    "typescript/no-duplicate-enum-values": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extra-non-null-assertion": "error",
+    "typescript/no-misused-new": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-non-null-asserted-optional-chain": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-this-alias": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-declaration-merging": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "no-unused-expressions": "error",
+    "no-unused-vars": "error",
+    "typescript/no-wrapper-object-types": "error",
+    "typescript/prefer-as-const": "error",
+    "typescript/prefer-namespace-keyword": "error",
+    "typescript/triple-slash-reference": "error"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{js,mjs,cjs}"],
+      "rules": {
+        "constructor-super": "error",
+        "getter-return": "error",
+        "no-class-assign": "error",
+        "no-const-assign": "error",
+        "no-dupe-class-members": "error",
+        "no-dupe-keys": "error",
+        "no-func-assign": "error",
+        "no-import-assign": "error",
+        "no-new-native-nonconstructor": "error",
+        "no-obj-calls": "error",
+        "no-redeclare": "error",
+        "no-setter-return": "error",
+        "no-this-before-super": "error",
+        "no-undef": "error",
+        "no-unreachable": "error",
+        "no-unsafe-negation": "error",
+        "no-with": "error"
+      }
+    },
+    {
+      "files": ["**/*.{ts,tsx,mts,cts}"],
+      "rules": {
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error"
+      }
+    },
+    { "files": ["**/*.{js,ts}"], "rules": { "depend/ban-dependencies": "warn" } },
+    {
+      "files": ["**/*.ts"],
+      "rules": {
+        "complexity": "warn",
+        "max-params": ["error", { "max": 3 }],
+        "import/first": "error",
+        "import/newline-after-import": "error",
+        "import/no-duplicates": "error",
+        "import/no-default-export": "error",
+        "simple-import-sort/imports": "error",
+        "simple-import-sort/exports": "error",
+        "@stylistic/padding-line-between-statements": [
+          "error",
+          { "blankLine": "always", "prev": ["const", "let", "var"], "next": "*" },
+          { "blankLine": "any", "prev": ["const", "let", "var"], "next": ["const", "let", "var"] },
+          { "blankLine": "always", "prev": "*", "next": "return" },
+          { "blankLine": "always", "prev": "directive", "next": "*" },
+          { "blankLine": "any", "prev": "directive", "next": "directive" }
+        ],
+        "@stylistic/multiline-comment-style": ["error", "starred-block"],
+        "no-console": "error",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/__tests__/**"],
+                "message": "Tests related code cannot be imported into application code"
+              }
+            ]
+          }
+        ],
+        "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+        "no-unused-vars": [
+          "error",
+          {
+            "args": "all",
+            "argsIgnorePattern": "^_",
+            "caughtErrors": "all",
+            "caughtErrorsIgnorePattern": "^_",
+            "destructuredArrayIgnorePattern": "^_",
+            "varsIgnorePattern": "^_",
+            "ignoreRestSiblings": true
+          }
+        ],
+        "typescript/consistent-type-imports": [
+          "warn",
+          {
+            "prefer": "type-imports",
+            "fixStyle": "inline-type-imports",
+            "disallowTypeAnnotations": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/__tests__/**/*.ts"],
+      "rules": {
+        "vitest/expect-expect": ["error", { "assertFunctionNames": ["expect"] }],
+        "vitest/no-identical-title": "error",
+        "vitest/no-commented-out-tests": "error",
+        "vitest/valid-title": "error",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+        "vitest/valid-describe-callback": "error",
+        "vitest/require-local-test-context-for-concurrent-snapshots": "error",
+        "vitest/no-import-node-test": "error",
+        "vitest/prefer-strict-equal": "error",
+        "vitest-js/prefer-vi-mocked": "error"
+      }
+    },
+    {
+      "files": ["**/*.config.{ts,js}"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test-utils.ts", "**/__tests__/**/*.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    },
+    {
+      // Monorepo rules this code does not follow yet. They warn, so each can be fixed and turned
+      // back into an error on its own.
+      "files": ["**/*.ts"],
+      "rules": {
+        "max-params": ["warn", { "max": 3 }],
+        "no-console": "warn"
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/__tests__/**/*.ts", "src/test-helpers/**/*.ts"],
+      "rules": {
+        "no-unsafe-optional-chaining": "warn",
+        "typescript/no-explicit-any": "warn",
+        "vitest/prefer-strict-equal": "warn"
+      }
+    },
+    {
+      // Scripts and the CLI's output layer write to the terminal on purpose.
+      "files": ["scripts/**/*.ts", "src/cli/console.ts", "src/cli/main.ts"],
+      "rules": { "no-console": "off" }
+    }
+  ]
+}

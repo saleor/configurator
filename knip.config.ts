@@ -13,6 +13,13 @@ const config: KnipConfig = {
   project: ["src/**/*.ts", "scripts/**/*.ts", "e2e/**/*.ts"],
   // gql.tada generates this declaration file from the Saleor schema.
   ignore: ["src/lib/graphql/graphql-env.d.ts"],
+  // oxlint loads these through `jsPlugins` in .oxlintrc.json, which knip does not read.
+  ignoreDependencies: [
+    "@stylistic/eslint-plugin",
+    "@vitest/eslint-plugin",
+    "eslint-plugin-depend",
+    "eslint-plugin-simple-import-sort",
+  ],
 };
 
 export default config;

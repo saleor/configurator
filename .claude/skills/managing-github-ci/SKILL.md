@@ -50,7 +50,7 @@ Guide the configuration and management of GitHub Actions workflows, release auto
 
 ### test-on-pr.yml
 
-Validates PRs before merge. Runs: typecheck, lint, test, build. Uses pnpm 9 + Node 20.
+Validates PRs before merge. Runs: typecheck, lint, test, build. Uses pnpm 10 + Node 24.
 
 See [references/workflow-templates.md](references/workflow-templates.md) for full YAML.
 
@@ -58,7 +58,7 @@ See [references/workflow-templates.md](references/workflow-templates.md) for ful
 
 | Check | Command | Purpose |
 |-------|---------|---------|
-| Type check | `pnpm typecheck` | TypeScript validation |
+| Type check | `pnpm check-types` | TypeScript validation |
 | Lint | `pnpm lint` | Biome linting |
 | Test | `pnpm test` | Vitest test suite |
 | Build | `pnpm build` | Compilation check |
@@ -110,7 +110,7 @@ Use `gh` for workflow management: `gh run list`, `gh run view <id>`, `gh run wat
 
 | Failure | Command |
 |---------|---------|
-| Type check | `pnpm typecheck` or `npx tsc --noEmit` |
+| Type check | `pnpm check-types` or `npx tsc --noEmit` |
 | Lint | `pnpm lint` then `pnpm check:fix` |
 | Tests | `pnpm test -- --filter=<file>` |
 | Build | `pnpm build` |

@@ -1,6 +1,6 @@
 # Configurator library
 
-Node.js 20+ ESM hosts can import Configurator without starting the Configurator CLI:
+Node.js 22.18+ ESM hosts can import Configurator without starting the Configurator CLI:
 
 ```ts
 import { createConfigurator } from "@saleor/configurator";

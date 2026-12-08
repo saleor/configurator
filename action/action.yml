@@ -26,7 +26,7 @@ inputs:
   node-version:
     description: 'Node.js version to use'
     required: false
-    default: '20'
+    default: '24'
   report-path:
     description: 'Path to save deployment report (deploy command only)'
     required: false

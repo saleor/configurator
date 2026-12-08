@@ -9,7 +9,7 @@ Define a [Saleor](https://saleor.io) store's configuration in YAML, keep it in G
 
 Configurator versions follow Saleor versions: configurator `3.23.x` targets Saleor `3.23.x`. The target is declared in `package.json#saleor.schemaVersion`. Other Saleor minors may work; `introspect`, `diff` and `deploy` print a warning when the connected store reports a different minor.
 
-Requires Node.js 20 or later.
+Requires Node.js 22.18 or later.
 
 ## Getting started
 
