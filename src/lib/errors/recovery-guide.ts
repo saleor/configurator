@@ -254,7 +254,7 @@ const patterns: Map<RegExp, (match: RegExpMatchArray) => RecoverySuggestion> = n
 /**
  * Get recovery suggestions for an error message
  */
-export function getSuggestions(errorMessage: string | undefined | null): RecoverySuggestion[] {
+function getSuggestions(errorMessage: string | undefined | null): RecoverySuggestion[] {
   if (!errorMessage || typeof errorMessage !== "string") {
     return [
       {
@@ -289,7 +289,7 @@ export function getSuggestions(errorMessage: string | undefined | null): Recover
 /**
  * Format suggestions for display
  */
-export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
+function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
   return suggestions.flatMap((suggestion) => {
     const lines: string[] = [];
 
@@ -311,7 +311,7 @@ export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
  * Register a custom error pattern and recovery suggestion
  * @throws Error if pattern already exists
  */
-export function registerPattern(
+function registerPattern(
   pattern: RegExp,
   getSuggestion: (match: RegExpMatchArray) => RecoverySuggestion,
 ): void {
