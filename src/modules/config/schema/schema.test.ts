@@ -193,7 +193,7 @@ describe("Schema Union Types", () => {
         expect(result.success).toBe(false);
         expect(result.error?.issues[0]?.path).toEqual(["shop", field]);
         expect(result.error?.issues[0]?.message).toBe(
-          "Removed in Saleor 3.23. Delete this field from config.yml."
+          "Removed in Saleor 3.23. Delete this field from config.yml.",
         );
       }
     });

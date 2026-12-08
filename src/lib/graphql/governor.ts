@@ -26,14 +26,14 @@ function parseBoolean(value: string | undefined, defaultValue: boolean, envName?
 function parsePositiveInteger(
   value: string | undefined,
   defaultValue: number,
-  envName?: string
+  envName?: string,
 ): number {
   if (value === undefined) return defaultValue;
   const parsed = Number.parseInt(value, 10);
   if (Number.isFinite(parsed) && parsed > 0) return parsed;
   if (envName) {
     logger.warn(
-      `Invalid positive integer "${value}" for ${envName}, using default ${defaultValue}`
+      `Invalid positive integer "${value}" for ${envName}, using default ${defaultValue}`,
     );
   }
   return defaultValue;
@@ -42,14 +42,14 @@ function parsePositiveInteger(
 function parseNonNegativeInteger(
   value: string | undefined,
   defaultValue: number,
-  envName?: string
+  envName?: string,
 ): number {
   if (value === undefined) return defaultValue;
   const parsed = Number.parseInt(value, 10);
   if (Number.isFinite(parsed) && parsed >= 0) return parsed;
   if (envName) {
     logger.warn(
-      `Invalid non-negative integer "${value}" for ${envName}, using default ${defaultValue}`
+      `Invalid non-negative integer "${value}" for ${envName}, using default ${defaultValue}`,
     );
   }
   return defaultValue;
@@ -71,34 +71,34 @@ export interface GraphQLGovernorStats {
 }
 
 export function getGraphQLGovernorConfigFromEnv(
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
 ): GraphQLGovernorConfig {
   return {
     enabled: parseBoolean(env.GRAPHQL_GOVERNOR_ENABLED, true, "GRAPHQL_GOVERNOR_ENABLED"),
     maxConcurrent: parsePositiveInteger(
       env.GRAPHQL_MAX_CONCURRENCY,
       DEFAULT_MAX_CONCURRENCY,
-      "GRAPHQL_MAX_CONCURRENCY"
+      "GRAPHQL_MAX_CONCURRENCY",
     ),
     minTimeMs: parseNonNegativeInteger(
       env.GRAPHQL_MIN_TIME_MS,
       DEFAULT_MIN_TIME_MS,
-      "GRAPHQL_MIN_TIME_MS"
+      "GRAPHQL_MIN_TIME_MS",
     ),
     intervalCap: parsePositiveInteger(
       env.GRAPHQL_INTERVAL_CAP,
       DEFAULT_INTERVAL_CAP,
-      "GRAPHQL_INTERVAL_CAP"
+      "GRAPHQL_INTERVAL_CAP",
     ),
     intervalMs: parsePositiveInteger(
       env.GRAPHQL_INTERVAL_MS,
       DEFAULT_INTERVAL_MS,
-      "GRAPHQL_INTERVAL_MS"
+      "GRAPHQL_INTERVAL_MS",
     ),
     fallbackCooldownMs: parseNonNegativeInteger(
       env.GRAPHQL_FALLBACK_COOLDOWN_MS,
       DEFAULT_FALLBACK_COOLDOWN_MS,
-      "GRAPHQL_FALLBACK_COOLDOWN_MS"
+      "GRAPHQL_FALLBACK_COOLDOWN_MS",
     ),
   };
 }
@@ -201,7 +201,7 @@ export class GraphQLGovernor {
       const elapsed = Date.now() - startedAt;
       if (elapsed > MAX_COOLDOWN_WAIT_MS) {
         throw new Error(
-          `Governor cooldown exceeded maximum wait time of ${MAX_COOLDOWN_WAIT_MS}ms (elapsed: ${elapsed}ms, remaining cooldown: ${remainingMs}ms). API is persistently rate-limiting requests.`
+          `Governor cooldown exceeded maximum wait time of ${MAX_COOLDOWN_WAIT_MS}ms (elapsed: ${elapsed}ms, remaining cooldown: ${remainingMs}ms). API is persistently rate-limiting requests.`,
         );
       }
 

@@ -292,7 +292,7 @@ export class MenuRepository implements MenuOperations {
 
   private async query<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.query(document, variables).toPromise();
 
@@ -309,7 +309,7 @@ export class MenuRepository implements MenuOperations {
 
   private async mutation<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.mutation(document, variables).toPromise();
 

@@ -12,7 +12,7 @@ const url = `https://raw.githubusercontent.com/saleor/saleor/${version}/saleor/g
 const response = await fetch(url);
 if (!response.ok) {
   throw new Error(
-    `Failed to fetch Saleor ${version} GraphQL schema: ${response.status} ${response.statusText}`
+    `Failed to fetch Saleor ${version} GraphQL schema: ${response.status} ${response.statusText}`,
   );
 }
 

@@ -21,9 +21,4 @@ export {
 } from "./formatters";
 // Diff service
 export { DiffService } from "./service";
-export type {
-  DiffChange,
-  DiffResult,
-  DiffStatistics,
-  DiffSummary,
-} from "./types";
+export type { DiffChange, DiffResult, DiffStatistics, DiffSummary } from "./types";

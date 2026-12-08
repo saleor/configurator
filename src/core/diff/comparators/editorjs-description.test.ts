@@ -13,7 +13,7 @@ describe("normalizeDescription", () => {
         { type: "table", data: { content: [["Size", "M"]] } },
         { type: "quote", data: { text: "Great", caption: "A customer" } },
         { type: "code", data: { code: "npm i" } },
-      ])
+      ]),
     );
 
     expect(result?.text).toBe("Specs Fast Light Nested Deep Size M Great A customer npm i");
@@ -39,8 +39,8 @@ describe("descriptionsEqual", () => {
     expect(
       descriptionsEqual(
         "Hello world!",
-        editorJs([{ type: "paragraph", data: { text: "Hello world!" } }])
-      )
+        editorJs([{ type: "paragraph", data: { text: "Hello world!" } }]),
+      ),
     ).toBe(true);
   });
 

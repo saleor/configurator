@@ -12,7 +12,7 @@ interface CleanupSuggestion {
  */
 export function analyzeDeploymentCleanup(
   config: SaleorConfig,
-  summary: DiffSummary
+  summary: DiffSummary,
 ): CleanupSuggestion[] {
   const suggestions: CleanupSuggestion[] = [];
 
@@ -36,7 +36,7 @@ export function analyzeDeploymentCleanup(
   // 2) default-channel delete noise (system channel)
   const defaultChannelDelete = summary.results.some(
     (r) =>
-      r.entityType === "Channels" && r.operation === "DELETE" && r.entityName === "default-channel"
+      r.entityType === "Channels" && r.operation === "DELETE" && r.entityName === "default-channel",
   );
   if (defaultChannelDelete) {
     suggestions.push({

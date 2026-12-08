@@ -25,7 +25,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
   if (options.entity) {
     if (!options.entity.includes("/")) {
       throw new Error(
-        `Invalid --entity format "${options.entity}". Expected "EntityType/name" (e.g., "Categories/electronics")`
+        `Invalid --entity format "${options.entity}". Expected "EntityType/name" (e.g., "Categories/electronics")`,
       );
     }
     const [type, ...nameParts] = options.entity.split("/");
@@ -33,7 +33,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
     const name = nameParts.join("/");
     if (!name) {
       throw new Error(
-        `Invalid --entity format "${options.entity}". Entity name cannot be empty (e.g., "Categories/electronics")`
+        `Invalid --entity format "${options.entity}". Entity name cannot be empty (e.g., "Categories/electronics")`,
       );
     }
     filtered = summary.results.filter((r) => r.entityType === entityType && r.entityName === name);
@@ -52,7 +52,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
       else if (r.operation === "DELETE") acc.deletes++;
       return acc;
     },
-    { creates: 0, updates: 0, deletes: 0 }
+    { creates: 0, updates: 0, deletes: 0 },
   );
 
   return {

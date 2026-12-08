@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ConfigurationRepository, type RawSaleorConfig } from "./repository";
 
 function makeClient(
-  respond: (query: string, variables?: Record<string, unknown> | undefined) => unknown
+  respond: (query: string, variables?: Record<string, unknown> | undefined) => unknown,
 ): Client {
   return {
     query: (_query: unknown, variables?: Record<string, unknown>) => {
@@ -108,7 +108,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
     // Assert: pagination edges (excluding the initial single edge) are present
     expect(data.products?.edges?.length).toBe(2);
     const slugs = data.products?.edges?.map(
-      (e: NonNullable<RawSaleorConfig["products"]>["edges"][number]) => e.node.slug
+      (e: NonNullable<RawSaleorConfig["products"]>["edges"][number]) => e.node.slug,
     );
     expect(slugs).toEqual(["p2", "p3"]);
   });

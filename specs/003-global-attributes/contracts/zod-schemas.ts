@@ -127,7 +127,7 @@ export const updatedConfigSchemaSections = z.object({
     .optional()
     .describe(
       "Product attributes (PRODUCT_TYPE in Saleor API) that can be referenced by productTypes. " +
-        "These are created before productTypes are processed."
+        "These are created before productTypes are processed.",
     ),
 
   // NEW: Content attributes section (replaces `attributes` for PAGE_TYPE)
@@ -136,7 +136,7 @@ export const updatedConfigSchemaSections = z.object({
     .optional()
     .describe(
       "Content attributes (PAGE_TYPE in Saleor API) that can be referenced by modelTypes. " +
-        "These are created before modelTypes are processed."
+        "These are created before modelTypes are processed.",
     ),
 
   // EXISTING: productTypes now only accept references (not inline definitions)
@@ -154,7 +154,7 @@ export const updatedConfigSchemaSections = z.object({
           .array(attributeReferenceSchema)
           .optional()
           .describe("References to attributes defined in productAttributes section"),
-      })
+      }),
     )
     .optional(),
 
@@ -168,7 +168,7 @@ export const updatedConfigSchemaSections = z.object({
           .array(attributeReferenceSchema)
           .optional()
           .describe("References to attributes defined in contentAttributes section"),
-      })
+      }),
     )
     .optional(),
 

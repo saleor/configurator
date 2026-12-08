@@ -61,7 +61,7 @@ describe("CustomerTypeComparator", () => {
   it("detects added and removed attribute references", () => {
     const results = comparator.compare(
       [retail],
-      [{ ...retail, attributes: [{ attribute: "Segment" }] }]
+      [{ ...retail, attributes: [{ attribute: "Segment" }] }],
     );
 
     expect(results[0].changes).toEqual([

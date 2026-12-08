@@ -37,7 +37,7 @@ export class CollectionService {
   constructor(
     private repository: CollectionOperations,
     private productService: ProductService,
-    private channelService: ChannelService
+    private channelService: ChannelService,
   ) {}
 
   private async getExistingCollection(slug: string): Promise<Collection | null> {
@@ -63,7 +63,7 @@ export class CollectionService {
       throw new CollectionOperationError(
         "fetch",
         slug,
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
     }
   }
@@ -125,7 +125,7 @@ export class CollectionService {
           : [];
       const missingChannels = await this.updateChannelListings(
         collection.id,
-        input.channelListings
+        input.channelListings,
       );
       this.assertReferencesResolved(missingProducts, missingChannels);
 
@@ -142,7 +142,7 @@ export class CollectionService {
       throw new CollectionOperationError(
         "create",
         input.slug,
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
     }
   }
@@ -165,7 +165,7 @@ export class CollectionService {
         missingProducts = await this.syncCollectionProducts(
           id,
           input.products,
-          currentProductSlugs
+          currentProductSlugs,
         );
       }
       const missingChannels = await this.updateChannelListings(id, input.channelListings);
@@ -184,7 +184,7 @@ export class CollectionService {
       throw new CollectionOperationError(
         "update",
         input.slug,
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
     }
   }
@@ -223,7 +223,7 @@ export class CollectionService {
 
     if (duplicateSlugs.size > 0) {
       throw new CollectionValidationError(
-        `Duplicate collection slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate collection slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -234,7 +234,7 @@ export class CollectionService {
         chunkSize: 10,
         delayMs: DelayConfig.DEFAULT_CHUNK_DELAY_MS,
         entityType: "collections",
-      }
+      },
     );
 
     const results = {
@@ -253,7 +253,7 @@ export class CollectionService {
       throw new CollectionOperationError(
         "bootstrap",
         "collections",
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; "),
       );
     }
 
@@ -266,7 +266,7 @@ export class CollectionService {
   async syncCollectionProducts(
     collectionId: string,
     desiredProductSlugs: string[],
-    currentProductSlugs: string[]
+    currentProductSlugs: string[],
   ): Promise<string[]> {
     const missingSlugs: string[] = [];
     const products = matchLists(desiredProductSlugs, currentProductSlugs, (slug) => slug);
@@ -329,7 +329,7 @@ export class CollectionService {
 
   private async updateChannelListings(
     collectionId: string,
-    channelListings: CollectionInputConfig["channelListings"]
+    channelListings: CollectionInputConfig["channelListings"],
   ): Promise<string[]> {
     if (!channelListings || channelListings.length === 0) {
       return [];
@@ -380,7 +380,7 @@ export class CollectionService {
       throw new CollectionOperationError(
         "fetch",
         "all",
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
     }
   }

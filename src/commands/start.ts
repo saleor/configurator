@@ -34,7 +34,7 @@ function showWelcomeMessage(): void {
   cliConsole.header("✨ Welcome to Saleor Configurator! ✨\n");
 
   cliConsole.info(
-    "Saleor Configurator helps you manage your e-commerce store configuration as code."
+    "Saleor Configurator helps you manage your e-commerce store configuration as code.",
   );
   cliConsole.info("Think of it as 'infrastructure as code' but for your commerce settings.\n");
 
@@ -54,13 +54,15 @@ async function runFirstTimeSetup(configPath: string): Promise<void> {
 
   cliConsole.subtitle("🎯 Let's get you started!\n");
   cliConsole.info(
-    `You don't have a configuration yet, so we'll download your store's current one into ${cliConsole.path(configPath)}.\n`
+    `You don't have a configuration yet, so we'll download your store's current one into ${cliConsole.path(
+      configPath,
+    )}.\n`,
   );
 
   const shouldContinue = await confirmAction(
     "Ready to connect to your Saleor store and download your configuration?",
     "You'll be asked for your store URL and API token next.",
-    true
+    true,
   );
 
   if (!shouldContinue) {
@@ -76,7 +78,7 @@ async function runReturningUserSetup(configPath: string): Promise<void> {
   cliConsole.info("\n"); // Add some breathing room from CLI help
   cliConsole.header("🔧 Saleor Configurator\n");
   cliConsole.info(
-    `I see you have a ${cliConsole.path(configPath)} file. What would you like to do?\n`
+    `I see you have a ${cliConsole.path(configPath)} file. What would you like to do?\n`,
   );
 
   const selectedAction = await selectOption("Choose an action:", RETURNING_USER_CHOICES);
@@ -116,7 +118,7 @@ async function executeCommand(commandName: string, configPath: string): Promise<
           "--config",
           configPath,
         ],
-        { from: "user" }
+        { from: "user" },
       );
 
       // Add post-success messaging for first-time introspect from start command
@@ -145,22 +147,22 @@ async function showPostIntrospectGuidance(configPath: string): Promise<void> {
   cliConsole.subtitle("🚀 Apply changes to your store:");
   cliConsole.info(`   • Run ${cliConsole.code("configurator deploy")} to push changes to Saleor`);
   cliConsole.info(
-    `   • Use ${cliConsole.code("configurator diff")} to preview what would change first\n`
+    `   • Use ${cliConsole.code("configurator diff")} to preview what would change first\n`,
   );
 
   cliConsole.subtitle("🔧 Other useful commands:");
   cliConsole.info(
-    `   • ${cliConsole.code("configurator introspect")} - Download fresh config from your store`
+    `   • ${cliConsole.code("configurator introspect")} - Download fresh config from your store`,
   );
   cliConsole.info(`   • ${cliConsole.code("configurator --help")} - See all available options\n`);
 
   cliConsole.subtitle("📖 Learn more:");
   cliConsole.info(
-    "   • Read the full documentation: https://github.com/saleor/configurator/blob/main/README.md\n"
+    "   • Read the full documentation: https://github.com/saleor/configurator/blob/main/README.md\n",
   );
 
   cliConsole.muted(
-    "💡 Pro tip: Keep your config.yml in version control to track changes over time!"
+    "💡 Pro tip: Keep your config.yml in version control to track changes over time!",
   );
   cliConsole.separator("─", 60);
 }

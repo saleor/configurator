@@ -72,7 +72,7 @@ function createMockDiffService() {
 
 function createMockConfigurator(
   diffService: Record<string, ReturnType<typeof vi.fn>>,
-  overrides?: { diff?: ReturnType<typeof vi.fn> }
+  overrides?: { diff?: ReturnType<typeof vi.fn> },
 ) {
   return {
     services: {
@@ -102,7 +102,7 @@ function createMockConfigurator(
 
 function createConfiguratorWithError(
   diffService: Record<string, ReturnType<typeof vi.fn>>,
-  error: Error
+  error: Error,
 ) {
   return createMockConfigurator(diffService, {
     diff: vi.fn().mockRejectedValue(error),
@@ -177,8 +177,8 @@ describe("Deploy Command", () => {
 
     vi.spyOn(deploymentModule, "DeploymentPipeline").mockImplementation(() =>
       createPartialMock<InstanceType<typeof deploymentModule.DeploymentPipeline>>(
-        mockDeploymentPipeline
-      )
+        mockDeploymentPipeline,
+      ),
     );
 
     const { executeEnhancedDeployment } = await import("../core/deployment/enhanced-pipeline");
@@ -208,12 +208,12 @@ describe("Deploy Command", () => {
     vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
       createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
         display: vi.fn(),
-      })
+      }),
     );
     vi.spyOn(deploymentModule, "DeploymentReportGenerator").mockImplementation(() =>
       createPartialMock<InstanceType<typeof deploymentModule.DeploymentReportGenerator>>({
         saveToFile: vi.fn(),
-      })
+      }),
     );
 
     mockCreateConfigurator = vi.fn().mockReturnValue(createMockConfigurator(mockDiffService));
@@ -230,7 +230,7 @@ describe("Deploy Command", () => {
   describe("Error handling", () => {
     it("should handle network errors with exit code 3", async () => {
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("fetch failed"))
+        createConfiguratorWithError(mockDiffService, new Error("fetch failed")),
       );
 
       await expect(deployHandler(createDefaultArgs())).rejects.toThrow("process.exit(3)");
@@ -239,11 +239,11 @@ describe("Deploy Command", () => {
 
     it("should handle authentication errors with exit code 2", async () => {
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("unauthorized"))
+        createConfiguratorWithError(mockDiffService, new Error("unauthorized")),
       );
 
       await expect(deployHandler(createDefaultArgs({ token: "invalid-token" }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
       expect(mockExit).toHaveBeenCalledWith(2);
     });
@@ -255,11 +255,11 @@ describe("Deploy Command", () => {
         [
           { path: "channels.0.name", message: "Field is required" },
           { path: "shop.email", message: "Invalid email format" },
-        ]
+        ],
       );
 
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, validationError)
+        createConfiguratorWithError(mockDiffService, validationError),
       );
 
       await expect(deployHandler(createDefaultArgs())).rejects.toThrow("process.exit(4)");
@@ -273,7 +273,7 @@ describe("Deploy Command", () => {
       });
 
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, deploymentError)
+        createConfiguratorWithError(mockDiffService, deploymentError),
       );
 
       await expect(deployHandler(createDefaultArgs())).rejects.toThrow("process.exit(3)");
@@ -282,11 +282,11 @@ describe("Deploy Command", () => {
 
     it("should show verbose error details when verbose flag is set", async () => {
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("econnrefused"))
+        createConfiguratorWithError(mockDiffService, new Error("econnrefused")),
       );
 
       await expect(deployHandler(createDefaultArgs({ verbose: true }))).rejects.toThrow(
-        "process.exit(3)"
+        "process.exit(3)",
       );
       expect(mockExit).toHaveBeenCalledWith(3);
     });
@@ -300,7 +300,7 @@ describe("Deploy Command", () => {
 
     it("should handle errors during diff analysis", async () => {
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("Invalid configuration structure"))
+        createConfiguratorWithError(mockDiffService, new Error("Invalid configuration structure")),
       );
 
       await expect(deployHandler(createDefaultArgs())).rejects.toThrow("process.exit(4)");
@@ -322,7 +322,7 @@ describe("Deploy Command", () => {
             },
             output: "",
           }),
-        })
+        }),
       );
 
       await expect(deployHandler(createDefaultArgs())).rejects.toThrow("process.exit(0)");
@@ -362,7 +362,7 @@ describe("Deploy Command", () => {
       mockCreateConfigurator.mockReturnValue(configurator);
 
       await expect(deployHandler(createDefaultArgs({ include: "products" }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       expect(diff).toHaveBeenCalledWith({
@@ -391,12 +391,12 @@ describe("Deploy Command", () => {
 
       vi.spyOn(deploymentModule, "DeploymentReportGenerator").mockImplementation(() =>
         createPartialMock<InstanceType<typeof deploymentModule.DeploymentReportGenerator>>(
-          mockReportGenerator
-        )
+          mockReportGenerator,
+        ),
       );
 
       await expect(
-        deployHandler(createDefaultArgs({ reportPath: "custom-report.json" }))
+        deployHandler(createDefaultArgs({ reportPath: "custom-report.json" })),
       ).rejects.toThrow("process.exit(0)");
 
       expect(mockReportGenerator.saveToFile).toHaveBeenCalledWith("custom-report.json");
@@ -458,13 +458,13 @@ describe("Deploy Command", () => {
       }
       const output = vi.spyOn(console, "log").mockImplementation(() => {});
       await expect(deployHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
       expect(confirmAction).toHaveBeenCalledWith(
         expect.any(String),
         destructive ? expect.stringContaining('Menus "Main" › items: Sale') : expect.any(String),
         !destructive,
-        true
+        true,
       );
       expect(mockExecuteEnhancedDeployment).not.toHaveBeenCalled();
       expect(output).toHaveBeenCalledOnce();
@@ -489,7 +489,7 @@ describe("Deploy Command", () => {
       mockCreateConfigurator.mockReturnValue(configurator);
 
       await expect(deployHandler(createDefaultArgs({ json: false, text: true }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
       expect(confirmAction).not.toHaveBeenCalled();
       expect(mockExecuteEnhancedDeployment).not.toHaveBeenCalled();
@@ -518,13 +518,13 @@ describe("Deploy Command", () => {
       vi.spyOn(console, "log").mockImplementation(() => {});
 
       await expect(deployHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
       expect(confirmAction).toHaveBeenCalledWith(
         "Deploy 1 change to your Saleor instance?",
         expect.any(String),
         true,
-        true
+        true,
       );
     });
   });
@@ -547,11 +547,11 @@ describe("Deploy Command", () => {
 
     it("outputs an error envelope when the deployment fails", async () => {
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("fetch failed"))
+        createConfiguratorWithError(mockDiffService, new Error("fetch failed")),
       );
 
       await expect(deployHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(3)"
+        "process.exit(3)",
       );
 
       const envelope = parseSingleEnvelope();
@@ -570,7 +570,7 @@ describe("Deploy Command", () => {
       mockCreateConfigurator.mockReturnValue(configurator);
 
       await expect(deployHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(4)"
+        "process.exit(4)",
       );
 
       const envelope = parseSingleEnvelope();
@@ -583,11 +583,11 @@ describe("Deploy Command", () => {
       vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
         createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
           display,
-        })
+        }),
       );
 
       await expect(deployHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       const envelope = parseSingleEnvelope();
@@ -622,11 +622,11 @@ describe("Deploy Command", () => {
       vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
         createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
           display: vi.fn(),
-        })
+        }),
       );
 
       await expect(deployHandler(createDefaultArgs({ jsonFile }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       const envelope = JSON.parse(readFileSync(jsonFile, "utf-8"));
@@ -645,7 +645,7 @@ describe("Deploy Command", () => {
       const jsonFile = join(dir, "plan.json");
 
       await expect(deployHandler(createDefaultArgs({ plan: true, jsonFile }))).rejects.toThrow(
-        "process.exit(1)"
+        "process.exit(1)",
       );
 
       const envelope = JSON.parse(readFileSync(jsonFile, "utf-8"));
@@ -656,11 +656,11 @@ describe("Deploy Command", () => {
     it("writes an error envelope when the deployment fails", async () => {
       const jsonFile = join(dir, "error.json");
       mockCreateConfigurator.mockReturnValue(
-        createConfiguratorWithError(mockDiffService, new Error("fetch failed"))
+        createConfiguratorWithError(mockDiffService, new Error("fetch failed")),
       );
 
       await expect(deployHandler(createDefaultArgs({ jsonFile }))).rejects.toThrow(
-        "process.exit(3)"
+        "process.exit(3)",
       );
 
       const envelope = JSON.parse(readFileSync(jsonFile, "utf-8"));
@@ -712,11 +712,11 @@ describe("Deploy Command", () => {
             },
             output: "",
           }),
-        })
+        }),
       );
 
       await expect(
-        deployHandler(createDefaultArgs({ plan: true, json: true, text: false }))
+        deployHandler(createDefaultArgs({ plan: true, json: true, text: false })),
       ).rejects.toThrow("process.exit(1)");
 
       expect(consoleLogSpy).toHaveBeenCalledOnce();
@@ -771,11 +771,11 @@ describe("Deploy Command", () => {
             },
             output: "",
           }),
-        })
+        }),
       );
 
       await expect(
-        deployHandler(createDefaultArgs({ plan: true, json: true, text: false }))
+        deployHandler(createDefaultArgs({ plan: true, json: true, text: false })),
       ).rejects.toThrow("process.exit(1)");
 
       const rawOutput = consoleLogSpy.mock.calls[0][0] as string;
@@ -809,11 +809,11 @@ describe("Deploy Command", () => {
             },
             output: "",
           }),
-        })
+        }),
       );
 
       await expect(
-        deployHandler(createDefaultArgs({ plan: true, json: true, text: false }))
+        deployHandler(createDefaultArgs({ plan: true, json: true, text: false })),
       ).rejects.toThrow("process.exit(1)");
 
       const rawOutput = consoleLogSpy.mock.calls[0][0] as string;
@@ -841,11 +841,11 @@ describe("Deploy Command", () => {
             },
             output: "",
           }),
-        })
+        }),
       );
 
       await expect(
-        deployHandler(createDefaultArgs({ plan: true, json: true, text: false }))
+        deployHandler(createDefaultArgs({ plan: true, json: true, text: false })),
       ).rejects.toThrow("process.exit(0)");
 
       expect(mockExit).toHaveBeenCalledWith(0);

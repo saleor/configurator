@@ -82,7 +82,7 @@ describe("DeploymentError Classes", () => {
       const error = new ValidationDeploymentError(
         "Invalid configuration",
         ["Missing required field: slug", "Invalid enum value: currencyCode"],
-        { file: "config.yml" }
+        { file: "config.yml" },
       );
 
       const message = error.getUserMessage();
@@ -115,7 +115,7 @@ describe("DeploymentError Classes", () => {
         [
           { operation: "Product type creation", error: "Duplicate name" },
           { operation: "Attribute assignment", error: "Not found" },
-        ]
+        ],
       );
 
       const message = error.getUserMessage();
@@ -242,13 +242,13 @@ describe("DeploymentError Classes", () => {
 
       // Check that recovery suggestions are included
       expect(message).toContain(
-        "→ Fix: Create the attribute 'size' first or reference an existing one"
+        "→ Fix: Create the attribute 'size' first or reference an existing one",
       );
       expect(message).toContain("→ Check: View available attributes");
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
 
       expect(message).toContain(
-        "→ Fix: Create the channel 'default-channel' in the channels section first"
+        "→ Fix: Create the channel 'default-channel' in the channels section first",
       );
       expect(message).toContain("→ Check: View existing channels");
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=channels`);
@@ -266,7 +266,7 @@ describe("DeploymentError Classes", () => {
       // Check that permission-specific recovery suggestions are included
       expect(message).toContain("→ Fix: Check your Saleor API token has the required permissions");
       expect(message).toContain(
-        "→ Check: Ensure you have admin permissions for the operations you're trying to perform"
+        "→ Check: Ensure you have admin permissions for the operations you're trying to perform",
       );
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=shop`);
     });
@@ -283,7 +283,7 @@ describe("DeploymentError Classes", () => {
       // Check that network-specific recovery suggestions are included
       expect(message).toContain("→ Fix: Check your Saleor API URL and network connection");
       expect(message).toContain(
-        "→ Check: Verify the SALEOR_API_URL environment variable is correct"
+        "→ Check: Verify the SALEOR_API_URL environment variable is correct",
       );
       expect(message).toContain("→ Run: curl -I $SALEOR_API_URL/graphql/");
     });
@@ -302,7 +302,7 @@ describe("DeploymentError Classes", () => {
       // Check that fallback recovery suggestions are included
       expect(message).toContain("→ Fix: Review the error message for details");
       expect(message).toContain(
-        "→ Check: Check your configuration against the current Saleor state"
+        "→ Check: Check your configuration against the current Saleor state",
       );
       expect(message).toContain(`→ Run: ${COMMAND_NAME} diff`);
     });
@@ -316,10 +316,10 @@ describe("DeploymentError Classes", () => {
       const verboseMessage = error.getUserMessage(true);
 
       expect(normalMessage).toContain(
-        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`
+        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`,
       );
       expect(verboseMessage).toContain(
-        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`
+        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`,
       );
     });
 
@@ -359,17 +359,17 @@ describe("DeploymentError Classes", () => {
       // Verify failures with specific recovery suggestions
       expect(message).toContain("• Product Type T-Shirt");
       expect(message).toContain(
-        "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)"
+        "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)",
       );
 
       expect(message).toContain("• Product Basic Tee");
       expect(message).toContain(
-        "→ Fix: Create the product type 'T-Shirt' in the productTypes section first"
+        "→ Fix: Create the product type 'T-Shirt' in the productTypes section first",
       );
 
       expect(message).toContain("• Product Premium Tee");
       expect(message).toContain(
-        "→ Fix: Ensure category 'Clothing/T-Shirts' exists or will be created earlier in deployment"
+        "→ Fix: Ensure category 'Clothing/T-Shirts' exists or will be created earlier in deployment",
       );
 
       // Verify general suggestions
@@ -394,7 +394,7 @@ describe("DeploymentError Classes", () => {
       // Should contain different types of recovery suggestions
       expect(message).toContain("→ Fix: Check your Saleor API token has the required permissions");
       expect(message).toContain(
-        "→ Fix: Create the attribute 'processor' first or reference an existing one"
+        "→ Fix: Create the attribute 'processor' first or reference an existing one",
       );
       expect(message).toContain("→ Fix: Check your Saleor API URL and network connection");
       expect(message).toContain("→ Fix: Add the required field to your configuration");

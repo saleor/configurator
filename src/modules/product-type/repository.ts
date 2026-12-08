@@ -32,10 +32,7 @@ const assignAttributesToProductTypeMutation = graphql(`
     $productTypeId: ID!
     $operations: [ProductAttributeAssignInput!]!
   ) {
-    productAttributeAssign(
-      productTypeId: $productTypeId
-      operations: $operations
-    ) {
+    productAttributeAssign(productTypeId: $productTypeId, operations: $operations) {
       productType {
         id
       }
@@ -75,10 +72,7 @@ const updateAttributeAssignmentsMutation = graphql(`
     $productTypeId: ID!
     $operations: [ProductAttributeAssignmentUpdateInput!]!
   ) {
-    productAttributeAssignmentUpdate(
-      productTypeId: $productTypeId
-      operations: $operations
-    ) {
+    productAttributeAssignmentUpdate(productTypeId: $productTypeId, operations: $operations) {
       productType {
         id
       }
@@ -124,7 +118,7 @@ export class ProductTypeRepository implements ProductTypeOperations {
     if (!result.data?.productTypeCreate?.productType) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to create product type ${input.name}`
+        `Failed to create product type ${input.name}`,
       );
     }
 
@@ -170,7 +164,7 @@ export class ProductTypeRepository implements ProductTypeOperations {
     if (!result.data?.productAttributeAssign?.productType) {
       throw GraphQLError.fromDataErrors(
         `Failed to assign attributes to product type ${productTypeId}`,
-        result.data?.productAttributeAssign?.errors ?? []
+        result.data?.productAttributeAssign?.errors ?? [],
       );
     }
 
@@ -192,7 +186,7 @@ export class ProductTypeRepository implements ProductTypeOperations {
     if (!result.data?.productAttributeAssignmentUpdate?.productType) {
       throw GraphQLError.fromDataErrors(
         `Failed to update attribute assignments for product type ${productTypeId}`,
-        result.data?.productAttributeAssignmentUpdate?.errors ?? []
+        result.data?.productAttributeAssignmentUpdate?.errors ?? [],
       );
     }
 

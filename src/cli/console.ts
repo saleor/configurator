@@ -184,7 +184,7 @@ export class Console {
         : []),
       ...(title ? [chalk.gray(`├${border}┤`)] : []),
       ...content.map((line) =>
-        chalk.gray(`│ ${line}${" ".repeat(Math.max(0, maxWidth - line.length - 3))}│`)
+        chalk.gray(`│ ${line}${" ".repeat(Math.max(0, maxWidth - line.length - 3))}│`),
       ),
       chalk.gray(`╰${border}╯`),
     ];

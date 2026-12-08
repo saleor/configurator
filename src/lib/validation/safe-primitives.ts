@@ -20,7 +20,7 @@ export function safePath() {
     .refine((p) => !hasParentSegment(p), "Path traversal not allowed")
     .refine(
       (p) => !path.isAbsolute(p) || isWithinWorkingDirectory(p),
-      "Path must be within working directory"
+      "Path must be within working directory",
     );
 }
 
@@ -54,7 +54,7 @@ export function saleorUrl() {
     }, "Must point to Saleor GraphQL endpoint")
     .refine(
       (u) => !u.includes("?") && !u.includes("#"),
-      "URL must not contain query parameters or fragments"
+      "URL must not contain query parameters or fragments",
     )
     .transform((u) => (u.endsWith("/") ? u : `${u}/`));
 }

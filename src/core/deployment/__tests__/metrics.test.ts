@@ -44,7 +44,7 @@ describe("MetricsCollector", () => {
       await expect(
         collector.runStage("failing-stage", async () => {
           throw new Error("boom");
-        })
+        }),
       ).rejects.toThrow("boom");
 
       const metrics = collector.getMetrics();

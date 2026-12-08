@@ -62,10 +62,7 @@ const attributeBulkCreateMutation = graphql(`
     $attributes: [AttributeCreateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    attributeBulkCreate(
-      attributes: $attributes
-      errorPolicy: $errorPolicy
-    ) {
+    attributeBulkCreate(attributes: $attributes, errorPolicy: $errorPolicy) {
       count
       results {
         attribute {
@@ -105,10 +102,7 @@ const attributeBulkUpdateMutation = graphql(`
     $attributes: [AttributeBulkUpdateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    attributeBulkUpdate(
-      attributes: $attributes
-      errorPolicy: $errorPolicy
-    ) {
+    attributeBulkUpdate(attributes: $attributes, errorPolicy: $errorPolicy) {
       count
       results {
         attribute {
@@ -166,11 +160,7 @@ export type AttributeBulkUpdateResult = NonNullable<
 
 const getAttributesByNamesQuery = graphql(`
   query GetAttributesByNames($names: [String!]!, $type: AttributeTypeEnum, $after: String) {
-    attributes(
-      first: 100
-      after: $after
-      where: { name: { oneOf: $names }, type: { eq: $type } }
-    ) {
+    attributes(first: 100, after: $after, where: { name: { oneOf: $names }, type: { eq: $type } }) {
       pageInfo {
         endCursor
         hasNextPage
@@ -219,13 +209,13 @@ export class AttributeRepository implements AttributeOperations {
       if (result.error?.graphQLErrors && result.error.graphQLErrors.length > 0) {
         throw GraphQLError.fromGraphQLErrors(
           result.error.graphQLErrors,
-          `Failed to create attribute ${attributeInput.name}`
+          `Failed to create attribute ${attributeInput.name}`,
         );
       }
 
       if (result.error) {
         throw new GraphQLError(
-          `Network error: ${result.error.message} while creating attribute ${attributeInput.name}`
+          `Network error: ${result.error.message} while creating attribute ${attributeInput.name}`,
         );
       }
 
@@ -233,7 +223,7 @@ export class AttributeRepository implements AttributeOperations {
 
       throw GraphQLError.fromDataErrors(
         `Failed to create attribute ${attributeInput.name}`,
-        businessErrors
+        businessErrors,
       );
     }
 
@@ -249,7 +239,7 @@ export class AttributeRepository implements AttributeOperations {
     if (!result.data?.attributeUpdate?.attribute) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to update attribute ${attributeInput.name}`
+        `Failed to update attribute ${attributeInput.name}`,
       );
     }
 
@@ -264,7 +254,7 @@ export class AttributeRepository implements AttributeOperations {
   private async fetchAttributesByNamesPage(
     names: GetAttributesByNamesInput["names"],
     type: GetAttributesByNamesInput["type"],
-    after: string | null
+    after: string | null,
   ) {
     const result = await this.client.query(getAttributesByNamesQuery, { names, type, after });
 
@@ -272,12 +262,12 @@ export class AttributeRepository implements AttributeOperations {
       if (result.error.graphQLErrors && result.error.graphQLErrors.length > 0) {
         throw GraphQLError.fromGraphQLErrors(
           result.error.graphQLErrors,
-          `Failed to fetch attributes by names: ${names.join(", ")}`
+          `Failed to fetch attributes by names: ${names.join(", ")}`,
         );
       }
 
       throw new GraphQLError(
-        `Network error while fetching attributes by names: ${result.error.message}`
+        `Network error while fetching attributes by names: ${result.error.message}`,
       );
     }
 
@@ -295,7 +285,7 @@ export class AttributeRepository implements AttributeOperations {
         allAttributes.push(edge.node as Attribute);
       }
 
-      cursor = page?.pageInfo?.hasNextPage ? (page.pageInfo.endCursor ?? null) : null;
+      cursor = page?.pageInfo?.hasNextPage ? page.pageInfo.endCursor ?? null : null;
     } while (cursor);
 
     return allAttributes;
@@ -308,13 +298,13 @@ export class AttributeRepository implements AttributeOperations {
       if (result.error?.graphQLErrors && result.error.graphQLErrors.length > 0) {
         throw GraphQLError.fromGraphQLErrors(
           result.error.graphQLErrors,
-          "Failed to bulk create attributes"
+          "Failed to bulk create attributes",
         );
       }
 
       if (result.error) {
         throw new GraphQLError(
-          `Network error: ${result.error.message} while bulk creating attributes`
+          `Network error: ${result.error.message} while bulk creating attributes`,
         );
       }
 
@@ -333,13 +323,13 @@ export class AttributeRepository implements AttributeOperations {
       if (result.error?.graphQLErrors && result.error.graphQLErrors.length > 0) {
         throw GraphQLError.fromGraphQLErrors(
           result.error.graphQLErrors,
-          "Failed to bulk update attributes"
+          "Failed to bulk update attributes",
         );
       }
 
       if (result.error) {
         throw new GraphQLError(
-          `Network error: ${result.error.message} while bulk updating attributes`
+          `Network error: ${result.error.message} while bulk updating attributes`,
         );
       }
 

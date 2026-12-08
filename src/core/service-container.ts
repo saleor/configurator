@@ -89,7 +89,7 @@ export class ServiceComposer {
       typeof source === "object" ? source : new YamlConfigurationManager(source);
     const configurationService = new ConfigurationService(
       repositories.configuration,
-      configStorage
+      configStorage,
     );
 
     // Build shared services first so we can reuse cache-enabled instances
@@ -113,7 +113,7 @@ export class ServiceComposer {
     const collectionService = new CollectionService(
       repositories.collection,
       productService,
-      channelService
+      channelService,
     );
 
     // Create service container first (without diffService to avoid circular dependency)
@@ -133,7 +133,7 @@ export class ServiceComposer {
         repositories.shippingZone,
         repositories.warehouse,
         repositories.channel,
-        metadataService
+        metadataService,
       ),
       tax: new TaxService({
         repository: repositories.tax,

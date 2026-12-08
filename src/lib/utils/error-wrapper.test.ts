@@ -31,7 +31,7 @@ const mockedLogger = logger as unknown as {
 class TestServiceError extends Error {
   constructor(
     message: string,
-    public entityIdentifier?: string
+    public entityIdentifier?: string,
   ) {
     super(message);
     this.name = "TestServiceError";
@@ -42,7 +42,7 @@ class TestServiceError extends Error {
 class MockGraphQLError extends Error {
   constructor(
     message: string,
-    public code: string
+    public code: string,
   ) {
     super(message);
     this.name = "GraphQLError";
@@ -80,7 +80,7 @@ describe("ServiceErrorWrapper", () => {
           "create",
           "Product",
           "test-product",
-          mockFn
+          mockFn,
         );
 
         expect(result).toBe(mockResult);
@@ -103,7 +103,7 @@ describe("ServiceErrorWrapper", () => {
           "validate",
           "Configuration",
           undefined,
-          mockFn
+          mockFn,
         );
 
         expect(result).toBe(mockResult);
@@ -129,8 +129,8 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-id",
             mockFn,
-            TestServiceError
-          )
+            TestServiceError,
+          ),
         ).rejects.toThrow(originalError);
 
         expect(mockedLogger.error).toHaveBeenCalledWith("Failed update", {
@@ -146,7 +146,7 @@ describe("ServiceErrorWrapper", () => {
           "productAttributes",
           "productTypes",
           "Apparel",
-          ["Color", "Colour"]
+          ["Color", "Colour"],
         );
         const mockFn = vi.fn().mockRejectedValue(structuredError);
 
@@ -157,8 +157,8 @@ describe("ServiceErrorWrapper", () => {
             "product type",
             "T-Shirt",
             mockFn,
-            TestServiceError
-          )
+            TestServiceError,
+          ),
         ).rejects.toThrow(structuredError);
 
         // Verify the original error is preserved with all its properties
@@ -168,13 +168,13 @@ describe("ServiceErrorWrapper", () => {
             "product type",
             "T-Shirt",
             mockFn,
-            TestServiceError
+            TestServiceError,
           );
         } catch (error) {
           expect(error).toBeInstanceOf(AttributeNotFoundError);
           expect((error as AttributeNotFoundError).similarNames).toEqual(["Color", "Colour"]);
           expect((error as AttributeNotFoundError).getRecoverySuggestions()[0]).toContain(
-            "Did you mean"
+            "Did you mean",
           );
         }
       });
@@ -187,12 +187,12 @@ describe("ServiceErrorWrapper", () => {
         mockedGraphQLError.fromCombinedError.mockReturnValue(wrappedError as GraphQLError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("create", "Category", "electronics", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("create", "Category", "electronics", mockFn),
         ).rejects.toThrow(wrappedError);
 
         expect(mockedGraphQLError.fromCombinedError).toHaveBeenCalledWith(
           "Failed to create for Category 'electronics'",
-          combinedError
+          combinedError,
         );
         expect(mockedLogger.error).toHaveBeenCalledWith("Failed create", {
           entityType: "Category",
@@ -211,8 +211,8 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-123",
             mockFn,
-            TestServiceError
-          )
+            TestServiceError,
+          ),
         ).rejects.toThrow(TestServiceError);
 
         try {
@@ -221,12 +221,12 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-123",
             mockFn,
-            TestServiceError
+            TestServiceError,
           );
         } catch (error) {
           expect(error).toBeInstanceOf(TestServiceError);
           expect((error as TestServiceError).message).toBe(
-            "Failed to delete for Product 'product-123': Original error message"
+            "Failed to delete for Product 'product-123': Original error message",
           );
           expect((error as TestServiceError).entityIdentifier).toBe("product-123");
         }
@@ -237,7 +237,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue(originalError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("sync", "Channel", "us-store", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("sync", "Channel", "us-store", mockFn),
         ).rejects.toThrow("Failed to sync for Channel 'us-store': Something went wrong");
       });
 
@@ -245,7 +245,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue("String error");
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("process", "Data", "data-id", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("process", "Data", "data-id", mockFn),
         ).rejects.toThrow("Failed to process for Data 'data-id': String error");
 
         expect(mockedLogger.error).toHaveBeenCalledWith("Failed process", {
@@ -260,7 +260,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue(originalError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("validate", "Schema", undefined, mockFn)
+          ServiceErrorWrapper.wrapServiceCall("validate", "Schema", undefined, mockFn),
         ).rejects.toThrow("Failed to validate for Schema: Context test");
       });
     });
@@ -281,7 +281,7 @@ describe("ServiceErrorWrapper", () => {
         mockedGraphQLError.fromCombinedError.mockReturnValue(wrappedError as GraphQLError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn),
         ).rejects.toThrow(wrappedError);
 
         expect(mockedGraphQLError.fromCombinedError).toHaveBeenCalledTimes(1);
@@ -295,7 +295,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue(regularError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn),
         ).rejects.toThrow("Failed to test for Entity 'id': Regular error");
 
         expect(mockedGraphQLError.fromCombinedError).not.toHaveBeenCalled();
@@ -306,7 +306,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue(nullError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", mockFn),
         ).rejects.toThrow("Failed to test for Entity 'id': null");
 
         expect(mockedGraphQLError.fromCombinedError).not.toHaveBeenCalled();
@@ -322,8 +322,8 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-id",
             mockFn,
-            TestServiceError
-          )
+            TestServiceError,
+          ),
         ).rejects.toThrow(rateLimitError);
 
         // Should be the exact same error object, not wrapped
@@ -332,7 +332,7 @@ describe("ServiceErrorWrapper", () => {
           "Product",
           "product-id",
           mockFn,
-          TestServiceError
+          TestServiceError,
         ).catch((error) => {
           expect(error).toBe(rateLimitError);
         });
@@ -343,7 +343,7 @@ describe("ServiceErrorWrapper", () => {
         const mockFn = vi.fn().mockRejectedValue(networkError);
 
         await expect(
-          ServiceErrorWrapper.wrapServiceCall("fetch", "Category", "cat-1", mockFn)
+          ServiceErrorWrapper.wrapServiceCall("fetch", "Category", "cat-1", mockFn),
         ).rejects.toThrow(networkError);
       });
 
@@ -357,8 +357,8 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-id",
             mockFn,
-            TestServiceError
-          )
+            TestServiceError,
+          ),
         ).rejects.toThrow(timeoutError);
       });
 
@@ -372,7 +372,7 @@ describe("ServiceErrorWrapper", () => {
             "Product",
             "product-id",
             mockFn,
-            TestServiceError
+            TestServiceError,
           );
           expect.fail("Should have thrown");
         } catch (error) {
@@ -406,7 +406,7 @@ describe("ServiceErrorWrapper", () => {
           testItems,
           "transform",
           getIdentifier,
-          processFn
+          processFn,
         );
 
         expect(result.successes).toHaveLength(4);
@@ -434,7 +434,7 @@ describe("ServiceErrorWrapper", () => {
           testItems,
           "process",
           getIdentifier,
-          processFn
+          processFn,
         );
 
         expect(result.successes).toHaveLength(2);
@@ -474,7 +474,7 @@ describe("ServiceErrorWrapper", () => {
           testItems,
           "deploy",
           getIdentifier,
-          processFn
+          processFn,
         );
 
         expect(result.successes).toHaveLength(0);
@@ -508,7 +508,7 @@ describe("ServiceErrorWrapper", () => {
           testItems,
           "convert",
           getIdentifier,
-          processFn
+          processFn,
         );
 
         expect(result.successes).toHaveLength(1);
@@ -573,7 +573,7 @@ describe("ServiceErrorWrapper", () => {
           products,
           "create product",
           (product) => product.name,
-          processFn
+          processFn,
         );
 
         expect(result.successes).toHaveLength(2);
@@ -613,8 +613,8 @@ describe("ServiceErrorWrapper", () => {
             products,
             "sync to remote",
             (product) => product.slug || product.name,
-            processFn
-          )
+            processFn,
+          ),
         ).rejects.toThrow("ECONNREFUSED: Connection refused");
       });
 
@@ -627,7 +627,7 @@ describe("ServiceErrorWrapper", () => {
         await expect(
           ServiceErrorWrapper.wrapBatch(items, "sequential sync", (item) => item.name, processFn, {
             sequential: true,
-          })
+          }),
         ).rejects.toThrow("ETIMEDOUT: Request timeout");
 
         // Should have stopped processing after the transient error
@@ -641,7 +641,7 @@ describe("ServiceErrorWrapper", () => {
         const processFn = vi.fn().mockRejectedValueOnce(rateLimitError).mockResolvedValueOnce("ok");
 
         await expect(
-          ServiceErrorWrapper.wrapBatch(items, "rate-limited sync", (item) => item.name, processFn)
+          ServiceErrorWrapper.wrapBatch(items, "rate-limited sync", (item) => item.name, processFn),
         ).rejects.toThrow("Too many requests");
       });
     });
@@ -652,7 +652,7 @@ describe("ServiceErrorWrapper", () => {
       const undefinedFn = undefined as unknown as () => Promise<void>;
 
       await expect(
-        ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", undefinedFn)
+        ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", undefinedFn),
       ).rejects.toThrow();
     });
 
@@ -662,7 +662,7 @@ describe("ServiceErrorWrapper", () => {
       };
 
       await expect(
-        ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", syncThrowFn)
+        ServiceErrorWrapper.wrapServiceCall("test", "Entity", "id", syncThrowFn),
       ).rejects.toThrow("Failed to test for Entity 'id': Synchronous error");
     });
 
@@ -674,7 +674,7 @@ describe("ServiceErrorWrapper", () => {
       const mockFn = vi.fn().mockRejectedValue(new Error("Test error"));
 
       await expect(
-        ServiceErrorWrapper.wrapServiceCall(longOperation, longEntityType, longIdentifier, mockFn)
+        ServiceErrorWrapper.wrapServiceCall(longOperation, longEntityType, longIdentifier, mockFn),
       ).rejects.toThrow();
 
       expect(mockedLogger.error).toHaveBeenCalledWith(`Failed ${longOperation}`, {
@@ -692,7 +692,7 @@ describe("ServiceErrorWrapper", () => {
         "process",
         "Entity",
         specialIdentifier,
-        mockFn
+        mockFn,
       );
 
       expect(result).toBe("success");

@@ -25,8 +25,8 @@ const scenarios: Record<Rule, Scenario> = {
 
 const rules = Object.entries(DEPLOY_REMOVES).flatMap(([entity, lists]) =>
   Object.entries(lists).map(
-    ([list, deployRemoves]) => [`${entity}.${list}`, deployRemoves] as const
-  )
+    ([list, deployRemoves]) => [`${entity}.${list}`, deployRemoves] as const,
+  ),
 );
 
 describe("DEPLOY_REMOVES matches what deploy does", () => {

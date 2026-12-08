@@ -113,7 +113,7 @@ export function formatAttributeNotFoundError(ctx: AttributeNotFoundErrorContext)
  * Suggestions for resolving AttributeNotFoundError
  */
 export function getAttributeNotFoundSuggestions(
-  ctx: AttributeNotFoundErrorContext
+  ctx: AttributeNotFoundErrorContext,
 ): readonly string[] {
   const suggestions: string[] = [];
 
@@ -126,7 +126,7 @@ export function getAttributeNotFoundSuggestions(
   suggestions.push(
     `Add "${ctx.attributeName}" to the ${ctx.expectedSection} section`,
     `Check for typos in the attribute name`,
-    `Run 'saleor-configurator introspect' to see existing attributes`
+    `Run 'saleor-configurator introspect' to see existing attributes`,
   );
 
   return suggestions;
@@ -184,7 +184,7 @@ export function formatWrongAttributeTypeError(ctx: WrongAttributeTypeErrorContex
  * Suggestions for resolving WrongAttributeTypeError
  */
 export function getWrongAttributeTypeSuggestions(
-  ctx: WrongAttributeTypeErrorContext
+  ctx: WrongAttributeTypeErrorContext,
 ): readonly string[] {
   return [
     `Move "${ctx.attributeName}" from ${ctx.foundInSection} to ${ctx.expectedSection}`,
@@ -226,7 +226,7 @@ export function formatDuplicateAttributeError(ctx: DuplicateAttributeErrorContex
  * Suggestions for resolving DuplicateAttributeError
  */
 export function getDuplicateAttributeSuggestions(
-  ctx: DuplicateAttributeErrorContext
+  ctx: DuplicateAttributeErrorContext,
 ): readonly string[] {
   return [
     `Remove duplicate definitions of "${ctx.attributeName}" from ${ctx.section}`,

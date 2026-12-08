@@ -44,12 +44,12 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
   private addEntitySection(
     lines: string[],
     entityType: EntityType,
-    results: readonly DiffResult[]
+    results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType);
     lines.push(chalk.bold.white(`${icon} ${entityType}`));
     lines.push(
-      chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR))
+      chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR)),
     );
 
     for (const result of results) {
@@ -70,7 +70,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     if (result.operation === "UPDATE" && result.changes && result.changes.length > 0) {
       for (const { label, summary } of renderChanges(result.changes, "deploy")) {
         lines.push(
-          `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.yellow(label)}: ${summary}`
+          `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.yellow(label)}: ${summary}`,
         );
       }
     }
@@ -120,12 +120,14 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     // Product-specific: productType, category
     if (e?.productType) {
       lines.push(
-        `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} productType: ${chalk.cyan(String(e.productType))}`
+        `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} productType: ${chalk.cyan(
+          String(e.productType),
+        )}`,
       );
     }
     if (e?.category) {
       lines.push(
-        `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} category: ${chalk.cyan(String(e.category))}`
+        `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} category: ${chalk.cyan(String(e.category))}`,
       );
     }
 
@@ -151,7 +153,9 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
       for (const v of e.variants) {
         const sku = v?.sku ?? v?.name ?? "variant";
         lines.push(
-          `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(String(sku))}`
+          `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(
+            String(sku),
+          )}`,
         );
         if (Array.isArray(v?.channelListings) && v.channelListings.length > 0) {
           const list = v.channelListings.map((cl) => {
@@ -169,7 +173,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
   private addSummarySection(lines: string[], summary: DiffSummary): void {
     lines.push(chalk.bold.white(`${DIFF_ICONS.SUMMARY.CHART} Summary`));
     lines.push(
-      chalk.gray(this.createSeparator(FORMAT_CONFIG.SUMMARY_WIDTH, FORMAT_CONFIG.SUB_SEPARATOR))
+      chalk.gray(this.createSeparator(FORMAT_CONFIG.SUMMARY_WIDTH, FORMAT_CONFIG.SUB_SEPARATOR)),
     );
 
     const changes: string[] = [];
@@ -183,7 +187,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     lines.push(
       changes.length > 0
         ? `Total: ${applied} ${applied === 1 ? "change" : "changes"} (${changes.join(", ")})`
-        : "Total: no changes to apply"
+        : "Total: no changes to apply",
     );
     if (summary.deletes > 0) {
       lines.push(chalk.gray(`${summary.deletes} only in Saleor: deploy leaves them in place`));

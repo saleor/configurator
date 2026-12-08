@@ -117,7 +117,7 @@ describe("Deployment Stages", () => {
 
       expect(context.configurator.services.productType.bootstrapProductType).toHaveBeenCalledWith(
         { name: "Test Type" },
-        { attributeCache: context.attributeCache }
+        { attributeCache: context.attributeCache },
       );
     });
 
@@ -297,7 +297,7 @@ describe("Deployment Stages", () => {
   describe("attributesStage", () => {
     const createAttributeContext = (
       configOverrides: Record<string, unknown> = {},
-      summaryOverrides: Partial<DeploymentContext["summary"]> = {}
+      summaryOverrides: Partial<DeploymentContext["summary"]> = {},
     ): DeploymentContext => {
       const mockAttributeService = {
         repo: {
@@ -311,7 +311,7 @@ describe("Deployment Stages", () => {
             entityType: null,
             inputType: "DROPDOWN" as const,
             choices: null,
-          }))
+          })),
         ),
         updateAttribute: vi.fn().mockResolvedValue(undefined),
         bootstrapAttributesBulk: vi.fn().mockResolvedValue({ successful: [], failed: [] }),
@@ -425,7 +425,7 @@ describe("Deployment Stages", () => {
       });
 
       vi.mocked(context.configurator.services.attribute.bootstrapAttributes).mockRejectedValue(
-        new Error("Total failure")
+        new Error("Total failure"),
       );
 
       await expect(attributesStage.execute(context)).rejects.toThrow(StageAggregateError);
@@ -436,7 +436,7 @@ describe("Deployment Stages", () => {
         {},
         {
           results: [{ entityType: "Channels", entityName: "default", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(true);
@@ -447,7 +447,7 @@ describe("Deployment Stages", () => {
         {},
         {
           results: [{ entityType: "Products", entityName: "shoe", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(false);
@@ -458,7 +458,7 @@ describe("Deployment Stages", () => {
         {},
         {
           results: [{ entityType: "Models", entityName: "blog-post", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(false);
@@ -469,7 +469,7 @@ describe("Deployment Stages", () => {
         {},
         {
           results: [{ entityType: "Product Types", entityName: "Book", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(false);
@@ -480,7 +480,7 @@ describe("Deployment Stages", () => {
         {},
         {
           results: [{ entityType: "Product Attributes", entityName: "Color", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(false);
@@ -493,7 +493,7 @@ describe("Deployment Stages", () => {
         },
         {
           results: [{ entityType: "Products", entityName: "shoe", operation: "CREATE" }],
-        }
+        },
       );
 
       // Verify the stage would NOT be skipped
@@ -512,7 +512,7 @@ describe("Deployment Stages", () => {
         },
         {
           results: [{ entityType: "Models", entityName: "blog-post", operation: "CREATE" }],
-        }
+        },
       );
 
       expect(attributesStage.skip?.(context)).toBe(false);

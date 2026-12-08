@@ -98,14 +98,14 @@ describe("ChunkedProcessor", () => {
 
         // Verify logging - using new message format
         expect(mockedLogger.info).toHaveBeenCalledWith(
-          expect.stringContaining("Processing 25 products in 3 chunks")
+          expect.stringContaining("Processing 25 products in 3 chunks"),
         );
 
         expect(mockedLogger.info).toHaveBeenCalledWith(
           expect.stringContaining("Chunked processing completed successfully"),
           expect.objectContaining({
             entityType: "products",
-          })
+          }),
         );
       });
 
@@ -125,7 +125,7 @@ describe("ChunkedProcessor", () => {
         // No delay should happen for single chunk
         expect(mockedLogger.debug).not.toHaveBeenCalledWith(
           expect.stringContaining("Waiting"),
-          expect.anything()
+          expect.anything(),
         );
       });
 
@@ -156,13 +156,13 @@ describe("ChunkedProcessor", () => {
           expect.stringContaining("Waiting 300ms before next chunk"),
           expect.objectContaining({
             nextChunk: 2,
-          })
+          }),
         );
         expect(mockedLogger.debug).toHaveBeenCalledWith(
           expect.stringContaining("Waiting 300ms before next chunk"),
           expect.objectContaining({
             nextChunk: 3,
-          })
+          }),
         );
       });
 
@@ -179,7 +179,7 @@ describe("ChunkedProcessor", () => {
 
         // Check default values were used - simplified check
         expect(mockedLogger.info).toHaveBeenCalledWith(
-          expect.stringContaining("Processing 15 items")
+          expect.stringContaining("Processing 15 items"),
         );
       });
     });
@@ -215,12 +215,12 @@ describe("ChunkedProcessor", () => {
           expect.objectContaining({
             error: "Processing failed",
             itemsInChunk: 2,
-          })
+          }),
         );
 
         expect(mockedLogger.warn).toHaveBeenCalledWith(
           expect.stringContaining("Chunked processing completed with 2 failures"),
-          expect.anything()
+          expect.anything(),
         );
       });
 
@@ -270,7 +270,7 @@ describe("ChunkedProcessor", () => {
 
         expect(mockedLogger.warn).toHaveBeenCalledWith(
           expect.stringContaining("Chunked processing completed with 4 failures"),
-          expect.anything()
+          expect.anything(),
         );
       });
     });
@@ -399,7 +399,7 @@ describe("ChunkedProcessor", () => {
           expect.stringContaining("Waiting 1000ms before next chunk"),
           expect.objectContaining({
             nextChunk: 2,
-          })
+          }),
         );
       });
 
@@ -483,7 +483,7 @@ describe("ChunkedProcessor", () => {
 
         // Should only log waiting for chunks 1->2, not after chunk 2
         const waitingCalls = mockedLogger.debug.mock.calls.filter(
-          (call) => typeof call[0] === "string" && call[0].includes("Waiting")
+          (call) => typeof call[0] === "string" && call[0].includes("Waiting"),
         );
         expect(waitingCalls).toHaveLength(1);
       });
@@ -518,7 +518,7 @@ describe("processEachInChunks", () => {
         if (item === "b") throw new Error("b failed");
         return item.toUpperCase();
       },
-      { chunkSize: 3, delayMs: 0 }
+      { chunkSize: 3, delayMs: 0 },
     );
 
     expect(result.successes).toEqual([
@@ -538,7 +538,7 @@ describe("processEachInChunks", () => {
         processed.push(item);
         return item;
       },
-      { chunkSize: 2, delayMs: 0 }
+      { chunkSize: 2, delayMs: 0 },
     );
 
     expect(processed).toEqual([1, 2, 3, 4, 5]);
@@ -557,8 +557,8 @@ describe("processEachInChunks", () => {
           if (item === "b") throw networkError;
           return item;
         },
-        { chunkSize: 2, delayMs: 0 }
-      )
+        { chunkSize: 2, delayMs: 0 },
+      ),
     ).rejects.toBe(networkError);
   });
 
@@ -568,7 +568,7 @@ describe("processEachInChunks", () => {
       async () => {
         throw "boom";
       },
-      { chunkSize: 1, delayMs: 0 }
+      { chunkSize: 1, delayMs: 0 },
     );
 
     expect(result.failures[0].error).toBeInstanceOf(Error);

@@ -368,7 +368,7 @@ describe("ConfigurationService – attributes introspection", () => {
         if ("attribute" in attr) {
           expect(
             contentAttrNames.has(attr.attribute),
-            `pageType "${pt.name}" references attribute "${attr.attribute}" not in contentAttributes`
+            `pageType "${pt.name}" references attribute "${attr.attribute}" not in contentAttributes`,
           ).toBe(true);
         }
       }
@@ -381,7 +381,7 @@ describe("ConfigurationService – attributes introspection", () => {
         if ("attribute" in attr) {
           expect(
             productAttrNames.has(attr.attribute),
-            `productType "${pt.name}" references product attribute "${attr.attribute}" not in productAttributes`
+            `productType "${pt.name}" references product attribute "${attr.attribute}" not in productAttributes`,
           ).toBe(true);
         }
       }

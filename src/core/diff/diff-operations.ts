@@ -41,10 +41,10 @@ export function calculateDiffStatistics(summary: DiffSummary): DiffStatistics {
  */
 export function filterDiffByEntityType(
   summary: DiffSummary,
-  entityTypes: readonly EntityType[]
+  entityTypes: readonly EntityType[],
 ): DiffSummary {
   const filteredResults = summary.results.filter((result) =>
-    entityTypes.includes(result.entityType)
+    entityTypes.includes(result.entityType),
   );
 
   return recalculateDiffSummary(filteredResults);
@@ -58,7 +58,7 @@ export function filterDiffByEntityType(
  */
 export function filterDiffByOperation(
   summary: DiffSummary,
-  operations: readonly DiffOperation[]
+  operations: readonly DiffOperation[],
 ): DiffSummary {
   const filteredResults = summary.results.filter((result) => operations.includes(result.operation));
 
@@ -149,6 +149,8 @@ export function listDeployRemovals(summary: Pick<DiffSummary, "results">): Deplo
 export function formatDeployRemovals(removals: readonly DeployRemoval[]): string[] {
   return removals.map(
     (removal) =>
-      `${removal.entityType} "${removal.entityName}" › ${removal.list}: ${removal.members.join(", ")}`
+      `${removal.entityType} "${removal.entityName}" › ${removal.list}: ${removal.members.join(
+        ", ",
+      )}`,
   );
 }

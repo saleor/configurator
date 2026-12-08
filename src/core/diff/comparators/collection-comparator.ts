@@ -7,7 +7,7 @@ function productSlugs(collection: CollectionInput): string[] {
 }
 
 function channelListings(
-  collection: CollectionInput
+  collection: CollectionInput,
 ): Array<{ channelSlug: string; isPublished: boolean }> {
   return (collection.channelListings ?? [])
     .map((listing) => ({
@@ -41,7 +41,7 @@ export const collectionComparator = entityComparator<CollectionInput>({
         "products",
         productSlugs(desired),
         productSlugs(current),
-        DEPLOY_REMOVES.collection.products
+        DEPLOY_REMOVES.collection.products,
       );
     }
     changes.members(
@@ -51,7 +51,7 @@ export const collectionComparator = entityComparator<CollectionInput>({
       (listing) => listing.channelSlug,
       (listingChanges, desiredListing, currentListing) =>
         listingChanges.value("isPublished", desiredListing.isPublished, currentListing.isPublished),
-      DEPLOY_REMOVES.collection.channelListings
+      DEPLOY_REMOVES.collection.channelListings,
     );
   },
 });

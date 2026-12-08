@@ -98,10 +98,14 @@ function generateJsonSchema(): void {
 
     console.log(`✅ JSON Schema generated successfully: ${outputPath}`);
     console.log(
-      `📊 Schema includes ${Object.keys(documentationSchema.properties || {}).length} top-level properties`
+      `📊 Schema includes ${
+        Object.keys(documentationSchema.properties || {}).length
+      } top-level properties`,
     );
     console.log(
-      `🔗 Schema definitions: ${Object.keys(documentationSchema.$defs || {}).length} nested schemas`
+      `🔗 Schema definitions: ${
+        Object.keys(documentationSchema.$defs || {}).length
+      } nested schemas`,
     );
   } catch (error) {
     console.error("❌ Failed to generate JSON Schema:", error);

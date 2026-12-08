@@ -43,7 +43,7 @@ export class ProductService {
 
   constructor(
     private repository: ProductOperations,
-    refs?: ProductServiceRefs
+    refs?: ProductServiceRefs,
   ) {
     this.attributeResolver = new AttributeResolver(repository, refs);
     this.refs = refs;
@@ -135,13 +135,13 @@ export class ProductService {
         const productType = await this.repository.getProductTypeByName(productTypeName);
         if (!productType) {
           throw new EntityNotFoundError(
-            `Product type "${productTypeName}" not found. Make sure it exists in your productTypes configuration.`
+            `Product type "${productTypeName}" not found. Make sure it exists in your productTypes configuration.`,
           );
         }
         this.productTypeIdCache.set(productTypeName.toLowerCase(), productType.id);
         return productType.id;
       },
-      ProductError
+      ProductError,
     );
   }
 
@@ -166,7 +166,7 @@ export class ProductService {
         this.categoryIdCache.set(categoryPath.toLowerCase(), category.id);
         return category.id;
       },
-      ProductError
+      ProductError,
     );
   }
 
@@ -181,7 +181,7 @@ export class ProductService {
       suggestions.push("For nested categories, use the format 'parent-slug/child-slug'.");
     } else {
       suggestions.push(
-        "For subcategories, you can reference them directly by slug (e.g., 'juices') or with full path (e.g., 'groceries/juices')."
+        "For subcategories, you can reference them directly by slug (e.g., 'juices') or with full path (e.g., 'groceries/juices').",
       );
     }
 
@@ -205,17 +205,17 @@ export class ProductService {
         const channel = await this.repository.getChannelBySlug(channelSlug);
         if (!channel) {
           throw new EntityNotFoundError(
-            `Channel "${channelSlug}" not found. Make sure it exists in your channels configuration.`
+            `Channel "${channelSlug}" not found. Make sure it exists in your channels configuration.`,
           );
         }
         return channel.id;
       },
-      ProductError
+      ProductError,
     );
   }
 
   private async resolveAttributeValues(
-    attributes: Record<string, string | string[]> = {}
+    attributes: Record<string, string | string[]> = {},
   ): Promise<AttributeValueInput[]> {
     return this.attributeResolver.resolveAttributes(attributes);
   }
@@ -270,7 +270,7 @@ export class ProductService {
 
   private areMediaArraysEquivalent(
     desired: Array<{ externalUrl: string; alt?: string }>,
-    existing: ProductMedia[]
+    existing: ProductMedia[],
   ): boolean {
     // Quick count check
     if (desired.length !== existing.length) {
@@ -318,7 +318,7 @@ export class ProductService {
 
   private async syncProductMedia(
     product: Product,
-    mediaInputs: ProductMediaInput[] = []
+    mediaInputs: ProductMediaInput[] = [],
   ): Promise<void> {
     const productReference = product.slug;
 
@@ -330,7 +330,7 @@ export class ProductService {
     // Filter valid media inputs and normalize URLs
     const desiredMedia = mediaInputs
       .filter(
-        (media) => typeof media.externalUrl === "string" && media.externalUrl.trim().length > 0
+        (media) => typeof media.externalUrl === "string" && media.externalUrl.trim().length > 0,
       )
       .map((media) => ({
         ...media,
@@ -353,7 +353,7 @@ export class ProductService {
       "product media",
       productReference,
       async () => this.repository.listProductMedia(product.id),
-      ProductError
+      ProductError,
     );
 
     // Check if media is functionally equivalent (accounts for Saleor URL transformations)
@@ -394,7 +394,7 @@ export class ProductService {
       "product media",
       productReference,
       async () => this.repository.replaceAllProductMedia(product.id, createMediaInputs),
-      ProductError
+      ProductError,
     );
 
     logger.debug("Product media sync completed", {
@@ -451,7 +451,7 @@ export class ProductService {
   private async preCacheReferences(
     items: Set<string>,
     entityType: string,
-    resolver: (item: string) => Promise<unknown>
+    resolver: (item: string) => Promise<unknown>,
   ): Promise<void> {
     if (items.size === 0) return;
 
@@ -468,7 +468,7 @@ export class ProductService {
           `Failed to pre-cache ${entityType}: ${item} (will fall back to live resolution, increasing rate-limit exposure)`,
           {
             error: error instanceof Error ? error.message : String(error),
-          }
+          },
         );
       }
     }
@@ -481,7 +481,7 @@ export class ProductService {
 
     await Promise.all([
       this.preCacheReferences(productTypes, "product types", (pt) =>
-        this.resolveProductTypeReference(pt)
+        this.resolveProductTypeReference(pt),
       ),
       this.preCacheReferences(categories, "categories", (c) => this.resolveCategoryReference(c)),
       this.preCacheReferences(channels, "channels", (c) => this.resolveChannelReference(c)),
@@ -507,7 +507,7 @@ export class ProductService {
    */
   async bootstrapProductsBulk(
     products: ProductInput[],
-    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions }
+    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions },
   ): Promise<void> {
     logger.info(`Bootstrapping ${products.length} products via nested bulk operations`, {
       skipMedia: options?.skipMedia,
@@ -590,7 +590,7 @@ export class ProductService {
   private async bulkCreateNewProducts(
     toCreate: ProductInput[],
     allFailures: Array<{ entity: string; error: Error }>,
-    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions }
+    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions },
   ): Promise<Product[]> {
     if (toCreate.length === 0) return [];
 
@@ -604,7 +604,9 @@ export class ProductService {
     const totalBatches = batches.length;
 
     logger.info(
-      `Creating ${toCreate.length} new products in ${totalBatches} ${totalBatches === 1 ? "batch" : "batches"} of up to ${batchSize}`
+      `Creating ${toCreate.length} new products in ${totalBatches} ${
+        totalBatches === 1 ? "batch" : "batches"
+      } of up to ${batchSize}`,
     );
 
     const createdProducts: Product[] = [];
@@ -617,7 +619,7 @@ export class ProductService {
       const failuresBefore = allFailures.length;
 
       logger.info(
-        `Creating product batch ${batchNumber}/${totalBatches} (${batch.length} products)`
+        `Creating product batch ${batchNumber}/${totalBatches} (${batch.length} products)`,
       );
 
       let createInputs: Awaited<ReturnType<ProductService["resolveBulkCreateInputs"]>>;
@@ -635,7 +637,7 @@ export class ProductService {
           createInputs,
           createdProducts,
           batchCreatedWithInput,
-          allFailures
+          allFailures,
         );
 
         logger.debug("Product bulk create batch completed", {
@@ -677,7 +679,9 @@ export class ProductService {
     }
 
     logger.info(
-      `Bulk created ${createdProducts.length} of ${toCreate.length} new products across ${totalBatches} ${totalBatches === 1 ? "batch" : "batches"}`
+      `Bulk created ${createdProducts.length} of ${
+        toCreate.length
+      } new products across ${totalBatches} ${totalBatches === 1 ? "batch" : "batches"}`,
     );
 
     return createdProducts;
@@ -718,7 +722,7 @@ export class ProductService {
           variants,
           media,
         };
-      })
+      }),
     );
   }
 
@@ -727,7 +731,7 @@ export class ProductService {
     createInputs: Awaited<ReturnType<ProductService["resolveBulkCreateInputs"]>>,
     createdProducts: Product[],
     batchCreatedWithInput: Array<{ input: ProductInput; product: Product }>,
-    allFailures: Array<{ entity: string; error: Error }>
+    allFailures: Array<{ entity: string; error: Error }>,
   ): Promise<void> {
     const createResult = await this.repository.bulkCreateProducts({
       products: createInputs,
@@ -756,7 +760,7 @@ export class ProductService {
       allFailures.push({
         entity: "bulk product creation (global)",
         error: new Error(
-          createResult.errors.map((e) => `${e.path || ""}: ${e.message}`).join(", ")
+          createResult.errors.map((e) => `${e.path || ""}: ${e.message}`).join(", "),
         ),
       });
     }
@@ -800,20 +804,20 @@ export class ProductService {
         totalBatches,
         size: batch.length,
         error: initialError instanceof Error ? initialError.message : String(initialError),
-      }
+      },
     );
 
     const { verified, foundBySlug } = await this.pollBatchProductsAfterTimeout(
       batch.map((p) => p.slug),
       batchNumber,
       totalBatches,
-      { pollIntervalMs, pollDeadlineMs, sleep, now }
+      { pollIntervalMs, pollDeadlineMs, sleep, now },
     );
 
     if (!verified) {
       logger.error(
         `Could not verify product batch ${batchNumber}/${totalBatches} after timeout; skipping resend to avoid duplicates`,
-        { error: initialError }
+        { error: initialError },
       );
       this.recordBatchFailure(batch, initialError, allFailures);
       return;
@@ -842,7 +846,7 @@ export class ProductService {
           totalBatches,
           confirmed: batch.length,
           durationMs: now() - batchStartMs,
-        }
+        },
       );
       return;
     }
@@ -854,7 +858,7 @@ export class ProductService {
         totalBatches,
         confirmed: batch.length - missingProducts.length,
         resending: missingProducts.length,
-      }
+      },
     );
 
     try {
@@ -863,7 +867,7 @@ export class ProductService {
         missingInputs,
         createdProducts,
         batchCreatedWithInput,
-        allFailures
+        allFailures,
       );
       logger.debug("Product bulk create batch resend completed", {
         batch: batchNumber,
@@ -888,7 +892,7 @@ export class ProductService {
       pollDeadlineMs: number;
       sleep: (ms: number) => Promise<void>;
       now: () => number;
-    }
+    },
   ): Promise<{ verified: boolean; foundBySlug: Map<string, Product> }> {
     const { pollIntervalMs, pollDeadlineMs, sleep, now } = timing;
     const deadlineAt = now() + pollDeadlineMs;
@@ -938,7 +942,7 @@ export class ProductService {
   private recordBatchFailure(
     batch: ProductInput[],
     error: unknown,
-    allFailures: Array<{ entity: string; error: Error }>
+    allFailures: Array<{ entity: string; error: Error }>,
   ): void {
     const errorObj = error instanceof Error ? error : new Error(String(error));
     for (const p of batch) {
@@ -957,7 +961,7 @@ export class ProductService {
    */
   private async persistCreatedMediaSourceUrls(
     created: ReadonlyArray<{ input: ProductInput; product: Product }>,
-    allFailures: Array<{ entity: string; error: Error }>
+    allFailures: Array<{ entity: string; error: Error }>,
   ): Promise<void> {
     for (const { input, product } of created) {
       const sourceUrls = (input.media ?? []).map((media) => media.externalUrl);
@@ -968,7 +972,7 @@ export class ProductService {
         allFailures.push({
           entity: input.name,
           error: new Error(
-            `Saleor created ${createdMedia.length} of ${sourceUrls.length} media items, so their source URLs were not stored`
+            `Saleor created ${createdMedia.length} of ${sourceUrls.length} media items, so their source URLs were not stored`,
           ),
         });
         continue;
@@ -993,7 +997,7 @@ export class ProductService {
    */
   private async updateExistingProducts(
     toUpdate: Array<{ existing: Product; input: ProductInput }>,
-    allFailures: Array<{ entity: string; error: Error }>
+    allFailures: Array<{ entity: string; error: Error }>,
   ): Promise<Product[]> {
     const updatedProducts: Product[] = [];
 
@@ -1039,7 +1043,7 @@ export class ProductService {
     toUpdate: Array<{ existing: Product; input: ProductInput }>,
     updatedProducts: Product[],
     allFailures: Array<{ entity: string; error: Error }>,
-    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions }
+    options?: { skipMedia?: boolean; batching?: ProductBulkCreateBatchOptions },
   ): Promise<void> {
     if (toUpdate.length === 0) return;
 
@@ -1058,7 +1062,7 @@ export class ProductService {
    */
   private async syncUpdatedProductChannelListings(
     productInputs: ProductInput[],
-    updatedProducts: Product[]
+    updatedProducts: Product[],
   ): Promise<void> {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
@@ -1068,7 +1072,7 @@ export class ProductService {
         if (productInput.channelListings && productInput.channelListings.length > 0) {
           try {
             const channelInputs = await this.resolveProductChannelListingsForBulk(
-              productInput.channelListings
+              productInput.channelListings,
             );
             await this.repository.updateProductChannelListings(product.id, {
               updateChannels: channelInputs,
@@ -1082,11 +1086,11 @@ export class ProductService {
             });
           }
         }
-      })
+      }),
     );
 
     const transientFailure = results.find(
-      (r) => r.status === "rejected" && isTransientError(r.reason)
+      (r) => r.status === "rejected" && isTransientError(r.reason),
     );
     if (transientFailure && transientFailure.status === "rejected") {
       throw transientFailure.reason;
@@ -1098,7 +1102,7 @@ export class ProductService {
    */
   private async resolveVariantForBulkUpdate(
     existingVariant: ExistingProductVariantSummary,
-    variantInput: ProductVariantInput
+    variantInput: ProductVariantInput,
   ) {
     const variantAttributes = variantInput.attributes
       ? await this.resolveAttributeValues(variantInput.attributes)
@@ -1182,7 +1186,7 @@ export class ProductService {
     toUpdate: Array<{ existing: Product; input: ProductInput }>,
     updatedProducts: Product[],
     allFailures: Array<{ entity: string; error: Error }>,
-    options?: { batching?: ProductBulkCreateBatchOptions }
+    options?: { batching?: ProductBulkCreateBatchOptions },
   ): Promise<void> {
     const productsWithVariants: Array<{
       productId: string;
@@ -1209,7 +1213,7 @@ export class ProductService {
     const batchSize = options?.batching?.batchSize ?? getProductBulkBatchSize();
 
     logger.info(
-      `Syncing ${totalVariants} variants for existing products in batches of up to ${batchSize}`
+      `Syncing ${totalVariants} variants for existing products in batches of up to ${batchSize}`,
     );
 
     for (const { productId, existing, productInput, variants } of productsWithVariants) {
@@ -1227,14 +1231,14 @@ export class ProductService {
         ? new Map(
             existing.variants
               .filter((v): v is ExistingProductVariantSummary & { sku: string } => Boolean(v?.sku))
-              .map((v) => [v.sku, v])
+              .map((v) => [v.sku, v]),
           )
         : null;
 
       for (const variantInput of variants) {
         try {
           const existingVariant = preloadedVariantsBySku
-            ? (preloadedVariantsBySku.get(variantInput.sku) ?? null)
+            ? preloadedVariantsBySku.get(variantInput.sku) ?? null
             : await this.repository.getProductVariantBySku(variantInput.sku);
 
           if (existingVariant) {
@@ -1252,7 +1256,7 @@ export class ProductService {
           });
           logger.warn(
             `Failed to look up existing variant ${variantInput.sku} for product ${productInput.name}`,
-            { error }
+            { error },
           );
         }
       }
@@ -1261,8 +1265,8 @@ export class ProductService {
         try {
           const variantInputs = await Promise.all(
             chunk.map(({ existingVariant, variantInput }) =>
-              this.resolveVariantForBulkUpdate(existingVariant, variantInput)
-            )
+              this.resolveVariantForBulkUpdate(existingVariant, variantInput),
+            ),
           );
 
           const updateResult = await this.repository.bulkUpdateVariants({
@@ -1281,7 +1285,7 @@ export class ProductService {
                 });
                 logger.warn(
                   `Failed to update variant ${variant.variantInput.sku} for product ${variant.productInput.name}`,
-                  { errors }
+                  { errors },
                 );
               }
             });
@@ -1294,7 +1298,7 @@ export class ProductService {
             allFailures.push({
               entity: `bulk variant update (${productInput.name})`,
               error: new Error(
-                updateResult.errors.map((e) => `${e.path || ""}: ${e.message}`).join(", ")
+                updateResult.errors.map((e) => `${e.path || ""}: ${e.message}`).join(", "),
               ),
             });
           }
@@ -1332,7 +1336,7 @@ export class ProductService {
                 });
                 logger.warn(
                   `Failed to create variant ${variant.variantInput.sku} for product ${variant.productInput.name}`,
-                  { errors }
+                  { errors },
                 );
               }
             });
@@ -1358,7 +1362,7 @@ export class ProductService {
    */
   private async syncUpdatedProductMedia(
     productInputs: ProductInput[],
-    updatedProducts: Product[]
+    updatedProducts: Product[],
   ): Promise<void> {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
@@ -1375,11 +1379,11 @@ export class ProductService {
             logger.warn(`Failed to sync media for product ${productInput.name}`, { error });
           }
         }
-      })
+      }),
     );
 
     const transientFailure = results.find(
-      (r) => r.status === "rejected" && isTransientError(r.reason)
+      (r) => r.status === "rejected" && isTransientError(r.reason),
     );
     if (transientFailure && transientFailure.status === "rejected") {
       throw transientFailure.reason;
@@ -1390,7 +1394,7 @@ export class ProductService {
    * Resolves product channel listings to API format for bulk operations.
    */
   private async resolveProductChannelListingsForBulk(
-    channelListings: NonNullable<ProductInput["channelListings"]>
+    channelListings: NonNullable<ProductInput["channelListings"]>,
   ) {
     return Promise.all(
       channelListings.map(async (listing) => ({
@@ -1400,7 +1404,7 @@ export class ProductService {
         visibleInListings: listing.visibleInListings,
         isAvailableForPurchase: listing.isAvailableForPurchase,
         availableForPurchaseAt: listing.availableForPurchaseAt,
-      }))
+      })),
     );
   }
 
@@ -1420,7 +1424,7 @@ export class ProductService {
                 channelId: await this.resolveChannelReference(listing.channel),
                 price: listing.price,
                 costPrice: listing.costPrice,
-              }))
+              })),
             )
           : undefined;
 
@@ -1432,7 +1436,7 @@ export class ProductService {
           attributes: variantAttributes,
           channelListings,
         };
-      })
+      }),
     );
   }
 }

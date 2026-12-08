@@ -21,7 +21,7 @@ type GraphQLOperationKind = "query" | "mutation" | "subscription";
 
 export function shouldRetryOperation(
   operationKind: GraphQLOperationKind | string | undefined,
-  operationName: string | null | undefined
+  operationName: string | null | undefined,
 ): boolean {
   if (operationKind === "query") {
     return true;

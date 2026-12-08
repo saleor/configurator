@@ -104,7 +104,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
     summary: DiffSummary,
     defaultOutput: string,
     args: DiffCommandArgs,
-    hasEntityFilter: boolean
+    hasEntityFilter: boolean,
   ): string {
     // GitHub comment format
     if (args.githubComment) {
@@ -132,7 +132,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
     // Check for deletions if --fail-on-delete is set
     if (args.failOnDelete && summary.deletes > 0) {
       this.console.error(
-        `\n❌ Diff blocked: ${summary.deletes} deletion(s) detected (--fail-on-delete is enabled)`
+        `\n❌ Diff blocked: ${summary.deletes} deletion(s) detected (--fail-on-delete is enabled)`,
       );
       return EXIT_CODES.DELETION_BLOCKED;
     }
@@ -145,7 +145,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
 
       if (hasBreakingChanges) {
         this.console.error(
-          "\n❌ Diff blocked: Breaking changes detected (--fail-on-breaking is enabled)"
+          "\n❌ Diff blocked: Breaking changes detected (--fail-on-breaking is enabled)",
         );
         return EXIT_CODES.BREAKING_BLOCKED;
       }
@@ -178,7 +178,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
       // Skip header for JSON/GitHub output (machine-readable)
       if (!useJson && !args.githubComment) {
         this.console.muted(
-          "⏳ Preparing a diff between the configuration and the Saleor instance..."
+          "⏳ Preparing a diff between the configuration and the Saleor instance...",
         );
         const selectiveSummary = getSelectiveOptionsSummary(selectiveOptions);
         [selectiveSummary.includeMessage, selectiveSummary.excludeMessage]
@@ -200,7 +200,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
                 message: `Duplicate ${d.label} '${d.identifier}' found ${d.count} times in ${d.section}`,
               })),
             }),
-            envelope
+            envelope,
           );
           if (!useJson) {
             printDuplicateIssues(dupes, this.console, args.config);
@@ -253,7 +253,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
             hasDestructiveOperations: summary.deletes > 0,
           },
         }),
-        envelope
+        envelope,
       );
 
       if (useJson) {
@@ -295,7 +295,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
           result: { status: "error" as const },
           errors: [{ message: errorMessage }],
         }),
-        envelope
+        envelope,
       );
       if (!useJson) {
         this.console.error(`❌ Diff failed: ${errorMessage}`);

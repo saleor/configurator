@@ -80,8 +80,12 @@ ${textStyle.important("Quick Start:")}
   ${textStyle.code(`${COMMAND_NAME} start`)}
   
   ${textStyle.hint("‧ Common commands:")}
-  ${textStyle.code(`${COMMAND_NAME} introspect --url https://your-store.saleor.cloud/graphql/ --token your-token`)}
-  ${textStyle.code(`${COMMAND_NAME} deploy --url https://your-store.saleor.cloud/graphql/ --token your-token`)}
+  ${textStyle.code(
+    `${COMMAND_NAME} introspect --url https://your-store.saleor.cloud/graphql/ --token your-token`,
+  )}
+  ${textStyle.code(
+    `${COMMAND_NAME} deploy --url https://your-store.saleor.cloud/graphql/ --token your-token`,
+  )}
 `;
 }
 

@@ -15,7 +15,7 @@ const PAGE_DELAY_MS = 50;
  */
 export async function fetchAllPages<TEdge>(
   fetchPage: (after: string | null) => Promise<ConnectionPage<TEdge> | null | undefined>,
-  startAfter: string | null = null
+  startAfter: string | null = null,
 ): Promise<TEdge[]> {
   const edges: TEdge[] = [];
   let after = startAfter;

@@ -107,7 +107,7 @@ describe("outputEnvelope", () => {
       outputEnvelope(envelope, { print: true, file });
 
       expect(JSON.parse(log.mock.calls[0][0] as string)).toEqual(
-        JSON.parse(readFileSync(file, "utf-8"))
+        JSON.parse(readFileSync(file, "utf-8")),
       );
       log.mockRestore();
     });

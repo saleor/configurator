@@ -168,7 +168,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
           args,
           startTime,
           selectiveOptions,
-          metadataKeyFilter
+          metadataKeyFilter,
         );
       }
 
@@ -208,7 +208,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
     args: IntrospectCommandArgs,
     startTime: number,
     selectiveOptions: ParsedSelectiveOptions,
-    metadataKeyFilter: MetadataKeyFilter
+    metadataKeyFilter: MetadataKeyFilter,
   ): Promise<CommandResult> {
     // Create configurator
     const configurator = createConfigurator(args);
@@ -233,7 +233,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
   private displayConfigurationInfo(
     args: IntrospectCommandArgs,
     isQuiet: boolean,
-    selectiveOptions: ParsedSelectiveOptions
+    selectiveOptions: ParsedSelectiveOptions,
   ): void {
     if (isQuiet) return;
 
@@ -300,7 +300,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
   private checkEarlyExitConditions(
     summary: DiffSummary,
-    context: IntrospectContext
+    context: IntrospectContext,
   ): CommandResult | null {
     // Check dry run
     if (context.args.dryRun) {
@@ -347,7 +347,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
   private async confirmAndExecute(
     summary: DiffSummary,
-    context: IntrospectContext
+    context: IntrospectContext,
   ): Promise<CommandResult | null> {
     // Request confirmation
     const confirmResult = await this.requestConfirmation(summary);
@@ -378,7 +378,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
     const confirmed = await confirmAction(
       INTROSPECT_MESSAGES.CONFIRM_PROMPT,
       INTROSPECT_MESSAGES.CONFIRM_DESCRIPTION,
-      false
+      false,
     );
 
     if (!confirmed) {
@@ -473,7 +473,7 @@ async function introspectHandler(args: IntrospectCommandArgs): Promise<void> {
       exitCode: result.exitCode,
       result: envelopeResult,
     }),
-    envelopeTarget(args)
+    envelopeTarget(args),
   );
   if (!shouldOutputJson(args)) {
     if (result.type === "error" && result.message) {

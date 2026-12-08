@@ -16,7 +16,7 @@ describe("CLI Errors", () => {
 
     it("should be used for invalid URL formats", () => {
       const error = new CliArgumentError(
-        "Invalid URL format: not-a-url. Expected format: https://your-store.saleor.cloud/graphql/"
+        "Invalid URL format: not-a-url. Expected format: https://your-store.saleor.cloud/graphql/",
       );
 
       expect(error.message).toContain("Invalid URL format");

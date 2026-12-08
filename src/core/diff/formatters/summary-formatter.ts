@@ -29,7 +29,7 @@ export class SummaryDiffFormatter extends BaseDiffFormatter {
    */
   private addMainSummary(lines: string[], summary: DiffSummary): void {
     lines.push(
-      `${DIFF_ICONS.SUMMARY.RESULTS} ${DIFF_MESSAGES.FOUND_DIFFERENCES(summary.totalChanges)}`
+      `${DIFF_ICONS.SUMMARY.RESULTS} ${DIFF_MESSAGES.FOUND_DIFFERENCES(summary.totalChanges)}`,
     );
   }
 
@@ -39,19 +39,19 @@ export class SummaryDiffFormatter extends BaseDiffFormatter {
   private addOperationBreakdown(lines: string[], summary: DiffSummary): void {
     if (summary.creates > 0) {
       lines.push(
-        `${DIFF_ICONS.OPERATIONS.CREATE} ${DIFF_MESSAGES.ITEMS_TO_CREATE(summary.creates)}`
+        `${DIFF_ICONS.OPERATIONS.CREATE} ${DIFF_MESSAGES.ITEMS_TO_CREATE(summary.creates)}`,
       );
     }
 
     if (summary.updates > 0) {
       lines.push(
-        `${DIFF_ICONS.OPERATIONS.UPDATE} ${DIFF_MESSAGES.ITEMS_TO_UPDATE(summary.updates)}`
+        `${DIFF_ICONS.OPERATIONS.UPDATE} ${DIFF_MESSAGES.ITEMS_TO_UPDATE(summary.updates)}`,
       );
     }
 
     if (summary.deletes > 0) {
       lines.push(
-        `${DIFF_ICONS.OPERATIONS.DELETE} ${DIFF_MESSAGES.ITEMS_TO_DELETE(summary.deletes)}`
+        `${DIFF_ICONS.OPERATIONS.DELETE} ${DIFF_MESSAGES.ITEMS_TO_DELETE(summary.deletes)}`,
       );
     }
   }

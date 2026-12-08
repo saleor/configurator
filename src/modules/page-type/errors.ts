@@ -12,7 +12,7 @@ export class PageTypeAttributeError extends PageTypeError {
   constructor(
     message: string,
     public readonly pageTypeName: string,
-    public readonly operation: string
+    public readonly operation: string,
   ) {
     super(message, "PAGE_TYPE_ATTRIBUTE_ERROR");
   }
@@ -25,7 +25,7 @@ export class PageTypeAttributeValidationError extends PageTypeError {
   constructor(
     message: string,
     public readonly pageTypeName: string,
-    public readonly attributeName: string
+    public readonly attributeName: string,
   ) {
     super(message, "PAGE_TYPE_ATTRIBUTE_VALIDATION_ERROR");
   }

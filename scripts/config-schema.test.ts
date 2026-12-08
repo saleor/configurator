@@ -45,7 +45,7 @@ describe("published configuration input schema", () => {
   it("validates the plugin's minimal example with the runtime and published schemas", () => {
     const skill = readFileSync(
       new URL("../plugin/skills/configurator-schema/SKILL.md", import.meta.url),
-      "utf8"
+      "utf8",
     );
     const yaml = skill.match(/```yaml\n([\s\S]*?)```/)?.[1];
     expect(yaml).toBeDefined();

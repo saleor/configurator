@@ -48,7 +48,7 @@ describe("ProductService", () => {
           url: "https://cdn.example.com/default.jpg",
           alt: input.alt ?? "",
           type: "IMAGE",
-        }) as any
+        }) as any,
     );
     vi.mocked(mockRepository.deleteProductMedia).mockResolvedValue();
   });
@@ -71,7 +71,7 @@ describe("ProductService", () => {
       vi.mocked(mockRepository.getProductTypeByName).mockResolvedValue(null);
 
       await expect((service as any).resolveProductTypeReference("NonexistentType")).rejects.toThrow(
-        'Product type "NonexistentType" not found. Make sure it exists in your productTypes configuration.'
+        'Product type "NonexistentType" not found. Make sure it exists in your productTypes configuration.',
       );
     });
   });
@@ -93,7 +93,7 @@ describe("ProductService", () => {
       vi.mocked(mockRepository.getCategoryByPath).mockResolvedValue(null);
 
       await expect((service as any).resolveCategoryReference("nonexistent")).rejects.toThrow(
-        "Category \"nonexistent\" not found. Make sure it exists in your categories configuration. Categories must be referenced by their slug (not name). For subcategories, you can reference them directly by slug (e.g., 'juices') or with full path (e.g., 'groceries/juices'). Run introspect command to see available categories."
+        "Category \"nonexistent\" not found. Make sure it exists in your categories configuration. Categories must be referenced by their slug (not name). For subcategories, you can reference them directly by slug (e.g., 'juices') or with full path (e.g., 'groceries/juices'). Run introspect command to see available categories.",
       );
     });
 
@@ -101,9 +101,9 @@ describe("ProductService", () => {
       vi.mocked(mockRepository.getCategoryByPath).mockResolvedValue(null);
 
       await expect(
-        (service as any).resolveCategoryReference("groceries/nonexistent")
+        (service as any).resolveCategoryReference("groceries/nonexistent"),
       ).rejects.toThrow(
-        "Category \"groceries/nonexistent\" not found. Make sure it exists in your categories configuration. Categories must be referenced by their slug (not name). For nested categories, use the format 'parent-slug/child-slug'. Run introspect command to see available categories."
+        "Category \"groceries/nonexistent\" not found. Make sure it exists in your categories configuration. Categories must be referenced by their slug (not name). For nested categories, use the format 'parent-slug/child-slug'. Run introspect command to see available categories.",
       );
     });
   });
@@ -127,7 +127,7 @@ describe("ProductService", () => {
       vi.mocked(mockRepository.getChannelBySlug).mockResolvedValue(null);
 
       await expect((service as any).resolveChannelReference("nonexistent-channel")).rejects.toThrow(
-        'Channel "nonexistent-channel" not found. Make sure it exists in your channels configuration.'
+        'Channel "nonexistent-channel" not found. Make sure it exists in your channels configuration.',
       );
     });
   });
@@ -288,7 +288,7 @@ describe("ProductService", () => {
       const mediaInputs = [{ externalUrl: "https://example.com/image1.jpg" }];
 
       await expect((service as any).syncProductMedia(mockProduct, mediaInputs)).rejects.toThrow(
-        "Failed to replace media"
+        "Failed to replace media",
       );
     });
   });
@@ -524,7 +524,7 @@ describe("ProductService", () => {
         const mediaInputs = [{ externalUrl: "https://example.com/image.jpg" }];
 
         await expect((service as any).syncProductMedia(mockProduct, mediaInputs)).rejects.toThrow(
-          "Failed to fetch existing media"
+          "Failed to fetch existing media",
         );
       });
     });
@@ -606,7 +606,7 @@ describe("ProductService", () => {
       mockCreatedProduct([{ id: "media-1" }]);
 
       await expect(service.bootstrapProductsBulk([productInput])).rejects.toThrow(
-        "Failed to bootstrap 1 of 1 products"
+        "Failed to bootstrap 1 of 1 products",
       );
       expect(mockRepository.setProductMediaSourceUrl).not.toHaveBeenCalled();
     });
@@ -673,7 +673,7 @@ describe("ProductService", () => {
               ]),
             }),
           ]),
-        })
+        }),
       );
 
       // bulkCreateVariants should NOT be called for NEW products (variants are inline)
@@ -812,7 +812,7 @@ describe("ProductService", () => {
               ]),
             }),
           ]),
-        })
+        }),
       );
 
       // bulkCreateVariants should NOT be called for NEW products
@@ -853,7 +853,7 @@ describe("ProductService", () => {
 
     it("should propagate transient errors from updated product channel listing sync", async () => {
       vi.mocked(mockRepository.updateProductChannelListings).mockRejectedValue(
-        new Error("429 Too Many Requests")
+        new Error("429 Too Many Requests"),
       );
 
       await expect(
@@ -868,13 +868,13 @@ describe("ProductService", () => {
               { channel: "default-channel", isPublished: true, visibleInListings: true },
             ],
           },
-        ])
+        ]),
       ).rejects.toThrow("429 Too Many Requests");
     });
 
     it("should swallow non-transient errors from updated product channel listing sync", async () => {
       vi.mocked(mockRepository.updateProductChannelListings).mockRejectedValue(
-        new Error("GraphQL validation failed")
+        new Error("GraphQL validation failed"),
       );
 
       await expect(
@@ -889,7 +889,7 @@ describe("ProductService", () => {
               { channel: "default-channel", isPublished: true, visibleInListings: true },
             ],
           },
-        ])
+        ]),
       ).resolves.toBeUndefined();
 
       expect(mockRepository.updateProductChannelListings).toHaveBeenCalledTimes(1);
@@ -897,7 +897,7 @@ describe("ProductService", () => {
 
     it("should not fail bulk bootstrap when updated product media sync fails", async () => {
       vi.mocked(mockRepository.listProductMedia).mockRejectedValue(
-        new Error("Failed to list product media")
+        new Error("Failed to list product media"),
       );
 
       await expect(
@@ -910,7 +910,7 @@ describe("ProductService", () => {
             variants: [],
             media: [{ externalUrl: "https://example.com/image.jpg", alt: "Image" }],
           },
-        ])
+        ]),
       ).resolves.toBeUndefined();
 
       expect(mockRepository.listProductMedia).toHaveBeenCalledWith("product-existing-1");
@@ -961,7 +961,7 @@ describe("ProductService", () => {
               },
             ],
           },
-        ])
+        ]),
       ).resolves.toBeUndefined();
 
       expect(mockRepository.bulkUpdateVariants).toHaveBeenCalledWith({
@@ -997,7 +997,7 @@ describe("ProductService", () => {
               name: "Default",
               currencyCode: "USD",
             } as any)
-          : ({ id: "channel-2", slug: "eu-channel", name: "EU", currencyCode: "EUR" } as any)
+          : ({ id: "channel-2", slug: "eu-channel", name: "EU", currencyCode: "EUR" } as any),
       );
 
       vi.mocked(mockRepository.getProductsBySlugs).mockResolvedValue([
@@ -1134,22 +1134,22 @@ describe("ProductService", () => {
               ],
             },
           ],
-          { batching: { batchSize: 2 } }
-        )
+          { batching: { batchSize: 2 } },
+        ),
       ).rejects.toThrow("Failed to bootstrap 1 of 1 products");
 
       expect(mockRepository.bulkUpdateVariants).toHaveBeenCalledTimes(2);
       expect(
         vi
           .mocked(mockRepository.bulkUpdateVariants)
-          .mock.calls.map(([req]) => req.variants.map((v) => v.sku))
+          .mock.calls.map(([req]) => req.variants.map((v) => v.sku)),
       ).toEqual([["U-1", "U-2"], ["U-3"]]);
 
       expect(mockRepository.bulkCreateVariants).toHaveBeenCalledTimes(2);
       expect(
         vi
           .mocked(mockRepository.bulkCreateVariants)
-          .mock.calls.map(([req]) => req.variants.map((v) => v.sku))
+          .mock.calls.map(([req]) => req.variants.map((v) => v.sku)),
       ).toEqual([["C-1", "C-2"], ["C-3"]]);
     });
 
@@ -1169,7 +1169,7 @@ describe("ProductService", () => {
       ]);
 
       vi.mocked(mockRepository.bulkUpdateVariants).mockRejectedValue(
-        new Error("429 Too Many Requests")
+        new Error("429 Too Many Requests"),
       );
 
       await expect(
@@ -1181,7 +1181,7 @@ describe("ProductService", () => {
             category: "fiction",
             variants: [{ name: "Update 1", sku: "U-1" }],
           },
-        ])
+        ]),
       ).rejects.toThrow("429 Too Many Requests");
     });
   });
@@ -1377,7 +1377,7 @@ describe("ProductService", () => {
     const existingProductInput = { ...newProduct("existing"), variants: [] } as ProductInput;
 
     const gatewayTimeout = new Error(
-      "Network error during bulk product creation: [Network] <html><head><title>504 Gateway Time-out</title></head></html>"
+      "Network error during bulk product creation: [Network] <html><head><title>504 Gateway Time-out</title></head></html>",
     );
 
     const makeFakeClock = (pollIntervalMs = 1_000, pollDeadlineMs = 2_000) => {
@@ -1395,7 +1395,7 @@ describe("ProductService", () => {
 
     const loggedFailures = (errorSpy: ReturnType<typeof vi.spyOn>) => {
       const call = errorSpy.mock.calls.find(([message]) =>
-        String(message).startsWith("Failed to bootstrap")
+        String(message).startsWith("Failed to bootstrap"),
       );
       const meta = call?.[1] as { failures: Array<{ entity: string; error: Error }> } | undefined;
       return meta?.failures.map(({ entity, error }) => ({ entity, message: error.message })) ?? [];
@@ -1445,7 +1445,7 @@ describe("ProductService", () => {
         expect(req.errorPolicy).toBe("IGNORE_FAILED");
       }
       const sentSlugs = batchCalls.flatMap(([req]) =>
-        (req.products as Array<{ slug: string }>).map((p) => p.slug)
+        (req.products as Array<{ slug: string }>).map((p) => p.slug),
       );
       expect(sentSlugs).toEqual(slugs);
     });
@@ -1467,7 +1467,7 @@ describe("ProductService", () => {
       expect(
         vi
           .mocked(mockRepository.bulkCreateProducts)
-          .mock.calls.map(([req]) => (req.products as Array<{ slug: string }>).map((p) => p.slug))
+          .mock.calls.map(([req]) => (req.products as Array<{ slug: string }>).map((p) => p.slug)),
       ).toEqual([["a", "b"], ["c", "d"], ["e"]]);
 
       vi.mocked(mockRepository.bulkCreateProducts).mockClear();
@@ -1511,7 +1511,7 @@ describe("ProductService", () => {
       } as any);
 
       await expect(
-        service.bootstrapProductsBulk(["a", "b", "c"].map((s) => newProduct(s)))
+        service.bootstrapProductsBulk(["a", "b", "c"].map((s) => newProduct(s))),
       ).rejects.toThrow("Failed to bootstrap 1 of 3 products");
 
       expect(loggedFailures(errorSpy)).toEqual([
@@ -1527,7 +1527,7 @@ describe("ProductService", () => {
       } as any);
 
       await expect(service.bootstrapProductsBulk([newProduct("a")])).rejects.toThrow(
-        "Failed to bootstrap 1 of 1 products"
+        "Failed to bootstrap 1 of 1 products",
       );
 
       expect(loggedFailures(errorSpy)).toEqual([
@@ -1554,7 +1554,7 @@ describe("ProductService", () => {
           newProduct("a", [{ externalUrl: "https://example.com/a.png", alt: "A" }]),
           newProduct("b"),
         ],
-        { batching }
+        { batching },
       );
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(1);
@@ -1562,7 +1562,7 @@ describe("ProductService", () => {
       expect(sleep).toHaveBeenCalledTimes(1);
       expect(mockRepository.setProductMediaSourceUrl).toHaveBeenCalledWith(
         "media-a",
-        "https://example.com/a.png"
+        "https://example.com/a.png",
       );
     });
 
@@ -1590,8 +1590,8 @@ describe("ProductService", () => {
       await expect(
         service.bootstrapProductsBulk(
           ["a", "b", "c"].map((s) => newProduct(s)),
-          { batching }
-        )
+          { batching },
+        ),
       ).rejects.toThrow("Failed to bootstrap 1 of 3 products");
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(2);
@@ -1609,10 +1609,10 @@ describe("ProductService", () => {
       await expect(
         service.bootstrapProductsBulk(
           ["a", "b", "c"].map((s) => newProduct(s)),
-          { batching }
-        )
+          { batching },
+        ),
       ).rejects.toThrow(
-        "Failed to bootstrap 3 of 3 products. Re-running deploy is safe and will resume from what is still missing."
+        "Failed to bootstrap 3 of 3 products. Re-running deploy is safe and will resume from what is still missing.",
       );
 
       // 1 initial attempt + 1 single resend after deadline
@@ -1624,7 +1624,7 @@ describe("ProductService", () => {
         ["a", "b", "c"].map((slug) => ({
           entity: `Product ${slug}`,
           message: gatewayTimeout.message,
-        }))
+        })),
       );
     });
 
@@ -1638,8 +1638,8 @@ describe("ProductService", () => {
       await expect(
         service.bootstrapProductsBulk(
           ["a", "b"].map((s) => newProduct(s)),
-          { batching }
-        )
+          { batching },
+        ),
       ).rejects.toThrow("Failed to bootstrap 2 of 2 products");
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(1);
@@ -1663,8 +1663,8 @@ describe("ProductService", () => {
           ["a", "b", "c", "d"].map((s) => newProduct(s)),
           {
             batching: { ...batching, batchSize: 2 },
-          }
-        )
+          },
+        ),
       ).rejects.toThrow("Failed to bootstrap 2 of 4 products");
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(2);
@@ -1678,7 +1678,7 @@ describe("ProductService", () => {
       expect(infoSpy).toHaveBeenCalledWith("Creating product batch 2/2 (2 products)");
       expect(debugSpy).toHaveBeenCalledWith(
         "Product bulk create batch completed",
-        expect.objectContaining({ batch: 2, totalBatches: 2, durationMs: expect.any(Number) })
+        expect.objectContaining({ batch: 2, totalBatches: 2, durationMs: expect.any(Number) }),
       );
 
       infoSpy.mockRestore();
@@ -1693,7 +1693,7 @@ describe("ProductService", () => {
       vi.mocked(mockRepository.bulkCreateProducts).mockRejectedValue(gatewayTimeout);
 
       await expect(
-        service.bootstrapProductsBulk([existingProductInput, newProduct("a")], { batching })
+        service.bootstrapProductsBulk([existingProductInput, newProduct("a")], { batching }),
       ).rejects.toThrow("Failed to bootstrap 1 of 2 products");
 
       expect(mockRepository.updateProduct).toHaveBeenCalledWith("id-existing", expect.anything());

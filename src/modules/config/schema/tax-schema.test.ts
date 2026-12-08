@@ -148,7 +148,7 @@ describe("Tax Schema Validation", () => {
     };
 
     const createChannelWithTaxConfig = (
-      taxConfiguration: TaxConfigurationInput
+      taxConfiguration: TaxConfigurationInput,
     ): Partial<SaleorConfig> => ({
       channels: [
         {

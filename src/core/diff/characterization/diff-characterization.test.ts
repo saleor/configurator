@@ -45,7 +45,7 @@ describe("diff characterization", () => {
       const deploySummary = await diffServiceFor(scenario.config, scenario.store).compare();
       const introspectSummary = await diffServiceFor(
         scenario.config,
-        scenario.store
+        scenario.store,
       ).compareForIntrospect();
 
       const output = [

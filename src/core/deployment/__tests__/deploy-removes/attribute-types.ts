@@ -83,7 +83,7 @@ function attributeCache(section: AttributeSection) {
       inputType: "DROPDOWN",
       entityType: null,
       choices: [],
-    }))
+    })),
   );
   return cache;
 }
@@ -161,7 +161,7 @@ export const attributeTypeScenarios = {
 
     await service.bootstrapProductType(
       { name: "Book", productAttributes: references } as ProductTypeInput,
-      { attributeCache: attributeCache("product") }
+      { attributeCache: attributeCache("product") },
     );
     return outcome(type);
   },
@@ -200,7 +200,7 @@ export const attributeTypeScenarios = {
 
     await service.bootstrapCustomerTypes(
       [{ name: "VIP", slug: "vip", isDefault: false, attributes: references } as CustomerTypeInput],
-      { attributeCache: attributeCache("customer") }
+      { attributeCache: attributeCache("customer") },
     );
     return outcome(type);
   },

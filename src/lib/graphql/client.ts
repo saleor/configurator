@@ -26,7 +26,7 @@ function getOperationDetails(operation: Operation): {
   operationKey: string;
 } {
   const operationDefinition = operation.query.definitions.find(
-    (definition) => definition.kind === "OperationDefinition"
+    (definition) => definition.kind === "OperationDefinition",
   );
   const fallbackOperationName =
     operationDefinition && "name" in operationDefinition && operationDefinition.name
@@ -52,7 +52,7 @@ function logRetryEvent(
     retryAfterMs?: number | null;
     governorStats: GraphQLGovernorStats;
     error?: unknown;
-  }
+  },
 ): void {
   logger.warn(message, {
     operationKind: details.operationKind,
@@ -66,8 +66,8 @@ function logRetryEvent(
       details.error instanceof Error
         ? details.error.message
         : details.error
-          ? String(details.error)
-          : undefined,
+        ? String(details.error)
+        : undefined,
   });
 }
 
@@ -82,7 +82,7 @@ export const createClient = (token: string, url: string) => {
         const response = await globalThis.fetch(input, init);
         if (response.status === 429) {
           const retryAfterMs = parseRetryAfter(
-            response.headers.get("Retry-After") || response.headers.get("retry-after")
+            response.headers.get("Retry-After") || response.headers.get("retry-after"),
           );
           governor.registerRateLimit(retryAfterMs);
 

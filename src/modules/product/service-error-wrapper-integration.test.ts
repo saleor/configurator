@@ -24,7 +24,7 @@ describe("ServiceErrorWrapper Integration - ProductService", () => {
       });
 
       await expect(repository.getProductBySlug("test-product")).rejects.toThrow(
-        "GraphQL network error"
+        "GraphQL network error",
       );
     });
 
@@ -36,11 +36,11 @@ describe("ServiceErrorWrapper Integration - ProductService", () => {
       });
 
       await expect(repository.updateProduct("prod-1", { name: "Updated" })).rejects.toThrow(
-        "Raw repository error"
+        "Raw repository error",
       );
       // Ensure error is not wrapped with ProductError or ServiceErrorWrapper context
       await expect(
-        repository.updateProduct("prod-1", { name: "Updated" })
+        repository.updateProduct("prod-1", { name: "Updated" }),
       ).rejects.not.toBeInstanceOf(ProductError);
     });
   });

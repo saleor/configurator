@@ -47,7 +47,7 @@ export type BaseCommandArgs = z.infer<typeof baseCommandArgsSchema>;
  */
 export async function promptForMissingArgs<T extends Partial<BaseCommandArgs>>(
   args: T,
-  requiredFields: Array<keyof BaseCommandArgs> = ["url", "token"]
+  requiredFields: Array<keyof BaseCommandArgs> = ["url", "token"],
 ): Promise<Omit<T, keyof BaseCommandArgs> & BaseCommandArgs> {
   const result: Partial<BaseCommandArgs> = { ...args };
 
@@ -91,7 +91,7 @@ export async function confirmAction(
   message: string,
   details?: string,
   defaultValue = false,
-  useStderr = false
+  useStderr = false,
 ): Promise<boolean> {
   if (details) {
     if (useStderr) {
@@ -103,7 +103,7 @@ export async function confirmAction(
 
   return confirm(
     { message, default: defaultValue },
-    useStderr ? { output: process.stderr } : undefined
+    useStderr ? { output: process.stderr } : undefined,
   );
 }
 
@@ -112,7 +112,7 @@ export async function confirmAction(
  */
 export async function selectOption<T extends string>(
   message: string,
-  choices: Array<{ name: string; value: T; description?: string }>
+  choices: Array<{ name: string; value: T; description?: string }>,
 ): Promise<T> {
   return select({
     message,
@@ -140,10 +140,10 @@ export function mergeEnvArgs<T extends Record<string, unknown>>(args: T): T {
  */
 function omitDefaultOptionValues(
   options: Record<string, unknown>,
-  command: Pick<Command, "getOptionValueSource">
+  command: Pick<Command, "getOptionValueSource">,
 ): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(options).filter(([key]) => command.getOptionValueSource(key) !== "default")
+    Object.entries(options).filter(([key]) => command.getOptionValueSource(key) !== "default"),
   );
 }
 
@@ -193,7 +193,7 @@ function getOptionConfigFromZodForCommander(key: string, field: z.ZodTypeAny) {
 
 function generateOptionsFromSchema(
   command: Command,
-  schema: z.ZodObject<Record<string, z.ZodTypeAny>>
+  schema: z.ZodObject<Record<string, z.ZodTypeAny>>,
 ): void {
   const shape = schema.shape;
 
@@ -213,8 +213,8 @@ function generateOptionsFromSchema(
       command.addOption(
         new Option(
           `--no-${toKebabCase(key)}`,
-          `Do not ${description[0].toLowerCase()}${description.slice(1)}`
-        )
+          `Do not ${description[0].toLowerCase()}${description.slice(1)}`,
+        ),
       );
     }
 
@@ -228,7 +228,7 @@ function generateOptionsFromSchema(
  * Creates a Commander.js command with enhanced TypeScript support and interactive prompts
  */
 export function createCommand<T extends z.ZodObject<Record<string, z.ZodTypeAny>>>(
-  config: CommandConfig<T>
+  config: CommandConfig<T>,
 ): Command {
   const command = new Command().name(config.name).description(config.description);
 
@@ -256,7 +256,7 @@ export function createCommand<T extends z.ZodObject<Record<string, z.ZodTypeAny>
       let validatedArgs: z.infer<T>;
 
       const args = mergeEnvArgs(
-        omitDefaultOptionValues(options as Record<string, unknown>, command) as Partial<z.infer<T>>
+        omitDefaultOptionValues(options as Record<string, unknown>, command) as Partial<z.infer<T>>,
       );
       if (config.requiresInteractive && (!args.url || !args.token)) {
         cliConsole.info("🔧 Interactive mode: Let's set up your configuration\n");

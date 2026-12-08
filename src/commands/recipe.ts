@@ -137,7 +137,7 @@ function writeTempConfig(config: Record<string, unknown>): string {
   } catch (error) {
     throw new RecipeLoadError(
       tempFile,
-      `Failed to write temporary config: ${getErrorMessage(error)}`
+      `Failed to write temporary config: ${getErrorMessage(error)}`,
     );
   }
   return tempFile;
@@ -173,7 +173,9 @@ function showDiffPreview(recipeName: string, appliedChanges: number, formattedDi
   process.stdout.write(`\n📊 Recipe Apply Preview: ${recipeName}\n`);
   process.stdout.write("╭─────────────────────────────────────────────────────────╮\n");
   process.stdout.write(
-    `│ 🔄 ${appliedChanges} ${pluralizeChanges(appliedChanges)} will be applied to your Saleor instance │\n`
+    `│ 🔄 ${appliedChanges} ${pluralizeChanges(
+      appliedChanges,
+    )} will be applied to your Saleor instance │\n`,
   );
   process.stdout.write("╰─────────────────────────────────────────────────────────╯\n\n");
   process.stdout.write(`${formattedDiff}\n`);
@@ -190,7 +192,7 @@ async function deployRecipeConfig(
   args: RecipeApplyArgs,
   configurator: ReturnType<typeof createConfigurator>,
   configPath: string,
-  summary: DiffSummary
+  summary: DiffSummary,
 ): Promise<{ result: DeploymentResult; exitCode: number }> {
   const config = await configurator.services.configStorage.load();
   runPreflightValidation(config, configPath);
@@ -217,7 +219,7 @@ async function deployRecipeConfig(
       attributeCache: new AttributeCache(),
       config,
     },
-    args.json ? new ProgressIndicator(new SilentProgressReporter()) : undefined
+    args.json ? new ProgressIndicator(new SilentProgressReporter()) : undefined,
   );
   if (abortError !== undefined) throw abortError;
   return { result, exitCode };
@@ -246,7 +248,7 @@ function showDeploymentResult(console: Console, recipeName: string, result: Depl
 async function applyRecipe(
   args: RecipeApplyArgs,
   console: Console,
-  tempConfig: { path: string | null }
+  tempConfig: { path: string | null },
 ): Promise<number> {
   if (!args.json) console.header("🍳 Recipe Apply\n");
   logger.info("Applying recipe", { name: args.name });
@@ -282,7 +284,7 @@ async function applyRecipe(
     showDiffPreview(
       recipe.metadata.name,
       appliedChanges,
-      new DeployDiffFormatter().format(summary)
+      new DeployDiffFormatter().format(summary),
     );
 
   if (args.plan) {
@@ -311,9 +313,11 @@ async function applyRecipe(
 
   if (!isNonInteractiveEnvironment() && !args.json) {
     const shouldProceed = await confirmAction(
-      `Apply recipe "${recipe.metadata.name}" with ${appliedChanges} ${pluralizeChanges(appliedChanges)}?`,
+      `Apply recipe "${recipe.metadata.name}" with ${appliedChanges} ${pluralizeChanges(
+        appliedChanges,
+      )}?`,
       "This will modify your Saleor instance.",
-      true
+      true,
     );
     if (!shouldProceed) {
       console.cancelled("Recipe apply cancelled by user");
@@ -325,7 +329,7 @@ async function applyRecipe(
     args,
     configurator,
     tempConfig.path,
-    summary
+    summary,
   );
 
   if (args.json) {
@@ -383,7 +387,7 @@ async function exportHandler(args: z.infer<typeof recipeExportArgsSchema>): Prom
     if (args.json) {
       process.stdout.write(
         JSON.stringify({ status: "success", recipe: recipe.metadata.name, outputPath }, null, 2) +
-          "\n"
+          "\n",
       );
     } else {
       console.header("🍳 Recipe Export\n");
@@ -393,7 +397,7 @@ async function exportHandler(args: z.infer<typeof recipeExportArgsSchema>): Prom
       process.stdout.write(`  1. Edit ${outputPath} to customize the configuration\n`);
       process.stdout.write(`  2. Apply the customized recipe:\n`);
       process.stdout.write(
-        `     ${COMMAND_NAME} recipe apply ${outputPath} --url <URL> --token <TOKEN>\n`
+        `     ${COMMAND_NAME} recipe apply ${outputPath} --url <URL> --token <TOKEN>\n`,
       );
     }
   } catch (error) {
@@ -410,7 +414,7 @@ async function exportHandler(args: z.infer<typeof recipeExportArgsSchema>): Prom
 
 export function createRecipeCommand() {
   const cmd = new Command("recipe").description(
-    "Manage configuration recipes for your Saleor instance"
+    "Manage configuration recipes for your Saleor instance",
   );
 
   cmd.addCommand(
@@ -427,7 +431,7 @@ export function createRecipeCommand() {
         } catch (error) {
           handleSubcommandError(error);
         }
-      })
+      }),
   );
 
   cmd.addCommand(
@@ -444,7 +448,7 @@ export function createRecipeCommand() {
         } catch (error) {
           handleSubcommandError(error);
         }
-      })
+      }),
   );
 
   cmd.addCommand(
@@ -452,10 +456,10 @@ export function createRecipeCommand() {
       .description("Apply a recipe configuration to your Saleor instance")
       .argument("<name>", "Recipe name or path")
       .addOption(
-        new Option("--url <url>", "Saleor instance URL").env("SALEOR_URL").makeOptionMandatory()
+        new Option("--url <url>", "Saleor instance URL").env("SALEOR_URL").makeOptionMandatory(),
       )
       .addOption(
-        new Option("--token <token>", "Saleor API token").env("SALEOR_TOKEN").makeOptionMandatory()
+        new Option("--token <token>", "Saleor API token").env("SALEOR_TOKEN").makeOptionMandatory(),
       )
       .option("--quiet", "Suppress output")
       .option("--plan", "Show plan without applying")
@@ -469,7 +473,7 @@ export function createRecipeCommand() {
         } catch (error) {
           handleSubcommandError(error);
         }
-      })
+      }),
   );
 
   cmd.addCommand(
@@ -487,7 +491,7 @@ export function createRecipeCommand() {
         } catch (error) {
           handleSubcommandError(error);
         }
-      })
+      }),
   );
 
   cmd.addHelpText(
@@ -499,7 +503,7 @@ Examples:
   ${COMMAND_NAME} recipe show multi-region                 # Preview a recipe
   ${COMMAND_NAME} recipe apply multi-region --url <URL> --token <TOKEN>  # Apply a recipe
   ${COMMAND_NAME} recipe export multi-region               # Export for customization
-`
+`,
   );
 
   return cmd;

@@ -135,7 +135,11 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = [
       "> :warning: **Destructive Changes Detected**",
       ">",
-      `> This deployment will delete ${summary.deletes} ${this.formatPlural(summary.deletes, "entity", "entities")}. Review carefully before merging.`,
+      `> This deployment will delete ${summary.deletes} ${this.formatPlural(
+        summary.deletes,
+        "entity",
+        "entities",
+      )}. Review carefully before merging.`,
     ];
 
     // List the entities being deleted
@@ -144,7 +148,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
 
     if (deleteResults.length > FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST) {
       lines.push(
-        `> - _...and ${deleteResults.length - FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST} more_`
+        `> - _...and ${deleteResults.length - FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST} more_`,
       );
     }
 
@@ -157,7 +161,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
   private formatOperationGroup(
     title: string,
     results: readonly DiffResult[],
-    formatItem: (result: DiffResult) => string
+    formatItem: (result: DiffResult) => string,
   ): string[] {
     if (results.length === 0) return [];
 
@@ -186,7 +190,10 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
 
     const lines = [
       `<details>`,
-      `<summary><strong>${entityType}</strong> (${results.length} ${this.formatPlural(results.length, "change")})${warningIndicator}</summary>`,
+      `<summary><strong>${entityType}</strong> (${results.length} ${this.formatPlural(
+        results.length,
+        "change",
+      )})${warningIndicator}</summary>`,
       "",
     ];
 
@@ -195,16 +202,16 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
       ...this.formatOperationGroup(
         "Creates",
         creates,
-        (r) => `- :heavy_plus_sign: \`${r.entityName}\``
-      )
+        (r) => `- :heavy_plus_sign: \`${r.entityName}\``,
+      ),
     );
     lines.push(...this.formatOperationGroup("Updates", updates, (r) => this.formatUpdateResult(r)));
     lines.push(
       ...this.formatOperationGroup(
         "Deletes",
         deletes,
-        (r) => `- :heavy_minus_sign: \`${r.entityName}\``
-      )
+        (r) => `- :heavy_minus_sign: \`${r.entityName}\``,
+      ),
     );
 
     lines.push("</details>");
@@ -231,7 +238,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
 
     if (rendered.length > FORMATTER_LIMITS.MAX_FIELD_CHANGES) {
       lines.push(
-        `  - _...and ${rendered.length - FORMATTER_LIMITS.MAX_FIELD_CHANGES} more changes_`
+        `  - _...and ${rendered.length - FORMATTER_LIMITS.MAX_FIELD_CHANGES} more changes_`,
       );
     }
 
@@ -301,7 +308,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
  * Factory function for creating GitHub comment formatters
  */
 export function createGitHubCommentFormatter(
-  options?: GitHubCommentFormatOptions
+  options?: GitHubCommentFormatOptions,
 ): GitHubCommentFormatter {
   return new GitHubCommentFormatter(options);
 }

@@ -30,7 +30,7 @@ describe("toMetadataInput", () => {
 
   it("matches dots literally", () => {
     expect(
-      toMetadataInput([{ key: "erpXid", value: "1" }], { include: ["erp.id"] })
+      toMetadataInput([{ key: "erpXid", value: "1" }], { include: ["erp.id"] }),
     ).toBeUndefined();
   });
 
@@ -44,7 +44,7 @@ describe("toMetadataInput", () => {
 describe("diffMetadata", () => {
   it("reports only keys listed in desired", () => {
     expect(
-      diffMetadata({ region: "eu", tier: "gold" }, { region: "us", tier: "gold", other: "x" })
+      diffMetadata({ region: "eu", tier: "gold" }, { region: "us", tier: "gold", other: "x" }),
     ).toEqual([{ key: "region", current: "us", desired: "eu" }]);
   });
 
@@ -60,7 +60,7 @@ describe("diffMetadata", () => {
 
   it("reports keys only on the current side as removals with includeUnlistedKeys", () => {
     expect(
-      diffMetadata({ region: "eu" }, { region: "eu", dock: "3" }, { includeUnlistedKeys: true })
+      diffMetadata({ region: "eu" }, { region: "eu", dock: "3" }, { includeUnlistedKeys: true }),
     ).toEqual([{ key: "dock", current: "3", desired: undefined }]);
     expect(diffMetadata(undefined, { dock: "3" }, { includeUnlistedKeys: true })).toEqual([
       { key: "dock", current: "3", desired: undefined },
@@ -79,7 +79,7 @@ describe("readConfigMetadata", () => {
 describe("parseMetadataKeyFilter", () => {
   it("splits comma-separated patterns and drops blanks", () => {
     expect(
-      parseMetadataKeyFilter({ metadataInclude: "erp.*, seo", metadataExclude: "stripe.*,," })
+      parseMetadataKeyFilter({ metadataInclude: "erp.*, seo", metadataExclude: "stripe.*,," }),
     ).toEqual({ include: ["erp.*", "seo"], exclude: ["stripe.*"] });
   });
 

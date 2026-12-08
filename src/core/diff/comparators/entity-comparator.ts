@@ -109,7 +109,7 @@ function rejectDuplicates<T>(spec: EntitySpec<T>, entities: readonly T[]): reado
   }
   if (duplicates.size > 0) {
     throw new EntityValidationError(
-      `Duplicate entity identifiers found in ${spec.entityType}: ${[...duplicates].join(", ")}`
+      `Duplicate entity identifiers found in ${spec.entityType}: ${[...duplicates].join(", ")}`,
     );
   }
   return entities;
@@ -129,7 +129,9 @@ function firstOfEach<T>(spec: EntitySpec<T>, entities: readonly T[]): readonly T
   });
   if (duplicates.size > 0) {
     logger.warn(
-      `Duplicate ${spec.entityType} detected: ${[...duplicates].join(", ")}. Using first occurrence only.`
+      `Duplicate ${spec.entityType} detected: ${[...duplicates].join(
+        ", ",
+      )}. Using first occurrence only.`,
     );
   }
   return kept;

@@ -132,7 +132,7 @@ describe("ZodValidationError", () => {
       if (!result.success) {
         const error = ZodValidationError.fromZodError(
           result.error,
-          "Configuration validation failed"
+          "Configuration validation failed",
         );
 
         expect(error.message).toContain("Configuration validation failed");

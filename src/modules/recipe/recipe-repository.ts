@@ -63,7 +63,7 @@ export function parseRecipeYaml(content: string, filePath: string): ParsedRecipe
   if (documents.length !== 2) {
     throw new RecipeLoadError(
       filePath,
-      `Expected 2 YAML documents (metadata and config), found ${documents.length}`
+      `Expected 2 YAML documents (metadata and config), found ${documents.length}`,
     );
   }
 
@@ -72,14 +72,14 @@ export function parseRecipeYaml(content: string, filePath: string): ParsedRecipe
   if (metadataDoc.errors.length > 0) {
     throw new RecipeLoadError(
       filePath,
-      `Invalid metadata YAML: ${metadataDoc.errors.map((e) => e.message).join(", ")}`
+      `Invalid metadata YAML: ${metadataDoc.errors.map((e) => e.message).join(", ")}`,
     );
   }
 
   if (configDoc.errors.length > 0) {
     throw new RecipeLoadError(
       filePath,
-      `Invalid config YAML: ${configDoc.errors.map((e) => e.message).join(", ")}`
+      `Invalid config YAML: ${configDoc.errors.map((e) => e.message).join(", ")}`,
     );
   }
 
@@ -104,13 +104,13 @@ function loadRecipeFile(filePath: string): ParsedRecipeYaml {
 
 function validateRecipeContent(
   parsed: ParsedRecipeYaml,
-  sourceDescription: string
+  sourceDescription: string,
 ): { metadata: RecipeMetadata; config: SaleorConfig } {
   const metadataResult = recipeMetadataSchema.safeParse(parsed.metadata);
   if (!metadataResult.success) {
     throw new RecipeValidationError(
       `Invalid recipe metadata in "${sourceDescription}"`,
-      metadataResult.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)
+      metadataResult.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
     );
   }
 
@@ -118,7 +118,7 @@ function validateRecipeContent(
   if (!configResult.success) {
     throw new RecipeValidationError(
       `Invalid recipe configuration in "${sourceDescription}"`,
-      configResult.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`)
+      configResult.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
     );
   }
   for (const warning of summarizeUnknownKeys(configResult.unknownKeys)) {
@@ -175,7 +175,7 @@ export function loadRecipe(recipeName: string): Recipe {
   const expectedName = path.basename(entry.file, path.extname(entry.file));
   if (validated.metadata.name !== expectedName) {
     throw new RecipeValidationError(
-      `Metadata name "${validated.metadata.name}" does not match filename "${entry.file}"`
+      `Metadata name "${validated.metadata.name}" does not match filename "${entry.file}"`,
     );
   }
 

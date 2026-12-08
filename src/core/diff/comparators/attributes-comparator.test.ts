@@ -10,7 +10,7 @@ describe("AttributesComparator", () => {
     const remote: FullAttribute[] = [];
     const results = comp.compare(local, remote);
     expect(results.some((r: DiffResult) => r.operation === "CREATE" && r.entityName === "A")).toBe(
-      true
+      true,
     );
   });
 });

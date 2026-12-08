@@ -63,7 +63,7 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     key: EntityArrayKey,
     arr: readonly T[] | undefined,
     getId: (item: T) => string | undefined,
-    label: string
+    label: string,
   ) => {
     if (!Array.isArray(arr) || arr.length === 0) return;
     const seen = new Map<string, number>();
@@ -86,20 +86,20 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "shippingZones",
     config.shippingZones,
     (z) => z.name,
-    "shipping zone name"
+    "shipping zone name",
   );
   checkDuplicates<ProductTypeInput>(
     "productTypes",
     config.productTypes,
     (t) => t.name,
-    "product type name"
+    "product type name",
   );
   checkDuplicates<PageTypeInput>("pageTypes", config.pageTypes, (t) => t.name, "page type name");
   checkDuplicates<FlatCategory>(
     "categories",
     flattenCategories(config.categories ?? []),
     (c) => c.slug,
-    "category slug"
+    "category slug",
   );
   checkDuplicates<ProductInput>("products", config.products, (p) => p.slug, "product slug");
   checkDuplicates<MenuInput>("menus", config.menus, (m) => m.slug, "menu slug");
@@ -107,7 +107,7 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "collections",
     config.collections,
     (c) => c.slug,
-    "collection slug"
+    "collection slug",
   );
   checkDuplicates<ModelInput>("models", config.models, (m) => m.slug, "model slug");
   checkDuplicates<TaxClassInput>("taxClasses", config.taxClasses, (t) => t.name, "tax class name");
@@ -115,25 +115,25 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "productAttributes",
     config.productAttributes,
     (a) => a.name,
-    "product attribute name"
+    "product attribute name",
   );
   checkDuplicates<ContentAttribute>(
     "contentAttributes",
     config.contentAttributes,
     (a) => a.name,
-    "content attribute name"
+    "content attribute name",
   );
   checkDuplicates<CustomerAttribute>(
     "customerAttributes",
     config.customerAttributes,
     (a) => a.name,
-    "customer attribute name"
+    "customer attribute name",
   );
   checkDuplicates<CustomerTypeInput>(
     "customerTypes",
     config.customerTypes,
     (t) => t.slug,
-    "customer type slug"
+    "customer type slug",
   );
 
   return issues;
@@ -148,7 +148,7 @@ export function validateNoDuplicateIdentifiers(config: SaleorConfig, filePath: s
     issues.map((i) => ({
       path: i.section,
       message: `Duplicate ${i.label} '${i.identifier}' found ${i.count} times. Ensure it is unique.`,
-    }))
+    })),
   );
 }
 
@@ -162,7 +162,7 @@ function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: st
     errors.flatMap((e) => [
       { path: e.entityType, message: e.message },
       ...e.getRecoverySuggestions().map((s) => ({ path: e.entityType, message: `Fix: ${s}` })),
-    ])
+    ]),
   );
 }
 
@@ -187,14 +187,14 @@ export function validateSingleDefaultCustomerType(config: SaleorConfig, filePath
     defaults.map((t) => ({
       path: `customerTypes.${t.slug}`,
       message: `"${t.slug}" is marked as isDefault, but ${defaults.length} customer types are. Exactly one customer type may be the default.`,
-    }))
+    })),
   );
 }
 
 function buildUnresolvedMessage(
   refName: string,
   sectionLabel: string,
-  availableNames: ReadonlySet<string>
+  availableNames: ReadonlySet<string>,
 ): string {
   const base = `References attribute "${refName}" which does not exist in ${sectionLabel}`;
   const similar = findSimilarNames(refName, [...availableNames]);
@@ -299,6 +299,6 @@ export function runPreflightValidation(config: SaleorConfig, filePath: string): 
   throw new ConfigurationValidationError(
     `Multiple validation errors found (${errors.length} checks failed)`,
     filePath,
-    allValidationErrors
+    allValidationErrors,
   );
 }

@@ -12,11 +12,11 @@ describe("ErrorRecoveryGuide", () => {
         // This might match multiple patterns, so we check if at least one has the right fix
         expect(suggestions.length).toBeGreaterThan(0);
         const entityTypeSuggestion = suggestions.find((s) =>
-          s.fix.includes("Add entityType field to the 'brand'")
+          s.fix.includes("Add entityType field to the 'brand'"),
         );
         expect(entityTypeSuggestion).toBeDefined();
         expect(entityTypeSuggestion?.check).toBe(
-          "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT"
+          "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
         );
         expect(entityTypeSuggestion?.command).toBe(`${COMMAND_NAME} diff --include=attributes`);
       });
@@ -27,7 +27,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Create the attribute 'color' first or reference an existing one"
+          "Create the attribute 'color' first or reference an existing one",
         );
         expect(suggestions[0].check).toBe("View available attributes");
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=attributes`);
@@ -39,7 +39,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Create the attribute 'size-guide' first or reference an existing one"
+          "Create the attribute 'size-guide' first or reference an existing one",
         );
       });
 
@@ -49,7 +49,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)"
+          "Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)",
         );
         expect(suggestions[0].check).toBe("List all available attributes");
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=attributes`);
@@ -63,7 +63,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Ensure category 'Electronics/Phones' exists or will be created earlier in deployment"
+          "Ensure category 'Electronics/Phones' exists or will be created earlier in deployment",
         );
         expect(suggestions[0].check).toBe("View existing categories");
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=categories`);
@@ -75,7 +75,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Create the channel 'default-channel' in the channels section first"
+          "Create the channel 'default-channel' in the channels section first",
         );
         expect(suggestions[0].check).toBe("View existing channels");
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=channels`);
@@ -87,7 +87,7 @@ describe("ErrorRecoveryGuide", () => {
 
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe(
-          "Create the product type 'T-Shirt' in the productTypes section first"
+          "Create the product type 'T-Shirt' in the productTypes section first",
         );
         expect(suggestions[0].check).toBe("View existing product types");
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=productTypes`);
@@ -102,7 +102,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -114,7 +114,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -138,7 +138,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -152,7 +152,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Check your Saleor API token has the required permissions");
         expect(suggestions[0].check).toBe(
-          "Ensure you have admin permissions for the operations you're trying to perform"
+          "Ensure you have admin permissions for the operations you're trying to perform",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=shop`);
       });
@@ -164,7 +164,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Check your Saleor API token is valid and not expired");
         expect(suggestions[0].check).toBe(
-          "Verify the SALEOR_BEARER_TOKEN environment variable is set correctly"
+          "Verify the SALEOR_BEARER_TOKEN environment variable is set correctly",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=shop`);
       });
@@ -176,7 +176,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -190,7 +190,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Check your Saleor API URL and network connection");
         expect(suggestions[0].check).toBe(
-          "Verify the SALEOR_API_URL environment variable is correct"
+          "Verify the SALEOR_API_URL environment variable is correct",
         );
         expect(suggestions[0].command).toBe("curl -I $SALEOR_API_URL/graphql/");
       });
@@ -202,7 +202,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -214,7 +214,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -228,7 +228,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -241,7 +241,7 @@ describe("ErrorRecoveryGuide", () => {
         expect(suggestions).toHaveLength(1);
         expect(suggestions[0].fix).toBe("Review the error message for details");
         expect(suggestions[0].check).toBe(
-          "Check your configuration against the current Saleor state"
+          "Check your configuration against the current Saleor state",
         );
         expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
       });
@@ -256,7 +256,7 @@ describe("ErrorRecoveryGuide", () => {
       expect(suggestions).toHaveLength(2);
       const slugSuggestion = suggestions.find((s) => s.fix.includes("required field"));
       const colorSuggestion = suggestions.find((s) =>
-        s.fix.includes("Create the attribute 'color'")
+        s.fix.includes("Create the attribute 'color'"),
       );
       expect(slugSuggestion).toBeDefined();
       expect(colorSuggestion).toBeDefined();
@@ -279,7 +279,7 @@ describe("ErrorRecoveryGuide", () => {
       expect(suggestions).toHaveLength(1);
       expect(suggestions[0].fix).toBe("Review the error message for details");
       expect(suggestions[0].check).toBe(
-        "Check your configuration against the current Saleor state"
+        "Check your configuration against the current Saleor state",
       );
       expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
     });
@@ -385,7 +385,7 @@ describe("ErrorRecoveryGuide", () => {
 
       // Should find both the new custom pattern and any other patterns that might match
       const customSuggestion = suggestions.find((s) =>
-        s.fix.includes("Handle custom error for TestEntity")
+        s.fix.includes("Handle custom error for TestEntity"),
       );
       expect(customSuggestion).toBeDefined();
       expect(customSuggestion?.check).toBe("This is a custom error pattern");
@@ -403,7 +403,7 @@ describe("ErrorRecoveryGuide", () => {
       ErrorRecoveryGuide.registerPattern(complexPattern, getSuggestion);
 
       const suggestions = ErrorRecoveryGuide.getSuggestions(
-        "Entity Product failed validation: slug is required"
+        "Entity Product failed validation: slug is required",
       );
 
       const customSuggestion = suggestions.find((s) => s.fix.includes("Fix Product validation"));
@@ -421,11 +421,11 @@ describe("ErrorRecoveryGuide", () => {
 
       expect(suggestions.length).toBeGreaterThan(0);
       const attributeSuggestion = suggestions.find((s) =>
-        s.fix.includes("entityType field to the 'brand-reference'")
+        s.fix.includes("entityType field to the 'brand-reference'"),
       );
       expect(attributeSuggestion).toBeDefined();
       expect(attributeSuggestion?.check).toBe(
-        "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT"
+        "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
       );
     });
 
@@ -436,7 +436,7 @@ describe("ErrorRecoveryGuide", () => {
 
       expect(suggestions).toHaveLength(1);
       expect(suggestions[0].fix).toBe(
-        "Ensure category 'Electronics/Smartphones/iPhone' exists or will be created earlier in deployment"
+        "Ensure category 'Electronics/Smartphones/iPhone' exists or will be created earlier in deployment",
       );
       expect(suggestions[0].command).toBe(`${COMMAND_NAME} introspect --include=categories`);
     });
@@ -457,7 +457,7 @@ describe("ErrorRecoveryGuide", () => {
 
       expect(suggestions.length).toBeGreaterThanOrEqual(1);
       const permissionSuggestion = suggestions.find((s) =>
-        s.fix.includes("Check your Saleor API token has the required permissions")
+        s.fix.includes("Check your Saleor API token has the required permissions"),
       );
       expect(permissionSuggestion).toBeDefined();
     });

@@ -103,7 +103,7 @@ describe("TaxClassComparator", () => {
       const remote: TaxClassEntity[] = [];
 
       expect(() => comparator.compare(duplicateLocal, remote)).toThrow(
-        /Duplicate entity identifiers found in TaxClasses: Standard Rate/
+        /Duplicate entity identifiers found in TaxClasses: Standard Rate/,
       );
     });
   });

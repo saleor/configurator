@@ -51,12 +51,12 @@ describe("CollectionService", () => {
       operations.createCollection.mockResolvedValue({ ...mockCollection, id: "new-col" });
       const productService = {
         getProductBySlug: vi.fn(async (slug: string) =>
-          existingProducts.includes(slug) ? { id: `id-${slug}`, slug } : null
+          existingProducts.includes(slug) ? { id: `id-${slug}`, slug } : null,
         ),
       } as unknown as ProductService;
       const channelService = {
         getChannelBySlug: vi.fn(async (slug: string) =>
-          existingChannels.includes(slug) ? { id: `id-${slug}`, slug } : null
+          existingChannels.includes(slug) ? { id: `id-${slug}`, slug } : null,
         ),
       } as unknown as ChannelService;
       return {
@@ -69,7 +69,7 @@ describe("CollectionService", () => {
       const { operations, service } = createService(["product-1"], ["default-channel"]);
 
       await expect(service.createCollection(mockCollectionInput)).rejects.toThrow(
-        'Referenced entities not found: product "product-2"'
+        'Referenced entities not found: product "product-2"',
       );
       expect(operations.assignProducts).toHaveBeenCalledWith("new-col", ["id-product-1"]);
       expect(operations.updateChannelListings).toHaveBeenCalled();
@@ -79,7 +79,7 @@ describe("CollectionService", () => {
       const { service } = createService(["product-1", "product-2"], []);
 
       await expect(service.createCollection(mockCollectionInput)).rejects.toThrow(
-        'channel "default-channel"'
+        'channel "default-channel"',
       );
     });
 
@@ -103,7 +103,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       await expect(service.createCollection(invalidInput)).rejects.toThrow(
-        CollectionValidationError
+        CollectionValidationError,
       );
     });
 
@@ -119,7 +119,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       await expect(service.createCollection(invalidInput)).rejects.toThrow(
-        CollectionValidationError
+        CollectionValidationError,
       );
     });
 
@@ -196,7 +196,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       await expect(service.bootstrapCollections(duplicateCollections)).rejects.toThrow(
-        CollectionValidationError
+        CollectionValidationError,
       );
     });
 
@@ -272,7 +272,7 @@ describe("CollectionService", () => {
           slug: "test-collection",
           description: expect.any(String),
           products: [], // Products handled separately
-        })
+        }),
       );
       expect(mockOperations.updateChannelListings).toHaveBeenCalled();
     });
@@ -315,7 +315,7 @@ describe("CollectionService", () => {
           slug: "test-collection",
           description: expect.any(String),
           products: [], // Products handled separately
-        })
+        }),
       );
       expect(mockOperations.assignProducts).toHaveBeenCalled();
     });
@@ -335,7 +335,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       await expect(service.createCollection(mockCollectionInput)).rejects.toThrow(
-        /Failed to create collection.*API Error/
+        /Failed to create collection.*API Error/,
       );
     });
 
@@ -352,7 +352,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       await expect(service.updateCollection("1", mockCollectionInput)).rejects.toThrow(
-        /Failed to update collection.*API Error/
+        /Failed to update collection.*API Error/,
       );
     });
   });

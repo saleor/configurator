@@ -54,7 +54,7 @@ describe("inline-attribute-validator", () => {
           name: "Color",
           inputType: "DROPDOWN",
           values: ["Red", "Blue"],
-        })
+        }),
       ).toBe(true);
     });
 
@@ -81,7 +81,7 @@ describe("inline-attribute-validator", () => {
     it("returns false if both attribute and inputType are present", () => {
       // If 'attribute' key is present, it's a reference, not inline
       expect(
-        isInlineAttributeDefinition({ attribute: "Color", inputType: "DROPDOWN", name: "Color" })
+        isInlineAttributeDefinition({ attribute: "Color", inputType: "DROPDOWN", name: "Color" }),
       ).toBe(false);
     });
   });

@@ -307,7 +307,7 @@ describe("DiffService", () => {
       // Act & Assert
       await expect(diffService.compare()).rejects.toThrow(RemoteConfigurationError);
       await expect(diffService.compare()).rejects.toThrow(
-        "Failed to retrieve remote configuration"
+        "Failed to retrieve remote configuration",
       );
     });
 
@@ -319,7 +319,7 @@ describe("DiffService", () => {
 
       mockServices.configStorage.load = vi.fn().mockResolvedValue({});
       mockServices.configuration.retrieveWithoutSaving = vi.fn().mockImplementation(
-        () => new Promise((resolve) => setTimeout(resolve, 200)) // Takes longer than timeout
+        () => new Promise((resolve) => setTimeout(resolve, 200)), // Takes longer than timeout
       );
 
       // Act & Assert

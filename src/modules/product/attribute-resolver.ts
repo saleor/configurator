@@ -52,7 +52,7 @@ abstract class AttributeHandler {
   abstract canHandle(inputType: string): boolean;
   abstract handle(
     value: string | string[],
-    context: AttributeHandlerContext
+    context: AttributeHandlerContext,
   ): Promise<AttributeValueInputPayload | null> | AttributeValueInputPayload | null;
 
   protected normalizeToArray(value: string | string[]): string[] {
@@ -183,7 +183,7 @@ class DropdownAttributeHandler extends AttributeHandler {
 
   handle(
     value: string | string[],
-    context: AttributeHandlerContext
+    context: AttributeHandlerContext,
   ): AttributeValueInputPayload | null {
     const valueNames = this.normalizeToArray(value);
     const resolved = valueNames.map((valueName) => {
@@ -191,7 +191,7 @@ class DropdownAttributeHandler extends AttributeHandler {
       if (choice) return { id: choice.node.id };
       // Fall back to create/resolve by value if not found
       logger.warn(
-        `Choice "${valueName}" not found for attribute "${context.attributeName}", will use value-based resolution`
+        `Choice "${valueName}" not found for attribute "${context.attributeName}", will use value-based resolution`,
       );
       return { value: valueName };
     });
@@ -214,7 +214,7 @@ class DropdownAttributeHandler extends AttributeHandler {
 
   private findChoice(valueName: string, attribute: ResolverAttribute) {
     return attribute.choices?.edges?.find(
-      (edge) => edge.node.name === valueName || edge.node.value === valueName
+      (edge) => edge.node.name === valueName || edge.node.value === valueName,
     );
   }
 }
@@ -229,7 +229,7 @@ class ReferenceAttributeHandler extends AttributeHandler {
 
   async handle(
     value: string | string[],
-    context: AttributeHandlerContext
+    context: AttributeHandlerContext,
   ): Promise<AttributeValueInputPayload | null> {
     const valueNames = this.normalizeToArray(value);
     const resolvedValues: string[] = [];
@@ -247,7 +247,7 @@ class ReferenceAttributeHandler extends AttributeHandler {
 
   private async resolveReference(
     valueName: string,
-    context: AttributeHandlerContext
+    context: AttributeHandlerContext,
   ): Promise<string | null> {
     const entityType = context.attribute.entityType;
 
@@ -273,12 +273,14 @@ class ReferenceAttributeHandler extends AttributeHandler {
         throw e;
       }
       logger.warn(
-        `Failed to resolve reference for attribute "${context.attributeName}" value "${valueName}": ${e instanceof Error ? e.message : String(e)}`
+        `Failed to resolve reference for attribute "${
+          context.attributeName
+        }" value "${valueName}": ${e instanceof Error ? e.message : String(e)}`,
       );
     }
 
     logger.warn(
-      `Referenced entity "${valueName}" not found for attribute "${context.attributeName}"`
+      `Referenced entity "${valueName}" not found for attribute "${context.attributeName}"`,
     );
     return null;
   }
@@ -304,7 +306,7 @@ export class AttributeResolver {
 
   constructor(
     private repository: ProductOperations,
-    private refs?: ReferenceResolvers
+    private refs?: ReferenceResolvers,
   ) {}
 
   setRefs(refs?: ReferenceResolvers) {
@@ -312,7 +314,7 @@ export class AttributeResolver {
   }
 
   async resolveAttributes(
-    attributes: Record<string, string | string[]> = {}
+    attributes: Record<string, string | string[]> = {},
   ): Promise<AttributeValueInput[]> {
     logger.debug("Resolving attribute values", { attributes });
 
@@ -335,7 +337,7 @@ export class AttributeResolver {
 
   private async resolveAttribute(
     attributeName: string,
-    attributeValue: string | string[]
+    attributeValue: string | string[],
   ): Promise<AttributeValueInputPayload | null> {
     try {
       // Fetch attribute metadata from cache (throws if not found)
@@ -374,7 +376,7 @@ export class AttributeResolver {
 
     throw new Error(
       `Attribute "${attributeName}" not found in attribute cache. ` +
-        `Ensure the attribute is defined in productAttributes or contentAttributes config.`
+        `Ensure the attribute is defined in productAttributes or contentAttributes config.`,
     );
   }
 

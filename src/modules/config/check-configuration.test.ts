@@ -135,7 +135,7 @@ describe("summarizeUnknownKeys", () => {
 
   it("reports a top-level key by name", () => {
     expect(summarizeUnknownKeys([{ path: "", key: "unknownSection" }])[0]?.location).toBe(
-      "unknownSection"
+      "unknownSection",
     );
   });
 });

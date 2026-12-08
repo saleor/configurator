@@ -40,7 +40,7 @@ describe("GraphQLError", () => {
       const error = GraphQLError.fromGraphQLErrors(graphQLErrors, "Failed to update");
 
       expect(error.message).toContain(
-        "You need one of the following permissions: MANAGE_PRODUCTS, MANAGE_STAFF"
+        "You need one of the following permissions: MANAGE_PRODUCTS, MANAGE_STAFF",
       );
     });
 
@@ -77,7 +77,7 @@ describe("GraphQLError", () => {
       const error = GraphQLError.fromGraphQLErrors(graphQLErrors, "Failed to create");
 
       expect(error.message).toContain(
-        'Variable "$name" of required type "String!" was not provided.'
+        'Variable "$name" of required type "String!" was not provided.',
       );
     });
   });
@@ -108,7 +108,7 @@ describe("GraphQLError", () => {
 
       expect(error.message).toContain("Failed to fetch: Permission Denied");
       expect(error.message).toContain(
-        "Your authentication token doesn't have the required permissions"
+        "Your authentication token doesn't have the required permissions",
       );
     });
 

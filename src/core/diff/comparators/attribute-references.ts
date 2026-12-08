@@ -14,7 +14,7 @@ export function compareAssignedAttributes(
   changes: ChangeSet,
   desired: readonly AttributeInput[],
   current: readonly AttributeInput[],
-  deployRemoves: boolean
+  deployRemoves: boolean,
 ): void {
   const desiredNames = new Set(desired.map(attributeName));
   const currentNames = new Set(current.map(attributeName));

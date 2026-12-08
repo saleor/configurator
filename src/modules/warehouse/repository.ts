@@ -320,14 +320,14 @@ export class WarehouseRepository implements WarehouseOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to create warehouse ${input.name}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.createWarehouse?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to create warehouse ${input.name}`,
-        result.data.createWarehouse.errors
+        result.data.createWarehouse.errors,
       );
     }
 
@@ -356,20 +356,20 @@ export class WarehouseRepository implements WarehouseOperations {
       });
       throw GraphQLError.fromCombinedError(
         `Failed to update warehouse ${input.name || id}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.updateWarehouse?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update warehouse ${input.name || id}`,
-        result.data.updateWarehouse.errors
+        result.data.updateWarehouse.errors,
       );
     }
 
     if (!result.data?.updateWarehouse?.warehouse) {
       throw new GraphQLError(
-        `Failed to update warehouse ${input.name || id}: No warehouse returned`
+        `Failed to update warehouse ${input.name || id}: No warehouse returned`,
       );
     }
 
@@ -387,20 +387,20 @@ export class WarehouseRepository implements WarehouseOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to assign shipping zones to warehouse ${warehouseId}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.assignWarehouseShippingZone?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to assign shipping zones to warehouse ${warehouseId}`,
-        result.data.assignWarehouseShippingZone.errors
+        result.data.assignWarehouseShippingZone.errors,
       );
     }
 
     if (!result.data?.assignWarehouseShippingZone?.warehouse) {
       throw new GraphQLError(
-        `Failed to assign shipping zones to warehouse ${warehouseId}: No warehouse returned`
+        `Failed to assign shipping zones to warehouse ${warehouseId}: No warehouse returned`,
       );
     }
 
@@ -421,20 +421,20 @@ export class WarehouseRepository implements WarehouseOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to unassign shipping zones from warehouse ${warehouseId}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.unassignWarehouseShippingZone?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to unassign shipping zones from warehouse ${warehouseId}`,
-        result.data.unassignWarehouseShippingZone.errors
+        result.data.unassignWarehouseShippingZone.errors,
       );
     }
 
     if (!result.data?.unassignWarehouseShippingZone?.warehouse) {
       throw new GraphQLError(
-        `Failed to unassign shipping zones from warehouse ${warehouseId}: No warehouse returned`
+        `Failed to unassign shipping zones from warehouse ${warehouseId}: No warehouse returned`,
       );
     }
 

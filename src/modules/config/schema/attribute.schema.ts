@@ -93,7 +93,7 @@ export type AttributeInput = z.infer<typeof attributeInputSchema>;
 export const fullAttributeSchema = simpleAttributeSchema.and(
   z.object({
     type: attributeTypeSchema,
-  })
+  }),
 );
 
 export type FullAttribute = z.infer<typeof fullAttributeSchema>;

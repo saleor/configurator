@@ -65,7 +65,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createWarehouse(invalidInput)).rejects.toThrow(WarehouseValidationError);
@@ -84,7 +84,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createWarehouse(invalidInput)).rejects.toThrow(WarehouseValidationError);
@@ -103,7 +103,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.createWarehouse(inputWithoutEmail);
@@ -124,7 +124,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.createWarehouse(inputWithEmptyEmail);
@@ -141,7 +141,7 @@ describe("WarehouseService", () => {
           .mockResolvedValue(
             exists
               ? [{ ...mockWarehouse, address: { ...mockWarehouse.address, streetAddress1: "" } }]
-              : []
+              : [],
           ),
         getWarehouse: vi.fn(),
         createWarehouse: vi.fn(),
@@ -159,7 +159,7 @@ describe("WarehouseService", () => {
       };
       const result = new WarehouseService(
         operations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       ).getOrCreateWarehouse(input);
       if (exists) expect(await result).toEqual(mockWarehouse);
       else await expect(result).rejects.toThrow(WarehouseValidationError);
@@ -184,11 +184,11 @@ describe("WarehouseService", () => {
       await expect(
         new WarehouseService(
           operations,
-          new MetadataService({ updateMetadata: vi.fn() })
+          new MetadataService({ updateMetadata: vi.fn() }),
         ).getOrCreateWarehouse({
           ...mockWarehouseInput,
           address: { ...mockWarehouseInput.address, streetAddress1: "", city: "Changed" },
-        })
+        }),
       ).rejects.toThrow(WarehouseValidationError);
       expect(operations.updateWarehouse).not.toHaveBeenCalled();
     });
@@ -205,7 +205,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.getOrCreateWarehouse(mockWarehouseInput);
@@ -227,7 +227,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.getOrCreateWarehouse(mockWarehouseInput);
@@ -256,11 +256,11 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.bootstrapWarehouses(duplicateWarehouses)).rejects.toThrow(
-        WarehouseValidationError
+        WarehouseValidationError,
       );
     });
 
@@ -281,7 +281,7 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const results = await service.bootstrapWarehouses(warehouses);
@@ -304,11 +304,11 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createWarehouse(mockWarehouseInput)).rejects.toThrow(
-        /Failed to create warehouse.*API Error/
+        /Failed to create warehouse.*API Error/,
       );
     });
 
@@ -324,11 +324,11 @@ describe("WarehouseService", () => {
 
       const service = new WarehouseService(
         mockOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.updateWarehouse("1", mockWarehouseInput)).rejects.toThrow(
-        /Failed to update warehouse.*API Error/
+        /Failed to update warehouse.*API Error/,
       );
     });
   });

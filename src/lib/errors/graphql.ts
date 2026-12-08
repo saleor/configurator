@@ -56,7 +56,7 @@ export class GraphQLError extends BaseError {
 
     const combinedMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      `GraphQL errors: ${formattedErrors.join("; ")}`
+      `GraphQL errors: ${formattedErrors.join("; ")}`,
     );
 
     return new GraphQLError(combinedMessage);
@@ -68,7 +68,7 @@ export class GraphQLError extends BaseError {
       message: string | null | undefined;
       field?: string | null | undefined;
       code?: string | null | undefined;
-    }>
+    }>,
   ): GraphQLError {
     if (!errors.length) {
       return new GraphQLError("Unknown GraphQL data error");
@@ -84,7 +84,7 @@ export class GraphQLError extends BaseError {
 
     const combinedMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      formatted.join("; ")
+      formatted.join("; "),
     );
     return new GraphQLError(combinedMessage);
   }
@@ -103,7 +103,7 @@ export class GraphQLError extends BaseError {
           `The API is rate limiting your requests. This usually means:\n` +
           `  • Too many requests sent in a short time period\n` +
           `  • You need to add delays between API calls\n\n` +
-          `💡 Wait a few moments and try again, or reduce the number of concurrent operations`
+          `💡 Wait a few moments and try again, or reduce the number of concurrent operations`,
       );
     }
 
@@ -114,7 +114,7 @@ export class GraphQLError extends BaseError {
       if (error.graphQLErrors?.length) {
         error.graphQLErrors.forEach((graphQLError) => {
           const match = graphQLError.message.match(
-            /need one of the following permissions: ([^,]+(?:, [^,]+)*)/
+            /need one of the following permissions: ([^,]+(?:, [^,]+)*)/,
           );
           if (match) {
             match[1].split(", ").forEach((perm) => requiredPermissions.add(perm.trim()));
@@ -132,7 +132,7 @@ export class GraphQLError extends BaseError {
           `This usually means:\n` +
           `  • Your authentication token doesn't have the required permissions\n` +
           `  • Your token has expired or is invalid\n\n` +
-          `💡 Generate a new token with the required permissions in your Saleor Dashboard${permissionList}`
+          `💡 Generate a new token with the required permissions in your Saleor Dashboard${permissionList}`,
       );
     }
 
@@ -143,7 +143,7 @@ export class GraphQLError extends BaseError {
           `  • Your URL is incorrect or missing the /graphql/ endpoint\n` +
           `    Expected format: https://your-store.saleor.cloud/graphql/\n` +
           `  • The Saleor instance doesn't exist at this URL\n\n` +
-          `💡 Check your URL and ensure it ends with /graphql/`
+          `💡 Check your URL and ensure it ends with /graphql/`,
       );
     }
 
@@ -153,7 +153,7 @@ export class GraphQLError extends BaseError {
           `This usually means:\n` +
           `  • Your authentication token is missing or invalid\n` +
           `  • Your token has expired\n\n` +
-          `💡 Check your token and regenerate it if necessary`
+          `💡 Check your token and regenerate it if necessary`,
       );
     }
 

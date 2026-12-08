@@ -45,7 +45,7 @@ export interface EnvelopeTarget {
 
 export function outputEnvelope<T>(
   envelope: JsonEnvelope<T>,
-  target: EnvelopeTarget = { print: true }
+  target: EnvelopeTarget = { print: true },
 ): void {
   const json = JSON.stringify(envelope, null, 2);
   if (target.file) {

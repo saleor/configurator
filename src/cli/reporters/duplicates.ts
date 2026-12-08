@@ -12,12 +12,12 @@ function formatIssue(i: DuplicateIssue): string {
 export function printDuplicateIssues(
   issues: readonly DuplicateIssue[],
   c: Console,
-  configPath?: string
+  configPath?: string,
 ): void {
   if (!issues || issues.length === 0) return;
 
   const header = `${c.icon("warning")} ${chalk.bold.white(
-    "Duplicate identifiers found in your configuration"
+    "Duplicate identifiers found in your configuration",
   )}`;
   c.warn(header);
   c.text("");
@@ -37,8 +37,8 @@ export function printDuplicateIssues(
   if (configPath) {
     c.hint(
       `Edit ${c.path(configPath)} and resolve duplicates, then re-run ${chalk.bold(
-        "deploy"
-      )} or ${chalk.bold("diff")}`
+        "deploy",
+      )} or ${chalk.bold("diff")}`,
     );
   }
 }

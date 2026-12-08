@@ -115,7 +115,7 @@ describe("isRateLimitError", () => {
     expect(
       isRateLimitError({
         graphQLErrors: [{ extensions: { code: "TOO_MANY_REQUESTS" } }],
-      })
+      }),
     ).toBe(true);
   });
 

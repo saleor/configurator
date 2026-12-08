@@ -30,7 +30,7 @@ export const createAttributeInput = (input: FullAttribute): AttributeCreateInput
   if (input.inputType === "REFERENCE" || input.inputType === "SINGLE_REFERENCE") {
     if (!input.entityType) {
       throw new AttributeValidationError(
-        `Entity type is required for reference attribute ${input.name}`
+        `Entity type is required for reference attribute ${input.name}`,
       );
     }
 
@@ -54,7 +54,7 @@ export const createAttributeInput = (input: FullAttribute): AttributeCreateInput
 
 const createAttributeUpdateInput = (
   input: FullAttribute,
-  existingAttribute: Attribute
+  existingAttribute: Attribute,
 ): AttributeUpdateInput => {
   const base: AttributeUpdateInput = {
     name: input.name,
@@ -89,7 +89,7 @@ function processBulkMutationResults(
   results: readonly BulkResultEntry[] | null | undefined,
   globalErrors: BulkResultErrors | null | undefined,
   resolveInput: (index: number, attribute: Attribute | null) => FullAttribute | undefined,
-  operationLabel: string
+  operationLabel: string,
 ): { successful: Attribute[]; failed: BulkFailure[] } {
   const successful: Attribute[] = [];
   const failed: BulkFailure[] = [];
@@ -150,7 +150,7 @@ export class AttributeService {
         const attributeInput = createAttributeInput(attribute);
         logger.debug("Creating attribute", { name: attributeInput.name });
         return this.repository.createAttribute(attributeInput);
-      })
+      }),
     );
 
     return createdAttributes;
@@ -196,7 +196,7 @@ export class AttributeService {
         }
         return attributes[index];
       },
-      "create"
+      "create",
     );
 
     logger.info(`Bulk create complete: ${successful.length} successful, ${failed.length} failed`);
@@ -205,7 +205,7 @@ export class AttributeService {
   }
 
   async updateAttributesBulk(
-    updates: Array<{ input: FullAttribute; existing: Attribute }>
+    updates: Array<{ input: FullAttribute; existing: Attribute }>,
   ): Promise<{
     successful: Attribute[];
     failed: BulkFailure[];
@@ -240,7 +240,7 @@ export class AttributeService {
         if (originalIndex === undefined) return undefined;
         return updates[originalIndex]?.input;
       },
-      "update"
+      "update",
     );
 
     logger.info(`Bulk update complete: ${successful.length} successful, ${failed.length} failed`);
@@ -268,7 +268,7 @@ export function validateAttributeReference(
   expectedSection: AttributeSection,
   referencingEntityType: AttributeReferencingEntityType,
   referencingEntityName: string,
-  cache: AttributeCache
+  cache: AttributeCache,
 ): AttributeValidationResult {
   const expectedSectionLabel = toSectionLabel(expectedSection);
   const attr = cache.get(expectedSection, attributeName);
@@ -287,7 +287,7 @@ export function validateAttributeReference(
         foundInSectionLabel,
         expectedSectionLabel,
         referencingEntityType,
-        referencingEntityName
+        referencingEntityName,
       ),
     };
   }
@@ -301,7 +301,7 @@ export function validateAttributeReference(
       expectedSectionLabel,
       referencingEntityType,
       referencingEntityName,
-      similarNames
+      similarNames,
     ),
   };
 }

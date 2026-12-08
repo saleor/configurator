@@ -33,7 +33,7 @@ export class YamlConfigurationManager implements ConfigurationStorage {
 
   constructor(
     private readonly configPath: string = DEFAULT_CONFIG_PATH,
-    private readonly fs: FileSystem = new NodeFileSystem()
+    private readonly fs: FileSystem = new NodeFileSystem(),
   ) {
     logger.debug("Initializing YamlConfigurationManager", { configPath });
   }

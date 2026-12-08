@@ -114,7 +114,7 @@ describe("categoryComparator", () => {
     ];
 
     expect(() => categoryComparator.compare(desired, [])).toThrow(
-      /Duplicate entity identifiers found in Categories: rims/
+      /Duplicate entity identifiers found in Categories: rims/,
     );
   });
 
@@ -128,7 +128,7 @@ describe("categoryComparator", () => {
     expect(
       categoryComparator
         .compare(config, store, { compareAllMetadataKeys: true })[0]
-        .changes?.map((change) => change.path)
+        .changes?.map((change) => change.path),
     ).toEqual([
       ["metadata", "erpid"],
       ["metadata", "legacy"],

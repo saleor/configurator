@@ -152,8 +152,14 @@ const _getTaxCountryConfigurationDocument = graphql(`
 `);
 
 const updateTaxCountryConfigurationDocument = graphql(`
-  mutation UpdateTaxCountryConfiguration($countryCode: CountryCode!, $updateTaxClassRates: [TaxClassRateInput!]!) {
-    taxCountryConfigurationUpdate(countryCode: $countryCode, updateTaxClassRates: $updateTaxClassRates) {
+  mutation UpdateTaxCountryConfiguration(
+    $countryCode: CountryCode!
+    $updateTaxClassRates: [TaxClassRateInput!]!
+  ) {
+    taxCountryConfigurationUpdate(
+      countryCode: $countryCode
+      updateTaxClassRates: $updateTaxClassRates
+    ) {
       errors {
         field
         message
@@ -341,7 +347,7 @@ export class TaxRepository {
 
   async updateTaxConfiguration(
     id: string,
-    input: UpdateTaxConfigurationInput
+    input: UpdateTaxConfigurationInput,
   ): Promise<TaxConfiguration> {
     const result = await this.client.mutation(updateTaxConfigurationDocument, { id, input });
 
@@ -374,7 +380,7 @@ export class TaxRepository {
 
   async updateTaxCountryConfiguration(
     countryCode: CountryCode,
-    updateTaxClassRates: Array<{ taxClassId?: string; rate?: number }>
+    updateTaxClassRates: Array<{ taxClassId?: string; rate?: number }>,
   ): Promise<void> {
     const result = await this.client.mutation(updateTaxCountryConfigurationDocument, {
       countryCode,
@@ -384,7 +390,7 @@ export class TaxRepository {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         "Failed to update tax country configuration",
-        result.error
+        result.error,
       );
     }
 

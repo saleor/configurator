@@ -43,7 +43,7 @@ export class MenuService {
     private repository: MenuOperations,
     private categoryService?: CategoryService,
     private collectionService?: CollectionService,
-    private modelService?: ModelService
+    private modelService?: ModelService,
   ) {}
 
   private async getExistingMenu(slug: string): Promise<Menu | null> {
@@ -67,7 +67,7 @@ export class MenuService {
 
         return menu;
       },
-      MenuError
+      MenuError,
     );
   }
 
@@ -90,7 +90,7 @@ export class MenuService {
     if (linkTypes.length > 1) {
       throw new MenuValidationError(
         `Menu item at ${path} can only have one link type (url, category, collection, or page)`,
-        path
+        path,
       );
     }
 
@@ -98,7 +98,7 @@ export class MenuService {
     if (linkTypes.length === 0 && (!item.children || item.children.length === 0)) {
       throw new MenuValidationError(
         `Menu item at ${path} must have either a target (url, category, collection, or page) or children`,
-        path
+        path,
       );
     }
 
@@ -153,7 +153,7 @@ export class MenuService {
         });
         return menu;
       },
-      MenuError
+      MenuError,
     );
   }
 
@@ -181,7 +181,7 @@ export class MenuService {
         });
         return menu;
       },
-      MenuError
+      MenuError,
     );
   }
 
@@ -219,7 +219,7 @@ export class MenuService {
 
     if (duplicateSlugs.size > 0) {
       throw new MenuValidationError(
-        `Duplicate menu slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate menu slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -227,7 +227,7 @@ export class MenuService {
       inputs,
       "Bootstrap menus",
       (menu) => menu.slug,
-      (input) => this.getOrCreateMenu(input)
+      (input) => this.getOrCreateMenu(input),
     );
 
     if (results.failures.length > 0) {
@@ -241,7 +241,7 @@ export class MenuService {
       throw new MenuOperationError(
         "bootstrap",
         "menus",
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; "),
       );
     }
 
@@ -255,7 +255,7 @@ export class MenuService {
     menuId: string,
     items: MenuItemInputConfig[],
     references: ResolvedItemReferences,
-    parentId?: string
+    parentId?: string,
   ): Promise<void> {
     for (const item of items) {
       this.validateMenuItemInput(item);
@@ -275,7 +275,7 @@ export class MenuService {
    * so a reference that doesn't exist fails the menu without leaving it half rebuilt.
    */
   private async resolveItemReferences(
-    items: readonly MenuItemInputConfig[]
+    items: readonly MenuItemInputConfig[],
   ): Promise<ResolvedItemReferences> {
     const { categoryService, collectionService, modelService } = this;
     const resolvers: Record<MenuItemReferenceKind, ReferenceResolver | undefined> = {
@@ -312,7 +312,7 @@ export class MenuService {
 
     if (missing.length > 0) {
       throw new EntityNotFoundError(
-        `Menu items link to entities that don't exist: ${missing.join(", ")}`
+        `Menu items link to entities that don't exist: ${missing.join(", ")}`,
       );
     }
     return references;
@@ -322,7 +322,7 @@ export class MenuService {
     menuId: string,
     item: MenuItemInputConfig,
     references: ResolvedItemReferences,
-    parentId?: string
+    parentId?: string,
   ): MenuItemCreateInput {
     const category = item.category && references.get(referenceKey("category", item.category));
     const collection =
@@ -343,7 +343,7 @@ export class MenuService {
     menuId: string,
     desiredItems: MenuItemInputConfig[],
     currentItems: MenuItem[],
-    references: ResolvedItemReferences
+    references: ResolvedItemReferences,
   ): Promise<void> {
     // For simplicity, we'll delete all existing items and recreate them
     // This ensures the hierarchy is correct
@@ -377,7 +377,7 @@ export class MenuService {
         logger.debug(`Fetched ${menus.length} menus`);
         return menus;
       },
-      MenuError
+      MenuError,
     );
   }
 }

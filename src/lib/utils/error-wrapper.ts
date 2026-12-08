@@ -22,7 +22,7 @@ async function wrapServiceCall<T>(
   entityType: string,
   entityIdentifier: string | undefined,
   fn: () => Promise<T>,
-  ErrorClass?: ErrorConstructor
+  ErrorClass?: ErrorConstructor,
 ): Promise<T> {
   const context = entityIdentifier ? `${entityType} '${entityIdentifier}'` : entityType;
 
@@ -86,7 +86,7 @@ async function wrapBatch<T, R>(
   options?: {
     sequential?: boolean;
     delayMs?: number;
-  }
+  },
 ): Promise<{
   successes: Array<{ item: T; result: R }>;
   failures: Array<{ item: T; error: Error }>;
@@ -140,7 +140,7 @@ async function wrapBatch<T, R>(
             error: error instanceof Error ? error : new Error(String(error)),
           };
         }
-      })
+      }),
     );
   }
 

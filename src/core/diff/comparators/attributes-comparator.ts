@@ -18,7 +18,7 @@ function valueNames(attribute: FullAttribute): string[] {
 
 /** Compares attributes of one kind (product, content or customer) by name. */
 export function attributesComparator(
-  entityType: EntityType = "Product Attributes"
+  entityType: EntityType = "Product Attributes",
 ): EntityComparator {
   return entityComparator<FullAttribute>({
     entityType,

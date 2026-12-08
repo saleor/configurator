@@ -31,7 +31,7 @@ export class ShopService {
         logger.debug("Successfully updated shop settings");
         return result;
       },
-      ShopSettingsUpdateError
+      ShopSettingsUpdateError,
     );
   }
 }

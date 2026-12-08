@@ -42,7 +42,7 @@ describe("validate command", () => {
 
       try {
         await expect(validateHandler(createDefaultArgs({ jsonFile }))).rejects.toThrow(
-          "process.exit(1)"
+          "process.exit(1)",
         );
 
         const envelope = JSON.parse(readFileSync(jsonFile, "utf-8"));
@@ -70,7 +70,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("shop:\n  headerText: My Shop\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       expect(mockExit).toHaveBeenCalledWith(0);
@@ -100,7 +100,7 @@ describe("validate command", () => {
       await expect(validateHandler(createDefaultArgs())).rejects.toThrow("process.exit(0)");
 
       expect(mockConsoleWarn).toHaveBeenCalledWith(
-        '  Unknown key "shop.headrText" is not supported and was ignored'
+        '  Unknown key "shop.headrText" is not supported and was ignored',
       );
       expect(mockConsoleLog).toHaveBeenCalledWith("Configuration is valid");
     });
@@ -109,7 +109,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue(configWithUnknownKey as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
@@ -127,11 +127,11 @@ describe("validate command", () => {
 
     it("should still fail on invalid values", async () => {
       vi.mocked(readFile).mockResolvedValue(
-        "shop:\n  headrText: Typo\n  trackInventoryByDefault: maybe\n" as never
+        "shop:\n  headrText: Typo\n  trackInventoryByDefault: maybe\n" as never,
       );
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
@@ -149,7 +149,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue(multiDocumentYaml as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(1)"
+        "process.exit(1)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
@@ -195,7 +195,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("channels: not-an-array\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       expect(mockExit).toHaveBeenCalledWith(2);
@@ -214,7 +214,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("channels: not-an-array\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const logCall = mockConsoleLog.mock.calls[0][0];
@@ -259,7 +259,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const logCall = mockConsoleLog.mock.calls[0][0];
@@ -275,7 +275,7 @@ describe("validate command", () => {
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(
-        validateHandler(createDefaultArgs({ config: "custom/path/config.yml" }))
+        validateHandler(createDefaultArgs({ config: "custom/path/config.yml" })),
       ).rejects.toThrow("process.exit(2)");
 
       expect(vi.mocked(readFile)).toHaveBeenCalledWith("custom/path/config.yml", "utf-8");

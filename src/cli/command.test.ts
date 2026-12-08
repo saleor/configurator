@@ -25,7 +25,7 @@ const VALID_ARGS = ["--url", "https://example.saleor.cloud/graphql/", "--token",
 
 async function parseWithCommand<T extends z.ZodObject<Record<string, z.ZodTypeAny>>>(
   schema: T,
-  argv: string[]
+  argv: string[],
 ): Promise<z.infer<T>> {
   const handler = vi.fn();
   const command = createCommand({ name: "test", description: "test", schema, handler });
@@ -297,7 +297,7 @@ describe("interactive prompting", () => {
         "--include",
         "shop",
       ],
-      { from: "user" }
+      { from: "user" },
     );
 
     expect(handler).toHaveBeenCalledWith(
@@ -306,7 +306,7 @@ describe("interactive prompting", () => {
         plan: true,
         skipMedia: true,
         include: "shop",
-      })
+      }),
     );
   });
 });
@@ -334,7 +334,7 @@ describe("confirmation output", () => {
     expect(await confirmAction("Deploy?", "Production changes", true, true)).toBe(false);
     expect(confirm).toHaveBeenCalledWith(
       { message: "Deploy?", default: true },
-      { output: process.stderr }
+      { output: process.stderr },
     );
     expect(stderr).toHaveBeenCalledWith(expect.stringContaining("Production changes"));
     expect(stdout).not.toHaveBeenCalled();

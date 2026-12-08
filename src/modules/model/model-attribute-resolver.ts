@@ -14,7 +14,7 @@ export class ModelAttributeResolver {
   constructor(private readonly cache: IAttributeCache) {}
 
   async resolveAttributes(
-    attributes: Record<string, unknown> = {}
+    attributes: Record<string, unknown> = {},
   ): Promise<AttributeValueInput[]> {
     const names = Object.keys(attributes);
     if (names.length === 0) return [];
@@ -26,7 +26,7 @@ export class ModelAttributeResolver {
       if (!cached) {
         throw new Error(
           `Content attribute "${name}" not found in attribute cache. ` +
-            `Ensure it is defined in contentAttributes config.`
+            `Ensure it is defined in contentAttributes config.`,
         );
       }
       const resolved = cachedToResolverAttribute(cached);

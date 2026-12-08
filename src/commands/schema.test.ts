@@ -80,7 +80,7 @@ describe("schema command", () => {
 
       expect(validate({ productTypes: [{ name: "T-Shirt" }] })).toBe(true);
       expect(validate({ productTypes: [{ name: "T-Shirt", isShippingRequired: "yes" }] })).toBe(
-        false
+        false,
       );
     });
 
@@ -98,7 +98,7 @@ describe("schema command", () => {
       expect(writeFileSync).toHaveBeenCalledWith(
         "schema.json",
         expect.any(String),
-        expect.any(String)
+        expect.any(String),
       );
     });
 

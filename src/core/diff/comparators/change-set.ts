@@ -33,7 +33,7 @@ export class ChangeSet {
   private constructor(
     readonly options: ComparatorOptions,
     private readonly prefix: readonly string[],
-    private readonly sink: DiffChange[]
+    private readonly sink: DiffChange[],
   ) {}
 
   static create(options: ComparatorOptions = {}): ChangeSet {
@@ -78,7 +78,7 @@ export class ChangeSet {
     segment: string,
     desired: unknown,
     current: unknown,
-    options: ValueOptions = {}
+    options: ValueOptions = {},
   ): void {
     if (!this.manages(desired)) return;
     this.value(segment, desired, current, options);
@@ -97,7 +97,7 @@ export class ChangeSet {
     segment: string,
     desired: readonly string[],
     current: readonly string[],
-    deployRemoves: boolean
+    deployRemoves: boolean,
   ): void {
     this.members(
       segment,
@@ -105,7 +105,7 @@ export class ChangeSet {
       [...new Set(current)],
       (member) => member,
       () => {},
-      deployRemoves
+      deployRemoves,
     );
   }
 
@@ -119,7 +119,7 @@ export class ChangeSet {
     current: readonly T[],
     key: (item: T) => string,
     compare: (changes: ChangeSet, desired: T, current: T) => void,
-    deployRemoves: boolean
+    deployRemoves: boolean,
   ): void {
     const lists = matchLists(desired, current, key);
     for (const { desired: item, current: existing } of lists.desired) {

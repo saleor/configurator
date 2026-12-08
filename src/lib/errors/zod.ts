@@ -15,7 +15,7 @@ export class ZodValidationError extends BaseError {
 
     const fullMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      formattedErrors.join("; ")
+      formattedErrors.join("; "),
     );
     return new ZodValidationError(fullMessage);
   }

@@ -52,7 +52,7 @@ export function stopStack(logDir: string): void {
   fs.mkdirSync(logDir, { recursive: true });
   fs.writeFileSync(
     path.join(logDir, "saleor.log"),
-    compose(["logs", "--no-color", "api", "worker"])
+    compose(["logs", "--no-color", "api", "worker"]),
   );
   if (process.env.E2E_KEEP_STACK) {
     log(`E2E_KEEP_STACK is set; the stack stays up (docker compose -p ${PROJECT} down -v)`);
@@ -71,13 +71,13 @@ export async function createAppToken(apiUrl: string): Promise<string> {
     `mutation($email: String!, $password: String!) {
       tokenCreate(email: $email, password: $password) { token errors { field message } }
     }`,
-    ADMIN
+    ADMIN,
   );
   const { shop } = await gql<{ shop: { permissions: { code: string }[] } }>(
     apiUrl,
     "{ shop { permissions { code } } }",
     {},
-    tokenCreate.token
+    tokenCreate.token,
   );
   const { appCreate } = await gql<{ appCreate: { authToken: string } }>(
     apiUrl,
@@ -88,7 +88,7 @@ export async function createAppToken(apiUrl: string): Promise<string> {
       }
     }`,
     { permissions: shop.permissions.map((permission) => permission.code) },
-    tokenCreate.token
+    tokenCreate.token,
   );
   return appCreate.authToken;
 }

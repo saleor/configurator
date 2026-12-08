@@ -97,7 +97,7 @@ describe("Attribute Duplicate Handling", () => {
           name: "Test Product Type",
           isShippingRequired: false,
           productAttributes: inputAttributes,
-        })
+        }),
       ).resolves.not.toThrow();
     });
 

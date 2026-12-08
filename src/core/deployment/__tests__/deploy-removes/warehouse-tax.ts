@@ -69,7 +69,7 @@ async function deployWarehouse(change: (warehouse: WarehouseInput) => WarehouseI
   const warehouse = new FakeWarehouse();
   const service = new WarehouseService(
     warehouse.repository,
-    new MetadataService({ updateMetadata: async () => {} })
+    new MetadataService({ updateMetadata: async () => {} }),
   );
 
   const config: WarehouseInput = {
@@ -109,7 +109,7 @@ class FakeTaxClass {
     createTaxClass: unexpected("createTaxClass"),
     updateTaxClass: async (
       _id: string,
-      input: Parameters<TaxRepository["updateTaxClass"]>[1]
+      input: Parameters<TaxRepository["updateTaxClass"]>[1],
     ): Promise<TaxClass> => {
       for (const { countryCode, rate } of input.updateCountryRates ?? []) {
         if (rate == null) this.rates.delete(countryCode);

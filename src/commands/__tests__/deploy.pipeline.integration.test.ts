@@ -84,7 +84,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
             {
               status: 200,
               headers: { "Content-Type": "application/json" },
-            }
+            },
           );
         }
 
@@ -96,7 +96,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
           {
             status: 200,
             headers: { "Content-Type": "application/json" },
-          }
+          },
         );
       });
 
@@ -119,7 +119,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
         new Response(JSON.stringify({ data: {} }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
 
       // Should exit early with no changes
@@ -149,8 +149,8 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
           {
             status: 200,
             headers: { "Content-Type": "application/json" },
-          }
-        )
+          },
+        ),
       );
 
       await expect(deployHandler(args)).rejects.toThrow();
@@ -177,7 +177,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
         new Response(JSON.stringify({ data: {} }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
 
       await deployHandler(args);
@@ -203,7 +203,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
         new Response(JSON.stringify({ data: {} }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
 
       await deployHandler(args);

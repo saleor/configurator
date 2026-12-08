@@ -20,7 +20,7 @@ export const customerTypeComparator = entityComparator<CustomerTypeInput>({
       changes,
       desired.attributes ?? [],
       current.attributes ?? [],
-      DEPLOY_REMOVES.customerType.attributes
+      DEPLOY_REMOVES.customerType.attributes,
     );
   },
 });

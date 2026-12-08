@@ -338,7 +338,7 @@ describe("AttributeResolver", () => {
       const resolver = createResolverWithCache({});
 
       await expect(
-        resolver.resolveAttributes({ "nonexistent-attribute": "some value" })
+        resolver.resolveAttributes({ "nonexistent-attribute": "some value" }),
       ).rejects.toThrow(/not found in attribute cache/i);
     });
   });
@@ -348,7 +348,7 @@ describe("AttributeResolver", () => {
       const resolver = createResolverWithCache({});
 
       await expect(resolver.resolveAttributes({ "Missing Attr": "value" })).rejects.toThrow(
-        /not found in attribute cache/i
+        /not found in attribute cache/i,
       );
     });
 

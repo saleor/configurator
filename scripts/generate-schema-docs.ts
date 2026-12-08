@@ -77,7 +77,7 @@ function generatePropertySection(
   name: string,
   property: JsonSchemaProperty,
   schema: JsonSchema,
-  level: number = 2
+  level: number = 2,
 ): string {
   let markdown = "";
   const headerPrefix = "#".repeat(level);
@@ -91,7 +91,9 @@ function generatePropertySection(
     markdown += `${property.description}\n\n`;
   }
 
-  markdown += `**Type:** \`${typeInfo.type}\`${typeInfo.required ? " *(required)*" : " *(optional)*"}\n\n`;
+  markdown += `**Type:** \`${typeInfo.type}\`${
+    typeInfo.required ? " *(required)*" : " *(optional)*"
+  }\n\n`;
 
   if (typeInfo.defaultValue !== undefined) {
     markdown += `**Default:** \`${JSON.stringify(typeInfo.defaultValue)}\`\n\n`;
@@ -111,7 +113,7 @@ function generatePropertySection(
           property.enum
             .slice(i, i + 6)
             .map((v) => `\`${v}\``)
-            .join(", ")
+            .join(", "),
         );
       }
       for (const chunk of chunks) {
@@ -128,7 +130,9 @@ function generatePropertySection(
       const propType = getTypeInfo(prop, schema);
       const isRequired = property.required?.includes(propName);
       const friendlyDescription = getFriendlyDescription(prop.description);
-      markdown += `- **${propName}** (\`${propType.type}\`)${isRequired ? " *required*" : ""}: ${friendlyDescription}\n`;
+      markdown += `- **${propName}** (\`${propType.type}\`)${
+        isRequired ? " *required*" : ""
+      }: ${friendlyDescription}\n`;
     }
     markdown += "\n";
   }
@@ -146,7 +150,9 @@ function generatePropertySection(
       for (const { name: propName, property: prop, required } of itemProperties) {
         const propType = getTypeInfo(prop, schema);
         const friendlyDescription = getFriendlyDescription(prop.description);
-        markdown += `- **${propName}** (\`${propType.type}\`)${required ? " *required*" : ""}: ${friendlyDescription}\n`;
+        markdown += `- **${propName}** (\`${propType.type}\`)${
+          required ? " *required*" : ""
+        }: ${friendlyDescription}\n`;
 
         // Show enum values for array item properties
         if (prop.enum) {
@@ -161,7 +167,7 @@ function generatePropertySection(
                 prop.enum
                   .slice(i, i + 6)
                   .map((v) => `\`${v}\``)
-                  .join(", ")
+                  .join(", "),
               );
             }
             for (const chunk of chunks) {
@@ -182,7 +188,7 @@ function generatePropertySection(
 
 function extractPropertiesFromItem(
   item: JsonSchemaProperty,
-  schema: JsonSchema
+  schema: JsonSchema,
 ): Array<{ name: string; property: JsonSchemaProperty; required: boolean }> {
   const properties: Array<{ name: string; property: JsonSchemaProperty; required: boolean }> = [];
 
@@ -242,7 +248,7 @@ function extractPropertiesFromItem(
 
 function getTypeInfo(
   property: JsonSchemaProperty,
-  schema: JsonSchema
+  schema: JsonSchema,
 ): {
   type: string;
   required: boolean;
@@ -308,14 +314,14 @@ function isAttributeType(property: JsonSchemaProperty): boolean {
 
   // Look for the attribute reference pattern: { attribute: string }
   const hasAttributeReference = property.anyOf.some(
-    (variant) => variant.properties?.attribute?.type === "string"
+    (variant) => variant.properties?.attribute?.type === "string",
   );
 
   // Look for attribute definition patterns with inputType
   const hasAttributeDefinition = property.anyOf.some((variant) => {
     if (variant.anyOf) {
       return variant.anyOf.some(
-        (subVariant) => subVariant.properties?.inputType?.type === "string"
+        (subVariant) => subVariant.properties?.inputType?.type === "string",
       );
     }
     return variant.properties?.inputType?.type === "string";

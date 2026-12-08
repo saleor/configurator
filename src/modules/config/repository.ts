@@ -385,7 +385,10 @@ const getConfigQuery = graphql(`
           inputType
           entityType
           choices(first: 100) {
-            pageInfo { endCursor hasNextPage }
+            pageInfo {
+              endCursor
+              hasNextPage
+            }
             edges {
               node {
                 id
@@ -1102,7 +1105,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
           error: error instanceof Error ? error.message : String(error),
           truncationRisk:
             "Attributes limited to first 100, products limited to first 100. Run introspect again if data appears incomplete.",
-        }
+        },
       );
       return config;
     }
@@ -1114,33 +1117,33 @@ export class ConfigurationRepository implements ConfigurationOperations {
     const productTypes = await this.completeList(
       config.productTypes,
       getProductTypesPageQuery,
-      "productTypes"
+      "productTypes",
     );
     const pageTypes = await this.completeList(config.pageTypes, getPageTypesPageQuery, "pageTypes");
     const categories = await this.completeList(
       config.categories,
       getCategoriesPageQuery,
-      "categories"
+      "categories",
     );
     const warehouses = await this.completeList(
       config.warehouses,
       getWarehousesPageQuery,
-      "warehouses"
+      "warehouses",
     );
     const shippingZones = await this.completeList(
       config.shippingZones,
       getShippingZonesPageQuery,
-      "shippingZones"
+      "shippingZones",
     );
     const taxClasses = await this.completeList(
       config.taxClasses,
       getTaxClassesPageQuery,
-      "taxClasses"
+      "taxClasses",
     );
     const collections = await this.completeList(
       config.collections,
       getCollectionsPageQuery,
-      "collections"
+      "collections",
     );
     const menus = await this.completeList(config.menus, getMenusPageQuery, "menus");
     const pages = await this.completeList(config.pages, getPagesPageQuery, "pages");
@@ -1166,7 +1169,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
   private async completeList<TEdge, TData>(
     firstPage: RawListPage<TEdge> | null | undefined,
     document: TadaDocumentNode<TData, PageVariables>,
-    field: keyof TData & string
+    field: keyof TData & string,
   ): Promise<RawListPage<TEdge> | null | undefined> {
     const pageInfo = firstPage?.pageInfo;
     if (!firstPage || !pageInfo?.hasNextPage || !pageInfo.endCursor) {
@@ -1187,7 +1190,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
 
   /** Collections come with their first 20 products; this reads the rest. */
   private async withAllCollectionProducts(
-    collections: RawCollectionEdge[]
+    collections: RawCollectionEdge[],
   ): Promise<RawCollectionEdge[]> {
     const complete: RawCollectionEdge[] = [];
     for (const edge of collections) {
@@ -1211,7 +1214,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
 
   private async fetchCollectionProducts(
     collectionId: string,
-    after: string
+    after: string,
   ): Promise<RawCollectionProductEdge[]> {
     return fetchAllPages(async (cursor) => {
       const result = await this.client.query(getCollectionProductsPageQuery, {
@@ -1244,7 +1247,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
         if (GraphQLError.isForbiddenError(result.error)) {
           logger.warn(
             "Skipping customer types: the token lacks MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES",
-            { error: result.error.message }
+            { error: result.error.message },
           );
           return undefined;
         }
@@ -1415,7 +1418,10 @@ export class ConfigurationRepository implements ConfigurationOperations {
     const attributesPageQuery = graphql(`
       query GetAttributesPage($first: Int!, $after: String) {
         attributes(first: $first, after: $after) {
-          pageInfo { endCursor hasNextPage }
+          pageInfo {
+            endCursor
+            hasNextPage
+          }
           edges {
             node {
               id
@@ -1486,7 +1492,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
       }))
       .filter(
         (item): item is { index: number; node: RawAttributeNode & { id: string } } =>
-          !!item.node?.id
+          !!item.node?.id,
       );
 
     // Process attributes sequentially with delays to avoid rate limiting
@@ -1520,7 +1526,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
    * Fetch all choices for a given attribute id
    */
   private async fetchAllChoicesForAttribute(
-    attributeId: string
+    attributeId: string,
   ): Promise<RawAttributeChoiceEdge[]> {
     const choices: RawAttributeChoiceEdge[] = [];
     let after: string | null = null;
@@ -1529,8 +1535,17 @@ export class ConfigurationRepository implements ConfigurationOperations {
       query GetAttributeChoices($id: ID!, $first: Int!, $after: String) {
         attribute(id: $id) {
           choices(first: $first, after: $after) {
-            pageInfo { endCursor hasNextPage }
-            edges { node { id name value } }
+            pageInfo {
+              endCursor
+              hasNextPage
+            }
+            edges {
+              node {
+                id
+                name
+                value
+              }
+            }
           }
         }
       }

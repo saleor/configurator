@@ -4,7 +4,7 @@ import { extractStoreIdentifier, generateReportPath } from "./report-storage";
 describe("extractStoreIdentifier", () => {
   it("extracts store ID from standard Saleor URL", () => {
     expect(extractStoreIdentifier("https://store-rzalldyg.saleor.cloud/graphql/")).toBe(
-      "store-rzalldyg"
+      "store-rzalldyg",
     );
   });
 
@@ -21,7 +21,7 @@ describe("generateReportPath", () => {
   it("creates path with command subdirectory", () => {
     const result = generateReportPath("deploy", "https://store-rzalldyg.saleor.cloud/graphql/");
     expect(result).toMatch(
-      /\.configurator\/reports\/deploy\/store-rzalldyg_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}s\.json$/
+      /\.configurator\/reports\/deploy\/store-rzalldyg_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}s\.json$/,
     );
   });
 

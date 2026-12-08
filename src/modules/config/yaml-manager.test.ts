@@ -28,7 +28,7 @@ describe("YamlConfigurationManager", () => {
 
     expect(mockFs.writeFile).toHaveBeenCalledWith(
       CONFIG_PATH,
-      expect.stringContaining("defaultMailSenderName: Test Store")
+      expect.stringContaining("defaultMailSenderName: Test Store"),
     );
   });
 
@@ -62,7 +62,7 @@ describe("YamlConfigurationManager", () => {
 
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(
-        'Unknown key "shop.headrText" is not supported and was ignored'
+        'Unknown key "shop.headrText" is not supported and was ignored',
       );
       warn.mockRestore();
     });

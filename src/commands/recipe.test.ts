@@ -56,7 +56,7 @@ describe("recipe apply credentials", () => {
       subcommand.exitOverride().configureOutput({ writeErr: () => {} });
     }
     await expect(
-      command.parseAsync(["apply", "test", "--json"], { from: "user" })
+      command.parseAsync(["apply", "test", "--json"], { from: "user" }),
     ).rejects.toMatchObject({ code: "commander.missingMandatoryOptionValue", exitCode: 1 });
   });
 });
@@ -66,7 +66,7 @@ describe("recipe apply deployment", () => {
 
   const realRecipe = async (name: string) => {
     const actual = await vi.importActual<typeof import("../modules/recipe/recipe-service")>(
-      "../modules/recipe/recipe-service"
+      "../modules/recipe/recipe-service",
     );
     return actual.loadRecipeConfig(name);
   };
@@ -83,7 +83,7 @@ describe("recipe apply deployment", () => {
     recipeName: string,
     results: Result[],
     services: Record<string, unknown>,
-    flags: string[] = []
+    flags: string[] = [],
   ) {
     const recipe = await realRecipe(recipeName);
     vi.mocked(loadRecipeConfig).mockReturnValue(recipe);
@@ -165,7 +165,7 @@ describe("recipe apply deployment", () => {
     const { exitCode, output } = await apply(
       "click-and-collect",
       [{ operation: "DELETE", entityType: "Warehouses", entityName: "main-warehouse" }],
-      { warehouse: { bootstrapWarehouses } }
+      { warehouse: { bootstrapWarehouses } },
     );
 
     expect(bootstrapWarehouses).not.toHaveBeenCalled();

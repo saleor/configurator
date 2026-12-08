@@ -24,7 +24,7 @@ export function pageTypeComparator(entityType: "Page Types" | "Model Types"): En
         changes,
         desiredAttributes ?? [],
         currentAttributes ?? [],
-        DEPLOY_REMOVES.pageType.attributes
+        DEPLOY_REMOVES.pageType.attributes,
       );
     },
   });

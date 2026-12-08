@@ -207,7 +207,7 @@ export class CollectionRepository implements CollectionOperations {
 
   private async query<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.query(document, variables).toPromise();
 
@@ -224,7 +224,7 @@ export class CollectionRepository implements CollectionOperations {
 
   private async mutation<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.mutation(document, variables).toPromise();
 
@@ -358,7 +358,7 @@ export class CollectionRepository implements CollectionOperations {
 
   async updateChannelListings(
     id: string,
-    input: CollectionChannelListingUpdateInput
+    input: CollectionChannelListingUpdateInput,
   ): Promise<void> {
     logger.debug("Updating collection channel listings", { id, input });
     const data = (await this.mutation(UpdateCollectionChannelListings, { id, input })) as ResultOf<

@@ -58,7 +58,7 @@ export function isInManagedDirectory(reportPath: string): boolean {
 export async function resolveReportPath(
   customPath?: string,
   command?: string,
-  url?: string
+  url?: string,
 ): Promise<string> {
   if (customPath) {
     return customPath;
@@ -83,7 +83,7 @@ async function listReportFiles(dir: string): Promise<readonly ReportFileEntry[]>
     reportNames.map(async (name) => {
       const fileStat = await stat(join(dir, name));
       return { name, mtimeMs: fileStat.mtimeMs };
-    })
+    }),
   );
 
   return withStats.toSorted((a, b) => a.mtimeMs - b.mtimeMs);
@@ -91,7 +91,7 @@ async function listReportFiles(dir: string): Promise<readonly ReportFileEntry[]>
 
 export async function pruneOldReports(
   dir: string,
-  maxReports: number = DEFAULT_MAX_REPORTS
+  maxReports: number = DEFAULT_MAX_REPORTS,
 ): Promise<readonly string[]> {
   const sorted = await listReportFiles(dir);
 

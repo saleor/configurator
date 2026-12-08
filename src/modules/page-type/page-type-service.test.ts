@@ -106,12 +106,12 @@ describe("PageTypeService", () => {
 
       await service.bootstrapPageType(
         { name: "Blog Post", attributes: inputAttributes },
-        { attributeCache: cache }
+        { attributeCache: cache },
       );
 
       expect(mockPageTypeOperations.assignAttributes).toHaveBeenCalledWith(
         "page-type-1",
-        expect.arrayContaining(["attr-1", "attr-3"])
+        expect.arrayContaining(["attr-1", "attr-3"]),
       );
     });
 
@@ -190,16 +190,16 @@ describe("PageTypeService", () => {
         service.bootstrapPageType({
           name: "Property",
           attributes: inputAttributes,
-        })
+        }),
       ).rejects.toThrow(PageTypeAttributeValidationError);
 
       await expect(
         service.bootstrapPageType({
           name: "Property",
           attributes: inputAttributes,
-        })
+        }),
       ).rejects.toThrow(
-        /Attribute "Products Reference" is a REFERENCE type but missing required 'entityType'/
+        /Attribute "Products Reference" is a REFERENCE type but missing required 'entityType'/,
       );
     });
 
@@ -240,7 +240,7 @@ describe("PageTypeService", () => {
         service.bootstrapPageType({
           name: "Property",
           attributes: inputAttributes,
-        })
+        }),
       ).resolves.not.toThrow();
     });
   });
@@ -287,7 +287,7 @@ describe("PageTypeService", () => {
 
       await service.bootstrapPageType(
         { name: "Blog Post", attributes: inputAttributes },
-        { attributeCache: cache }
+        { attributeCache: cache },
       );
 
       expect(mockAttributeOperations.getAttributesByNames).not.toHaveBeenCalled();
@@ -338,8 +338,8 @@ describe("PageTypeService", () => {
       await expect(
         service.bootstrapPageType(
           { name: "Article", attributes: inputAttributes },
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/does not exist in contentAttributes/);
     });
 
@@ -371,7 +371,7 @@ describe("PageTypeService", () => {
       const inputAttributes: AttributeInput[] = [{ attribute: "Missing Attribute" }];
 
       await expect(
-        service.bootstrapPageType({ name: "Landing Page", attributes: inputAttributes })
+        service.bootstrapPageType({ name: "Landing Page", attributes: inputAttributes }),
       ).rejects.toThrow(/without attribute cache/);
     });
   });

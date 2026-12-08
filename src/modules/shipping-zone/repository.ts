@@ -362,7 +362,10 @@ const deleteShippingPriceMutation = graphql(`
 `);
 
 const shippingMethodChannelListingUpdateMutation = graphql(`
-  mutation ShippingMethodChannelListingUpdate($id: ID!, $input: ShippingMethodChannelListingInput!) {
+  mutation ShippingMethodChannelListingUpdate(
+    $id: ID!
+    $input: ShippingMethodChannelListingInput!
+  ) {
     shippingMethodChannelListingUpdate(id: $id, input: $input) {
       shippingMethod {
         id
@@ -418,7 +421,7 @@ export interface ShippingZoneOperations {
   deleteShippingMethod(id: string): Promise<void>;
   updateShippingMethodChannelListing(
     id: string,
-    input: ShippingMethodChannelListingInput
+    input: ShippingMethodChannelListingInput,
   ): Promise<ShippingMethod>;
 }
 
@@ -451,20 +454,20 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to create shipping zone ${input.name}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.shippingZoneCreate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to create shipping zone ${input.name}`,
-        result.data.shippingZoneCreate.errors
+        result.data.shippingZoneCreate.errors,
       );
     }
 
     if (!result.data?.shippingZoneCreate?.shippingZone) {
       throw new GraphQLError(
-        `Failed to create shipping zone ${input.name}: No shipping zone returned`
+        `Failed to create shipping zone ${input.name}: No shipping zone returned`,
       );
     }
 
@@ -481,20 +484,20 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to update shipping zone ${input.name || id}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.shippingZoneUpdate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update shipping zone ${input.name || id}`,
-        result.data.shippingZoneUpdate.errors
+        result.data.shippingZoneUpdate.errors,
       );
     }
 
     if (!result.data?.shippingZoneUpdate?.shippingZone) {
       throw new GraphQLError(
-        `Failed to update shipping zone ${input.name || id}: No shipping zone returned`
+        `Failed to update shipping zone ${input.name || id}: No shipping zone returned`,
       );
     }
 
@@ -526,7 +529,7 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
 
       throw GraphQLError.fromCombinedError(
         `Failed to create shipping method ${input.name}`,
-        result.error
+        result.error,
       );
     }
 
@@ -539,13 +542,13 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
 
       throw GraphQLError.fromDataErrors(
         `Failed to create shipping method ${input.name}`,
-        result.data.shippingPriceCreate.errors
+        result.data.shippingPriceCreate.errors,
       );
     }
 
     if (!result.data?.shippingPriceCreate?.shippingMethod) {
       throw new GraphQLError(
-        `Failed to create shipping method ${input.name}: No shipping method returned`
+        `Failed to create shipping method ${input.name}: No shipping method returned`,
       );
     }
 
@@ -562,20 +565,20 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to update shipping method ${input.name || id}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.shippingPriceUpdate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update shipping method ${input.name || id}`,
-        result.data.shippingPriceUpdate.errors
+        result.data.shippingPriceUpdate.errors,
       );
     }
 
     if (!result.data?.shippingPriceUpdate?.shippingMethod) {
       throw new GraphQLError(
-        `Failed to update shipping method ${input.name || id}: No shipping method returned`
+        `Failed to update shipping method ${input.name || id}: No shipping method returned`,
       );
     }
 
@@ -596,7 +599,7 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
     if (result.data?.shippingPriceDelete?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to delete shipping method ${id}`,
-        result.data.shippingPriceDelete.errors
+        result.data.shippingPriceDelete.errors,
       );
     }
 
@@ -605,7 +608,7 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
 
   async updateShippingMethodChannelListing(
     id: string,
-    input: ShippingMethodChannelListingInput
+    input: ShippingMethodChannelListingInput,
   ): Promise<ShippingMethod> {
     const result = await this.client.mutation(shippingMethodChannelListingUpdateMutation, {
       id,
@@ -615,20 +618,20 @@ export class ShippingZoneRepository implements ShippingZoneOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to update shipping method channel listing ${id}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.shippingMethodChannelListingUpdate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update shipping method channel listing ${id}`,
-        result.data.shippingMethodChannelListingUpdate.errors
+        result.data.shippingMethodChannelListingUpdate.errors,
       );
     }
 
     if (!result.data?.shippingMethodChannelListingUpdate?.shippingMethod) {
       throw new GraphQLError(
-        `Failed to update shipping method channel listing ${id}: No shipping method returned`
+        `Failed to update shipping method channel listing ${id}: No shipping method returned`,
       );
     }
 

@@ -16,7 +16,7 @@ function createMockClient(handlers: {
     query: async (document: TypedDocumentNode, variables: Record<string, unknown>) => {
       capturedDocuments.push(document);
       const opDef = document.definitions.find(
-        (d: { kind: string }) => d.kind === "OperationDefinition"
+        (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
       return handlers.query?.(name, variables) ?? { data: {} };
@@ -24,7 +24,7 @@ function createMockClient(handlers: {
     mutation: async (document: TypedDocumentNode, variables: Record<string, unknown>) => {
       capturedDocuments.push(document);
       const opDef = document.definitions.find(
-        (d: { kind: string }) => d.kind === "OperationDefinition"
+        (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
       return handlers.mutation?.(name, variables) ?? { data: {} };
@@ -49,7 +49,7 @@ function makeAttributeNode(id: string, name: string) {
 function makePage(
   nodes: ReturnType<typeof makeAttributeNode>[],
   hasNextPage: boolean,
-  endCursor: string | null
+  endCursor: string | null,
 ) {
   return {
     data: {
@@ -65,10 +65,10 @@ describe("AttributeRepository", () => {
   describe("getAttributesByNames pagination", () => {
     it("should fetch all attributes across multiple pages", async () => {
       const page1 = Array.from({ length: 100 }, (_, i) =>
-        makeAttributeNode(`attr-${i}`, `Attr ${i}`)
+        makeAttributeNode(`attr-${i}`, `Attr ${i}`),
       );
       const page2 = Array.from({ length: 30 }, (_, i) =>
-        makeAttributeNode(`attr-${100 + i}`, `Attr ${100 + i}`)
+        makeAttributeNode(`attr-${100 + i}`, `Attr ${100 + i}`),
       );
 
       const client = createMockClient({
@@ -93,7 +93,7 @@ describe("AttributeRepository", () => {
     it("should handle exactly 100 attributes in a single page without extra requests", async () => {
       let queryCount = 0;
       const attrs = Array.from({ length: 100 }, (_, i) =>
-        makeAttributeNode(`attr-${i}`, `Attr ${i}`)
+        makeAttributeNode(`attr-${i}`, `Attr ${i}`),
       );
 
       const client = createMockClient({
@@ -117,13 +117,13 @@ describe("AttributeRepository", () => {
       const requestedCursors: Array<string | null> = [];
 
       const page1 = Array.from({ length: 100 }, (_, i) =>
-        makeAttributeNode(`attr-${i}`, `Attr ${i}`)
+        makeAttributeNode(`attr-${i}`, `Attr ${i}`),
       );
       const page2 = Array.from({ length: 100 }, (_, i) =>
-        makeAttributeNode(`attr-${100 + i}`, `Attr ${100 + i}`)
+        makeAttributeNode(`attr-${100 + i}`, `Attr ${100 + i}`),
       );
       const page3 = Array.from({ length: 50 }, (_, i) =>
-        makeAttributeNode(`attr-${200 + i}`, `Attr ${200 + i}`)
+        makeAttributeNode(`attr-${200 + i}`, `Attr ${200 + i}`),
       );
 
       const client = createMockClient({
@@ -215,7 +215,7 @@ describe("AttributeRepository", () => {
 
       const repo = new AttributeRepository(client);
       await expect(
-        repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" })
+        repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Failed to fetch attributes by names/);
     });
 
@@ -237,7 +237,7 @@ describe("AttributeRepository", () => {
 
       const repo = new AttributeRepository(client);
       await expect(
-        repo.getAttributesByNames({ names: ["First", "Second"], type: "PRODUCT_TYPE" })
+        repo.getAttributesByNames({ names: ["First", "Second"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Failed to fetch attributes by names/);
     });
 
@@ -252,7 +252,7 @@ describe("AttributeRepository", () => {
 
       const repo = new AttributeRepository(client);
       await expect(
-        repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" })
+        repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Network error while fetching attributes by names/);
     });
   });

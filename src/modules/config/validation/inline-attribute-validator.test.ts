@@ -41,7 +41,7 @@ describe("isInlineAttributeDefinition", () => {
   it("returns false when attribute key is also present", () => {
     // Object with both attribute and inputType is treated as reference (not inline)
     expect(
-      isInlineAttributeDefinition({ attribute: "Color", name: "Color", inputType: "DROPDOWN" })
+      isInlineAttributeDefinition({ attribute: "Color", name: "Color", inputType: "DROPDOWN" }),
     ).toBe(false);
   });
 

@@ -25,7 +25,7 @@ export const modelComparator = entityComparator<ModelInput>({
     changes.value(
       "publishedAt",
       desired.publishedAt || undefined,
-      current.publishedAt || undefined
+      current.publishedAt || undefined,
     );
 
     const desiredType = desired.modelType;

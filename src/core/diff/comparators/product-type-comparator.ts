@@ -52,7 +52,7 @@ export const productTypeComparator = entityComparator<ProductTypeEntity>({
 function compareAttributes(
   changes: ChangeSet,
   desired: readonly AttributeInput[],
-  current: readonly AttributeInput[]
+  current: readonly AttributeInput[],
 ): void {
   const desiredByName = new Map(desired.map((a) => [getAttributeName(a), a]));
   const currentByName = new Map(current.map((a) => [getAttributeName(a), a]));

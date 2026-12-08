@@ -80,7 +80,7 @@ describe("attribute-reference-validation", () => {
         "Colr",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       expect(error.message).toContain("Colr");
       expect(error.message).toContain("productAttributes");
@@ -93,7 +93,7 @@ describe("attribute-reference-validation", () => {
         "InvalidAttr",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       const suggestions = error.getRecoverySuggestions();
       expect(suggestions).toContain('Add "InvalidAttr" to the productAttributes section');
@@ -106,7 +106,7 @@ describe("attribute-reference-validation", () => {
         "productAttributes",
         "productTypes",
         "Apparel",
-        ["Color", "Colour"]
+        ["Color", "Colour"],
       );
       const suggestions = error.getRecoverySuggestions();
       expect(suggestions[0]).toContain("Did you mean");
@@ -119,7 +119,7 @@ describe("attribute-reference-validation", () => {
         "productAttributes",
         "productTypes",
         "Test",
-        ["test1", "test2", "test3", "test4", "test5"]
+        ["test1", "test2", "test3", "test4", "test5"],
       );
       const suggestions = error.getRecoverySuggestions();
       // Should not include all 5 names
@@ -135,7 +135,7 @@ describe("attribute-reference-validation", () => {
         "contentAttributes",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       expect(error.message).toContain("Description");
       expect(error.message).toContain("content attribute");
@@ -148,7 +148,7 @@ describe("attribute-reference-validation", () => {
         "contentAttributes",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       const suggestions = error.getRecoverySuggestions();
       expect(suggestions.length).toBeGreaterThan(0);

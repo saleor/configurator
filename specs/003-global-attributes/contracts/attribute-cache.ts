@@ -107,7 +107,7 @@ export interface IAttributeCache {
    */
   findAttributeInWrongSection(
     name: string,
-    expectedSection: "product" | "content"
+    expectedSection: "product" | "content",
   ): WrongSectionResult;
 
   // =========================================================================
@@ -195,7 +195,7 @@ export class AttributeCache implements IAttributeCache {
 
   findAttributeInWrongSection(
     name: string,
-    expectedSection: "product" | "content"
+    expectedSection: "product" | "content",
   ): WrongSectionResult {
     if (expectedSection === "product") {
       const attr = this.contentAttributes.get(name);

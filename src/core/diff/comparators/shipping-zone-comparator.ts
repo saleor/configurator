@@ -45,7 +45,7 @@ function normalizeShippingMethod(method: ShippingMethodInput): Record<string, un
           currency: listing.currency || "USD",
           minimumOrderPrice: listing.minimumOrderPrice || null,
           maximumOrderPrice: listing.maximumOrderPrice || null,
-        })
+        }),
       )
       .sort((a, b) => a.channel.localeCompare(b.channel));
   }
@@ -56,7 +56,7 @@ function normalizeShippingMethod(method: ShippingMethodInput): Record<string, un
 function compareShippingMethods(
   changes: ChangeSet,
   desiredMethods: readonly ShippingMethodInput[] | undefined,
-  currentMethods: readonly ShippingMethodInput[] | undefined
+  currentMethods: readonly ShippingMethodInput[] | undefined,
 ): void {
   changes.members(
     "shippingMethods",
@@ -74,10 +74,10 @@ function compareShippingMethods(
         (listing) => listing.channel,
         (listingChanges, desiredListing, currentListing) =>
           listingChanges.fields({ ...desiredListing }, { ...currentListing }),
-        DEPLOY_REMOVES.shippingMethod.channelListings
+        DEPLOY_REMOVES.shippingMethod.channelListings,
       );
     },
-    DEPLOY_REMOVES.shippingZone.shippingMethods
+    DEPLOY_REMOVES.shippingZone.shippingMethods,
   );
 }
 
@@ -100,14 +100,14 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
       "countries",
       sorted(desired.countries),
       sorted(current.countries),
-      DEPLOY_REMOVES.shippingZone.countries
+      DEPLOY_REMOVES.shippingZone.countries,
     );
     if (changes.manages(desired.warehouses)) {
       changes.set(
         "warehouses",
         sorted(desired.warehouses),
         sorted(current.warehouses),
-        DEPLOY_REMOVES.shippingZone.warehouses
+        DEPLOY_REMOVES.shippingZone.warehouses,
       );
     }
     if (changes.manages(desired.channels)) {
@@ -115,7 +115,7 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
         "channels",
         sorted(desired.channels),
         sorted(current.channels),
-        DEPLOY_REMOVES.shippingZone.channels
+        DEPLOY_REMOVES.shippingZone.channels,
       );
     }
     if (changes.manages(desired.shippingMethods)) {

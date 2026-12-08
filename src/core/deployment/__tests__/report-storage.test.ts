@@ -86,7 +86,7 @@ describe("report-storage", () => {
 
       expect(ensureDirectory).toHaveBeenCalledWith(getReportsDirectory());
       expect(result).toMatch(
-        /\.configurator\/reports\/unknown_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}s\.json$/
+        /\.configurator\/reports\/unknown_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}s\.json$/,
       );
     });
 
@@ -94,7 +94,7 @@ describe("report-storage", () => {
       const result = await resolveReportPath(
         undefined,
         "deploy",
-        "https://store-abc.saleor.cloud/graphql/"
+        "https://store-abc.saleor.cloud/graphql/",
       );
 
       expect(ensureDirectory).toHaveBeenCalledWith(getReportsDirectory("deploy"));
@@ -196,7 +196,7 @@ describe("report-storage", () => {
     it("uses default maxReports of 5", async () => {
       const files = Array.from(
         { length: 6 },
-        (_, i) => `deployment-report-2025-06-0${i + 1}_01-00-00.json`
+        (_, i) => `deployment-report-2025-06-0${i + 1}_01-00-00.json`,
       );
 
       vi.mocked(readdir).mockResolvedValue(files as unknown as Awaited<ReturnType<typeof readdir>>);

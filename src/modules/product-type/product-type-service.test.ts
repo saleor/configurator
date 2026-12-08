@@ -18,7 +18,7 @@ vi.mock("../../lib/logger", () => ({
 
 /** Create mock product type operations with default implementations */
 const createMockProductTypeOperations = (
-  overrides: Partial<ProductTypeOperations> = {}
+  overrides: Partial<ProductTypeOperations> = {},
 ): ProductTypeOperations => ({
   getProductTypeByName: vi.fn().mockResolvedValue(null),
   createProductType: vi.fn(),
@@ -29,7 +29,7 @@ const createMockProductTypeOperations = (
 
 /** Create mock attribute operations with default implementations */
 const createMockAttributeOperations = (
-  overrides: Partial<AttributeOperations> = {}
+  overrides: Partial<AttributeOperations> = {},
 ): AttributeOperations => ({
   createAttribute: vi.fn(),
   updateAttribute: vi.fn(),
@@ -42,7 +42,7 @@ const createMockAttributeOperations = (
 /** Create a ProductTypeService with mocked dependencies */
 const createTestService = (
   productTypeOps: Partial<ProductTypeOperations> = {},
-  attributeOps: Partial<AttributeOperations> = {}
+  attributeOps: Partial<AttributeOperations> = {},
 ) => {
   const mockProductTypeOperations = createMockProductTypeOperations(productTypeOps);
   const mockAttributeOperations = createMockAttributeOperations(attributeOps);
@@ -102,7 +102,7 @@ describe("ProductTypeService", () => {
 
       const { service, mockProductTypeOperations, mockAttributeOperations } = createTestService(
         { createProductType: vi.fn().mockResolvedValue(newProductType) },
-        { createAttribute: vi.fn().mockResolvedValue(newAttribute) }
+        { createAttribute: vi.fn().mockResolvedValue(newAttribute) },
       );
 
       // When
@@ -236,7 +236,7 @@ describe("ProductTypeService", () => {
             },
           ],
           variantAttributes: [],
-        })
+        }),
       ).rejects.toThrow("Assignment failed");
     });
   });
@@ -339,7 +339,7 @@ describe("ProductTypeService", () => {
           ],
           type: "PRODUCT_TYPE",
         },
-        existingGenreAttribute
+        existingGenreAttribute,
       );
       expect(mockAttributeOperations.createAttribute).not.toHaveBeenCalled();
       expect(mockProductTypeOperations.assignAttributesToProductType).not.toHaveBeenCalled();
@@ -655,7 +655,7 @@ describe("ProductTypeService", () => {
           isShippingRequired: false,
           productAttributes: invalidProductAttributes,
           variantAttributes: [],
-        })
+        }),
       ).rejects.toThrow(ProductTypeAttributeValidationError);
 
       await expect(
@@ -664,9 +664,9 @@ describe("ProductTypeService", () => {
           isShippingRequired: false,
           productAttributes: invalidProductAttributes,
           variantAttributes: [],
-        })
+        }),
       ).rejects.toThrow(
-        /Attribute "Photographer reference product" is a REFERENCE type but missing required 'entityType'/
+        /Attribute "Photographer reference product" is a REFERENCE type but missing required 'entityType'/,
       );
     });
 
@@ -712,7 +712,7 @@ describe("ProductTypeService", () => {
           isShippingRequired: false,
           productAttributes: [],
           variantAttributes: invalidVariantAttributes,
-        })
+        }),
       ).rejects.toThrow(ProductTypeAttributeValidationError);
     });
 
@@ -762,7 +762,7 @@ describe("ProductTypeService", () => {
             },
           ],
           variantAttributes: [],
-        })
+        }),
       ).resolves.not.toThrow();
     });
   });
@@ -796,8 +796,8 @@ describe("ProductTypeService", () => {
               },
             ],
           },
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/does not exist in productAttributes/);
     });
 
@@ -846,7 +846,7 @@ describe("ProductTypeService", () => {
               values: [{ name: "Red" }],
             },
           ],
-        })
+        }),
       ).resolves.not.toThrow();
     });
   });
@@ -935,7 +935,7 @@ describe("ProductTypeService", () => {
               variantSelection: true,
             },
           ],
-        })
+        }),
       ).rejects.toThrow(ProductTypeAttributeValidationError);
     });
 
@@ -1015,7 +1015,7 @@ describe("ProductTypeService", () => {
               variantSelection: true,
             },
           ],
-        })
+        }),
       ).resolves.not.toThrow();
     });
 
@@ -1108,8 +1108,8 @@ describe("ProductTypeService", () => {
               },
             ],
           },
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/does not support variant selection/);
     });
 
@@ -1149,7 +1149,7 @@ describe("ProductTypeService", () => {
             },
           ],
         },
-        { attributeCache: cache }
+        { attributeCache: cache },
       );
 
       expect(mockProductTypeOperations.assignAttributesToProductType).toHaveBeenCalledWith({
@@ -1208,7 +1208,7 @@ describe("ProductTypeService", () => {
             },
           ],
           variantAttributes: [],
-        })
+        }),
       ).resolves.not.toThrow();
 
       // Service passes variantSelection through; repository filters it for PRODUCT type
@@ -1453,7 +1453,7 @@ describe("ProductTypeService", () => {
               variantSelection: true,
             },
           ],
-        })
+        }),
       ).resolves.not.toThrow();
     });
 
@@ -1521,7 +1521,7 @@ describe("ProductTypeService", () => {
         },
         {
           getAttributesByNames: vi.fn().mockResolvedValue([]),
-        }
+        },
       );
 
       // Populate cache with product attributes
@@ -1545,7 +1545,7 @@ describe("ProductTypeService", () => {
           productAttributes: [{ attribute: "Color" }],
           variantAttributes: [],
         },
-        { attributeCache: cache }
+        { attributeCache: cache },
       );
 
       // Then: should NOT call getAttributesByNames for the cached attribute
@@ -1566,7 +1566,7 @@ describe("ProductTypeService", () => {
           productTypeId: "1",
           attributes: expect.arrayContaining([expect.objectContaining({ id: "cached-color-id" })]),
           type: "PRODUCT",
-        })
+        }),
       );
     });
 
@@ -1602,8 +1602,8 @@ describe("ProductTypeService", () => {
             productAttributes: [{ attribute: "Brand" }],
             variantAttributes: [],
           },
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/does not exist in productAttributes/);
     });
 
@@ -1625,7 +1625,7 @@ describe("ProductTypeService", () => {
           isShippingRequired: false,
           productAttributes: [{ attribute: "Missing Attribute" }],
           variantAttributes: [],
-        })
+        }),
       ).rejects.toThrow(/without attribute cache/);
     });
 
@@ -1645,7 +1645,7 @@ describe("ProductTypeService", () => {
         {
           // API also returns nothing for PRODUCT_TYPE lookup
           getAttributesByNames: vi.fn().mockResolvedValue([]),
-        }
+        },
       );
 
       // Populate cache with "Author" in content section only (not product section)
@@ -1671,8 +1671,8 @@ describe("ProductTypeService", () => {
             productAttributes: [{ attribute: "Author" }],
             variantAttributes: [],
           },
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/content attribute, not a product attribute/);
     });
   });

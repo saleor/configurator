@@ -33,7 +33,7 @@ export function getProductBulkBatchSize(env: NodeJS.ProcessEnv = process.env): n
   }
 
   logger.warn(
-    `Invalid positive integer "${raw}" for ${PRODUCT_BULK_BATCH_SIZE_ENV}, using default ${DEFAULT_PRODUCT_BULK_BATCH_SIZE}`
+    `Invalid positive integer "${raw}" for ${PRODUCT_BULK_BATCH_SIZE_ENV}, using default ${DEFAULT_PRODUCT_BULK_BATCH_SIZE}`,
   );
   return DEFAULT_PRODUCT_BULK_BATCH_SIZE;
 }

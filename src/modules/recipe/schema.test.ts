@@ -102,7 +102,7 @@ describe("Recipe Schemas", () => {
     it("should reject invalid name format", () => {
       const input = { ...validMetadata, name: "Invalid Name" };
       expect(() => recipeMetadataSchema.parse(input)).toThrow(
-        /Recipe name must be lowercase with hyphens only/
+        /Recipe name must be lowercase with hyphens only/,
       );
     });
 
@@ -114,7 +114,7 @@ describe("Recipe Schemas", () => {
     it("should reject invalid URL", () => {
       const input = { ...validMetadata, docsUrl: "not-a-url" };
       expect(() => recipeMetadataSchema.parse(input)).toThrow(
-        /Documentation URL must be a valid URL/
+        /Documentation URL must be a valid URL/,
       );
     });
   });

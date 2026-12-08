@@ -22,7 +22,7 @@ describe("safePath", () => {
   it("allows file names containing consecutive dots", () => {
     expect(safePath().parse("my..config.yml")).toBe("my..config.yml");
     expect(safePath().parse("configs/v1..2/config.yml")).toBe(
-      path.normalize("configs/v1..2/config.yml")
+      path.normalize("configs/v1..2/config.yml"),
     );
   });
 
@@ -45,13 +45,13 @@ describe("safePath", () => {
 describe("saleorUrl", () => {
   it("accepts valid Saleor URLs", () => {
     expect(saleorUrl().parse("https://store.saleor.cloud/graphql/")).toBe(
-      "https://store.saleor.cloud/graphql/"
+      "https://store.saleor.cloud/graphql/",
     );
   });
 
   it("appends trailing slash if missing", () => {
     expect(saleorUrl().parse("https://store.saleor.cloud/graphql")).toBe(
-      "https://store.saleor.cloud/graphql/"
+      "https://store.saleor.cloud/graphql/",
     );
   });
 

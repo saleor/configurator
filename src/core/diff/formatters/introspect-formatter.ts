@@ -62,7 +62,7 @@ export class IntrospectDiffFormatter extends BaseDiffFormatter {
   private addEntitySection(
     lines: string[],
     entityType: string,
-    results: readonly DiffResult[]
+    results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType as EntityType);
     lines.push(`${icon} ${entityType}`);

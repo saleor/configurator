@@ -74,7 +74,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(0)");
 
       // Verify exit was called with success code
@@ -131,7 +131,7 @@ describe("Deploy Command - Integration Tests", () => {
             {
               status: 200,
               headers: { "Content-Type": "application/json" },
-            }
+            },
           );
         }
         return new Response(JSON.stringify({ data: {} }), {
@@ -153,7 +153,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(0)");
 
       // Assert - Should call process.exit(0) when no changes
@@ -198,7 +198,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(0)");
 
       // Verify exit was called with success code
@@ -254,7 +254,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(0)");
 
       // Verify exit was called with success code
@@ -281,8 +281,8 @@ describe("Deploy Command - Integration Tests", () => {
             status: 401,
             statusText: "Unauthorized",
             headers: { "content-type": "application/json" },
-          }
-        )
+          },
+        ),
       );
 
       const configPath = createConfigFile()
@@ -309,7 +309,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(2)");
 
       // Verify exit was called with auth error code
@@ -322,7 +322,7 @@ describe("Deploy Command - Integration Tests", () => {
           headers: expect.objectContaining({
             authorization: "Bearer invalid-token",
           }),
-        })
+        }),
       );
     });
 
@@ -358,7 +358,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(3)");
 
       // Verify exit was called with network error code
@@ -390,7 +390,7 @@ describe("Deploy Command - Integration Tests", () => {
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(4)");
 
       // Verify exit was called with validation error code
@@ -409,7 +409,7 @@ invalid_yaml: [
   - missing_closing_bracket
   - another_item: {
     - invalid: structure
-`
+`,
       );
 
       // Act & Assert
@@ -425,7 +425,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(4)");
 
       // Verify exit was called with validation error code
@@ -452,7 +452,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(4)");
 
       // Verify exit was called with validation error code
@@ -528,7 +528,7 @@ invalid_yaml: [
                 },
               },
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -547,7 +547,7 @@ invalid_yaml: [
                   },
                 },
               }),
-              { status: 200, headers: { "Content-Type": "application/json" } }
+              { status: 200, headers: { "Content-Type": "application/json" } },
             );
           }
           // Valid product succeeds
@@ -560,7 +560,7 @@ invalid_yaml: [
                 },
               },
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -576,7 +576,7 @@ invalid_yaml: [
               products: { edges: [] },
             },
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
+          { status: 200, headers: { "Content-Type": "application/json" } },
         );
       });
 
@@ -593,7 +593,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(5)");
 
       // Verify exit was called with partial success code
@@ -637,7 +637,7 @@ invalid_yaml: [
             JSON.stringify({
               errors: [{ message: "Insufficient permissions to update shop settings" }],
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -652,7 +652,7 @@ invalid_yaml: [
                 },
               },
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -666,7 +666,7 @@ invalid_yaml: [
               pageTypes: { edges: [] },
             },
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
+          { status: 200, headers: { "Content-Type": "application/json" } },
         );
       });
 
@@ -683,7 +683,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(5)");
 
       // Verify both operations were attempted
@@ -748,7 +748,7 @@ invalid_yaml: [
                 },
               },
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -763,7 +763,7 @@ invalid_yaml: [
               products: { edges: [] },
             },
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
+          { status: 200, headers: { "Content-Type": "application/json" } },
         );
       });
 
@@ -780,7 +780,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(5)");
 
       // Verify partial success exit code
@@ -813,7 +813,7 @@ invalid_yaml: [
           failOnDelete: false,
           skipMedia: false,
           text: true,
-        })
+        }),
       ).rejects.toThrow("process.exit(0)");
 
       const endTime = Date.now();

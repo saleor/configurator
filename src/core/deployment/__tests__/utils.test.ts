@@ -34,7 +34,7 @@ describe("formatDuration", () => {
 });
 
 const makeMetrics = (
-  overrides: Partial<OperationResilienceMetrics> = {}
+  overrides: Partial<OperationResilienceMetrics> = {},
 ): OperationResilienceMetrics => ({
   rateLimitHits: 0,
   retryAttempts: 0,

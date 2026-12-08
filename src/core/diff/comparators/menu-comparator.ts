@@ -9,7 +9,7 @@ type MenuItemInput = NonNullable<MenuInput["items"]>[number];
 function compareMenuItems(
   changes: ChangeSet,
   desired: MenuItemInput[],
-  current: MenuItemInput[]
+  current: MenuItemInput[],
 ): void {
   const desiredByName = new Map(desired.map((item) => [item.name, item]));
   const currentByName = new Map(current.map((item) => [item.name, item]));

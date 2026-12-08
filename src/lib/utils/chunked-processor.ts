@@ -179,7 +179,7 @@ class ChunkedOperationProcessor<T, R> {
    */
   async process(
     items: T[],
-    processFn: (chunk: T[]) => Promise<R>
+    processFn: (chunk: T[]) => Promise<R>,
   ): Promise<ChunkedProcessorResult<T, R>> {
     if (items.length === 0) {
       logger.debug(BulkOperationMessages.NO_ITEMS);
@@ -217,7 +217,7 @@ class ChunkedOperationProcessor<T, R> {
     totalChunks: number,
     processFn: (chunk: T[]) => Promise<R>,
     successes: Array<{ item: T; result: R }>,
-    failures: Array<{ item: T; error: Error }>
+    failures: Array<{ item: T; error: Error }>,
   ): Promise<void> {
     try {
       this.logChunkStart(chunkNumber, totalChunks, chunk.length);
@@ -242,7 +242,7 @@ class ChunkedOperationProcessor<T, R> {
    */
   async processEach(
     items: T[],
-    processItem: (item: T) => Promise<R>
+    processItem: (item: T) => Promise<R>,
   ): Promise<ChunkedProcessorResult<T, R>> {
     if (items.length === 0) {
       logger.debug(BulkOperationMessages.NO_ITEMS);
@@ -265,19 +265,19 @@ class ChunkedOperationProcessor<T, R> {
       // Transient errors (rate limit, network) abort processing, same as process()
       const transient = settled.find(
         (outcome): outcome is PromiseRejectedResult =>
-          outcome.status === "rejected" && isTransientError(outcome.reason)
+          outcome.status === "rejected" && isTransientError(outcome.reason),
       );
       if (transient) throw transient.reason;
 
       const chunkFailures = settled.flatMap((outcome, index) =>
         outcome.status === "rejected"
           ? [{ item: chunk[index], error: this.normalizeError(outcome.reason) }]
-          : []
+          : [],
       );
       successes.push(
         ...settled.flatMap((outcome, index) =>
-          outcome.status === "fulfilled" ? [{ item: chunk[index], result: outcome.value }] : []
-        )
+          outcome.status === "fulfilled" ? [{ item: chunk[index], result: outcome.value }] : [],
+        ),
       );
       failures.push(...chunkFailures);
 
@@ -286,7 +286,7 @@ class ChunkedOperationProcessor<T, R> {
           chunkNumber,
           chunks.length,
           chunkFailures.length,
-          chunkFailures[0].error
+          chunkFailures[0].error,
         );
       } else {
         this.logChunkSuccess(chunkNumber, chunks.length, chunk.length);
@@ -321,7 +321,7 @@ class ChunkedOperationProcessor<T, R> {
   private createResult(
     successes: Array<{ item: T; result: R }>,
     failures: Array<{ item: T; error: Error }>,
-    chunksProcessed: number
+    chunksProcessed: number,
   ): ChunkedProcessorResult<T, R> {
     this.logFinalResults(successes.length, failures.length, chunksProcessed);
     return { successes, failures, chunksProcessed };
@@ -338,8 +338,8 @@ class ChunkedOperationProcessor<T, R> {
         this.entityType,
         chunkCount,
         this.options.chunkSize,
-        this.options.delayMs
-      )
+        this.options.delayMs,
+      ),
     );
   }
 
@@ -360,7 +360,7 @@ class ChunkedOperationProcessor<T, R> {
     chunkNumber: number,
     totalChunks: number,
     itemCount: number,
-    error: Error
+    error: Error,
   ): void {
     logger.error(`Failed to process chunk ${chunkNumber}/${totalChunks}`, {
       error: error.message,
@@ -372,18 +372,18 @@ class ChunkedOperationProcessor<T, R> {
   private logFinalResults(
     successCount: number,
     failureCount: number,
-    chunksProcessed: number
+    chunksProcessed: number,
   ): void {
     if (failureCount > 0) {
       logger.warn(
         BulkOperationMessages.PROCESSING_COMPLETE_WITH_FAILURES(
           successCount,
           failureCount,
-          chunksProcessed
+          chunksProcessed,
         ),
         {
           entityType: this.entityType,
-        }
+        },
       );
     } else {
       logger.info(BulkOperationMessages.PROCESSING_COMPLETE(successCount, chunksProcessed), {
@@ -438,7 +438,7 @@ class ChunkedOperationProcessor<T, R> {
 export async function processInChunks<T, R>(
   items: T[],
   processFn: (chunk: T[]) => Promise<R>,
-  options: ChunkedProcessorOptions = {}
+  options: ChunkedProcessorOptions = {},
 ): Promise<ChunkedProcessorResult<T, R>> {
   const defaultedOptions: Required<ChunkedProcessorOptions> = {
     chunkSize: options.chunkSize ?? ChunkSizeConfig.DEFAULT_CHUNK_SIZE,
@@ -459,7 +459,7 @@ export async function processInChunks<T, R>(
 export async function processEachInChunks<T, R>(
   items: T[],
   processItem: (item: T) => Promise<R>,
-  options: ChunkedProcessorOptions = {}
+  options: ChunkedProcessorOptions = {},
 ): Promise<ChunkedProcessorResult<T, R>> {
   const defaultedOptions: Required<ChunkedProcessorOptions> = {
     chunkSize: options.chunkSize ?? ChunkSizeConfig.DEFAULT_CHUNK_SIZE,

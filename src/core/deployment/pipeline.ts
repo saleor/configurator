@@ -51,7 +51,7 @@ export class DeploymentPipeline {
       throw new Error(
         `Deployment failed during "${stage.name}": ${
           error instanceof Error ? error.message : "Unknown error"
-        }`
+        }`,
       );
     }
   }

@@ -50,7 +50,7 @@ describe("ModelAttributeResolver", () => {
 
     const resolver = new ModelAttributeResolver(cache);
     await expect(resolver.resolveAttributes({ Missing: "value" })).rejects.toThrow(
-      /not found in attribute cache/i
+      /not found in attribute cache/i,
     );
   });
 });

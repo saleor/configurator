@@ -97,7 +97,7 @@ class MockProductService {
 
         if (product.name === "GraphQLError") {
           const mockGraphQLError = new Error(
-            'Variable "$input" of type ProductCreateInput! was provided invalid value'
+            'Variable "$input" of type ProductCreateInput! was provided invalid value',
           ) as MockGraphQLError;
           mockGraphQLError.toJSON = () => ({ message: mockGraphQLError.message });
           mockGraphQLError[Symbol.toStringTag] = "GraphQLError";
@@ -115,7 +115,7 @@ class MockProductService {
 
         // Success case
         return { id: `product-${Date.now()}`, name: product.name };
-      }
+      },
     );
   }
 }
@@ -136,7 +136,7 @@ class MockProductTypeService {
         }
 
         return { id: `product-type-${Date.now()}`, name: productType.name };
-      }
+      },
     );
   }
 }
@@ -153,7 +153,7 @@ class MockCategoryService {
         }
 
         return { id: `category-${Date.now()}`, name: category.name };
-      }
+      },
     );
   }
 }
@@ -163,7 +163,7 @@ class MockDeploymentOrchestrator {
   constructor(
     private productService = new MockProductService(),
     private productTypeService = new MockProductTypeService(),
-    private categoryService = new MockCategoryService()
+    private categoryService = new MockCategoryService(),
   ) {}
 
   async deployProducts(products: Product[]): Promise<void> {
@@ -174,7 +174,7 @@ class MockDeploymentOrchestrator {
       async (product) => {
         const result = await this.productService.createProduct(product);
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -196,7 +196,7 @@ class MockDeploymentOrchestrator {
       async (productType) => {
         const result = await this.productTypeService.createProductType(productType);
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -218,7 +218,7 @@ class MockDeploymentOrchestrator {
       async (category) => {
         const result = await this.categoryService.createCategory(category);
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -247,7 +247,7 @@ describe("Error Handling Integration", () => {
         mockError.code = "GRAPHQL_ERROR";
         mockError.getRecoverySuggestions = () => ["Check your GraphQL query"];
         return mockError;
-      }
+      },
     );
   });
 
@@ -311,14 +311,14 @@ describe("Error Handling Integration", () => {
         // Check product type error suggestions
         expect(userMessage).toContain("• Bad Product Type");
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=productTypes`);
 
         // Check category error suggestions
         expect(userMessage).toContain("• Bad Category");
         expect(userMessage).toContain(
-          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment"
+          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=categories`);
       }
@@ -343,7 +343,7 @@ describe("Error Handling Integration", () => {
 
         expect(userMessage).toContain("• Attribute Error Product");
         expect(userMessage).toContain(
-          "→ Fix: Create the attribute 'color' first or reference an existing one"
+          "→ Fix: Create the attribute 'color' first or reference an existing one",
         );
         expect(userMessage).toContain("→ Check: View available attributes");
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
@@ -363,10 +363,10 @@ describe("Error Handling Integration", () => {
         const userMessage = stageError.getUserMessage();
 
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
         expect(userMessage).toContain(
-          "→ Check: Ensure you have admin permissions for the operations you're trying to perform"
+          "→ Check: Ensure you have admin permissions for the operations you're trying to perform",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=shop`);
       }
@@ -380,7 +380,7 @@ describe("Error Handling Integration", () => {
       // Transient errors (ECONNREFUSED) now propagate for retry instead of being
       // collected as soft failures in StageAggregateError
       await expect(orchestrator.deployProducts(productsWithNetworkErrors)).rejects.toThrow(
-        "connect ECONNREFUSED 127.0.0.1:8000"
+        "connect ECONNREFUSED 127.0.0.1:8000",
       );
     });
 
@@ -399,7 +399,7 @@ describe("Error Handling Integration", () => {
         expect(userMessage).toContain("GraphQL Error:");
         // The GraphQL error matches specific pattern
         expect(userMessage).toContain(
-          "→ Fix: Review the GraphQL error details for specific field issues"
+          "→ Fix: Review the GraphQL error details for specific field issues",
         );
 
         expect(mockedGraphQLError.fromCombinedError).toHaveBeenCalled();
@@ -450,18 +450,18 @@ describe("Error Handling Integration", () => {
         // Entity not found errors
         expect(userMessage).toContain("• Missing ProductType");
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
 
         expect(userMessage).toContain("• Missing Category");
         expect(userMessage).toContain(
-          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment"
+          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment",
         );
 
         // Permission error
         expect(userMessage).toContain("• PermissionError");
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
 
         // General suggestions
@@ -494,17 +494,17 @@ describe("Error Handling Integration", () => {
         // Check attribute resolution error
         expect(userMessage).toContain("• Missing Attributes");
         expect(userMessage).toContain(
-          "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)"
+          "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
 
         // Check entity type required error
         expect(userMessage).toContain("• RequiresEntityType");
         expect(userMessage).toContain(
-          "→ Fix: Add entityType field to the 'brand' reference attribute in your config"
+          "→ Fix: Add entityType field to the 'brand' reference attribute in your config",
         );
         expect(userMessage).toContain(
-          "→ Check: Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT"
+          "→ Check: Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
         );
       }
     });
@@ -597,16 +597,16 @@ describe("Error Handling Integration", () => {
 
         // Dependency error suggestions
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
         expect(userMessage).toContain("→ Fix: Ensure category");
         expect(userMessage).toContain(
-          "→ Fix: Create the attribute 'color' first or reference an existing one"
+          "→ Fix: Create the attribute 'color' first or reference an existing one",
         );
 
         // System error suggestions (non-transient only)
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
         // GraphQL error gets wrapped so the pattern might not match exactly
 
@@ -632,7 +632,7 @@ describe("Error Handling Integration", () => {
               "PermissionError",
               "GraphQLError",
             ]),
-          }
+          },
         );
       }
     });
@@ -664,7 +664,7 @@ describe("Error Handling Integration", () => {
         // Verify that specific suggestions are provided (not just fallback)
         expect(suggestions.length).toBeGreaterThan(0);
         const hasSpecificSuggestion = suggestions.some(
-          (s) => s.fix !== "Review the error message for details"
+          (s) => s.fix !== "Review the error message for details",
         );
         expect(hasSpecificSuggestion).toBe(true);
       });
@@ -678,7 +678,7 @@ describe("Error Handling Integration", () => {
       expect(suggestions).toHaveLength(1);
       expect(suggestions[0].fix).toBe("Review the error message for details");
       expect(suggestions[0].check).toBe(
-        "Check your configuration against the current Saleor state"
+        "Check your configuration against the current Saleor state",
       );
       expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
 
@@ -699,7 +699,7 @@ describe("Error Handling Integration", () => {
           { entity: "T-Shirt", error: new Error("Attribute 'color' not found") },
           { entity: "Hoodie", error: new Error("Category 'Clothing/Hoodies' not found") },
         ],
-        ["Jeans", "Sneakers"]
+        ["Jeans", "Sneakers"],
       );
 
       console.log("\n=== BASIC ERROR MESSAGE ===");

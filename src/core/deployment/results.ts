@@ -56,7 +56,7 @@ export class DeploymentResultCollector {
     startTime: Date,
     endTime?: Date,
     entities?: readonly EntityResult[],
-    error?: string
+    error?: string,
   ): StageResult {
     const successCount = entities?.filter((e) => e.success).length ?? 0;
     const failureCount = entities?.filter((e) => !e.success).length ?? 0;
@@ -259,7 +259,7 @@ export class DeploymentResultFormatter {
 
 /** Each stage error and each failed entity, for the errors list of machine-readable output. */
 export function listDeploymentFailures(
-  result: DeploymentResult
+  result: DeploymentResult,
 ): Array<{ stage: string; entity?: string; message: string }> {
   return result.stages.flatMap((stage) => [
     ...(stage.error ? [{ stage: stage.name, message: stage.error }] : []),

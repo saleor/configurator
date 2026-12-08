@@ -27,7 +27,7 @@ interface BootstrapPageTypeOptions {
 export class PageTypeService {
   constructor(
     private repository: PageTypeOperations,
-    private attributeService: AttributeService
+    private attributeService: AttributeService,
   ) {}
 
   async getPageTypeByName(name: string) {
@@ -52,7 +52,7 @@ export class PageTypeService {
 
   private filterOutAssignedAttributes(
     pageType: { attributes?: Array<{ id: string }> | null },
-    attributeIds: string[]
+    attributeIds: string[],
   ): string[] {
     if (!pageType?.attributes?.length) {
       return attributeIds;
@@ -67,7 +67,7 @@ export class PageTypeService {
     existingAttributeNames: string[],
     attributeCache: AttributeCache | undefined,
     entityName: string,
-    referencingEntityType: "pageTypes" | "modelTypes" = "pageTypes"
+    referencingEntityType: "pageTypes" | "modelTypes" = "pageTypes",
   ): string[] {
     const referencedAttributes = inputAttributes.filter(isReferencedAttribute);
     if (referencedAttributes.length === 0) return [];
@@ -85,7 +85,7 @@ export class PageTypeService {
         `Cannot resolve attribute references for ${referencingEntityType} "${entityName}" without attribute cache. ` +
           `Ensure the attributes stage completed successfully.`,
         entityName,
-        namesToResolve.join(", ")
+        namesToResolve.join(", "),
       );
     }
 
@@ -96,7 +96,7 @@ export class PageTypeService {
         "content",
         referencingEntityType,
         entityName,
-        attributeCache
+        attributeCache,
       );
       if (result.valid) {
         resolvedIds.push(result.attribute.id);
@@ -129,7 +129,7 @@ export class PageTypeService {
               `Attribute "${attr.name}" is a REFERENCE type but missing required 'entityType'. ` +
                 `Please specify entityType as "PAGE", "PRODUCT", "PRODUCT_VARIANT", "CATEGORY", or "COLLECTION" in your config.`,
               input.name,
-              attr.name
+              attr.name,
             );
           }
         }
@@ -137,7 +137,7 @@ export class PageTypeService {
 
       const attributesToCreate = updateInput.attributes.filter(
         (a): a is SimpleAttribute =>
-          isSimpleAttribute(a) && !pageType.attributes?.some((attr) => attr.name === a.name)
+          isSimpleAttribute(a) && !pageType.attributes?.some((attr) => attr.name === a.name),
       );
 
       logger.debug("Attributes to create", {
@@ -155,7 +155,7 @@ export class PageTypeService {
         const existingMap = new Map(
           existingGlobal
             .filter((a): a is typeof a & { name: string } => typeof a.name === "string")
-            .map((a) => [a.name, a] as const)
+            .map((a) => [a.name, a] as const),
         );
 
         const toCreate = inlineInputs.filter((a) => !existingMap.has(a.name));
@@ -184,9 +184,11 @@ export class PageTypeService {
               throw error;
             }
             throw new PageTypeAttributeError(
-              `Failed to create attributes for page type: ${error instanceof Error ? error.message : String(error)}`,
+              `Failed to create attributes for page type: ${
+                error instanceof Error ? error.message : String(error)
+              }`,
               input.name,
-              "attribute_creation"
+              "attribute_creation",
             );
           }
         }
@@ -215,16 +217,18 @@ export class PageTypeService {
           existingAttributeNames,
           options?.attributeCache,
           input.name,
-          options?.referencingEntityType ?? "pageTypes"
+          options?.referencingEntityType ?? "pageTypes",
         );
       } catch (error) {
         if (error instanceof AttributeNotFoundError || error instanceof WrongAttributeTypeError) {
           throw error;
         }
         throw new PageTypeAttributeError(
-          `Failed to resolve referenced attributes for page type: ${error instanceof Error ? error.message : String(error)}`,
+          `Failed to resolve referenced attributes for page type: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
           input.name,
-          "attribute_resolution"
+          "attribute_resolution",
         );
       }
 
@@ -252,9 +256,11 @@ export class PageTypeService {
             attributeIds: attributesToAssign,
           });
           throw new PageTypeAttributeError(
-            `Failed to assign attributes to page type: ${error instanceof Error ? error.message : String(error)}`,
+            `Failed to assign attributes to page type: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
             input.name,
-            "attribute_assignment"
+            "attribute_assignment",
           );
         }
       } else {

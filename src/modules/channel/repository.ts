@@ -70,7 +70,7 @@ export class ChannelRepository implements ChannelOperations {
     if (!result.data?.channelCreate?.channel) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to create channel ${input.name}`
+        `Failed to create channel ${input.name}`,
       );
     }
 
@@ -101,14 +101,14 @@ export class ChannelRepository implements ChannelOperations {
     if (result.error) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to update channel ${input.name}`
+        `Failed to update channel ${input.name}`,
       );
     }
 
     if (result.data?.channelUpdate?.errors.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update channel ${input.name}`,
-        result.data.channelUpdate.errors
+        result.data.channelUpdate.errors,
       );
     }
 

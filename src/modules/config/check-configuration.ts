@@ -37,7 +37,7 @@ interface UnknownKeyWarning {
 
 /** Groups repeated unknown keys (the same key on many entries) into one warning each. */
 export function summarizeUnknownKeys(
-  unknownKeys: readonly UnknownConfigKey[]
+  unknownKeys: readonly UnknownConfigKey[],
 ): UnknownKeyWarning[] {
   const groups = new Map<string, string[]>();
   for (const { path, key } of unknownKeys) {
@@ -61,7 +61,7 @@ export function summarizeUnknownKeys(
 function collectDroppedKeys(
   raw: unknown,
   parsed: unknown,
-  path: readonly (string | number)[]
+  path: readonly (string | number)[],
 ): UnknownConfigKey[] {
   if (Array.isArray(raw) && Array.isArray(parsed)) {
     return raw.flatMap((item, index) => collectDroppedKeys(item, parsed[index], [...path, index]));
@@ -72,7 +72,7 @@ function collectDroppedKeys(
   return Object.entries(raw).flatMap(([key, value]) =>
     key in parsed
       ? collectDroppedKeys(value, parsed[key], [...path, key])
-      : [{ path: path.join("."), key }]
+      : [{ path: path.join("."), key }],
   );
 }
 

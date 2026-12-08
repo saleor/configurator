@@ -94,7 +94,7 @@ describe("Category Round-Trip Integrity", () => {
 
     const categoryService = new CategoryService(
       mockCategoryRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     // Deploy the categories
@@ -138,32 +138,32 @@ describe("Category Round-Trip Integrity", () => {
 
     // Check Electronics hierarchy
     const electronics = introspectedConfig.categories?.find(
-      (c): c is CategoryWithSubcategories => c.slug === "electronics"
+      (c): c is CategoryWithSubcategories => c.slug === "electronics",
     );
     expect(electronics).toBeDefined();
     expect(electronics?.subcategories).toHaveLength(2);
 
     const computers = electronics?.subcategories?.find(
-      (c): c is CategoryWithSubcategories => c.slug === "computers"
+      (c): c is CategoryWithSubcategories => c.slug === "computers",
     );
     expect(computers).toBeDefined();
     expect(computers?.subcategories).toHaveLength(2);
     expect(computers?.subcategories?.map((c: CategoryWithSubcategories) => c.slug)).toContain(
-      "laptops"
+      "laptops",
     );
     expect(computers?.subcategories?.map((c: CategoryWithSubcategories) => c.slug)).toContain(
-      "desktops"
+      "desktops",
     );
 
     const audio = electronics?.subcategories?.find(
-      (c): c is CategoryWithSubcategories => c.slug === "audio"
+      (c): c is CategoryWithSubcategories => c.slug === "audio",
     );
     expect(audio).toBeDefined();
     expect(audio?.subcategories).toBeUndefined();
 
     // Check Clothing hierarchy
     const clothing = introspectedConfig.categories?.find(
-      (c): c is CategoryWithSubcategories => c.slug === "clothing"
+      (c): c is CategoryWithSubcategories => c.slug === "clothing",
     );
     expect(clothing).toBeDefined();
     expect(clothing?.subcategories).toHaveLength(1);

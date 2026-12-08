@@ -12,7 +12,7 @@ describe("matchLists", () => {
         { name: "b", id: 2 },
       ],
       byName,
-      byName
+      byName,
     );
 
     expect(result.desired).toEqual([

@@ -64,7 +64,7 @@ class FakeProduct {
   private listMedia(): ProductMedia[] {
     return this.media.map(
       (url, index) =>
-        ({ id: `media-${index}`, url, alt: "", type: "IMAGE", metadata: [] }) as ProductMedia
+        ({ id: `media-${index}`, url, alt: "", type: "IMAGE", metadata: [] }) as ProductMedia,
     );
   }
 
@@ -75,7 +75,7 @@ class FakeProduct {
   }
 
   private unexpected<Name extends keyof ProductOperations>(
-    names: Name[]
+    names: Name[],
   ): Pick<ProductOperations, Name> {
     const methods = names.map((name) => [
       name,

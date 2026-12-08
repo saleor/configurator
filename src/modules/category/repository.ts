@@ -159,7 +159,7 @@ export class CategoryRepository implements CategoryOperations {
     this.categoryBySlugCache.set(category.slug, category);
     if (this.allCategoriesCache) {
       this.allCategoriesCache = this.allCategoriesCache.map((cached) =>
-        cached.id === category.id ? category : cached
+        cached.id === category.id ? category : cached,
       );
     }
   }
@@ -173,14 +173,14 @@ export class CategoryRepository implements CategoryOperations {
   private throwIfRateLimited(error: unknown, operation: string): void {
     if (isRateLimitError(error)) {
       throw new Error(
-        `${operation}: Rate limited by API (Too Many Requests). Please wait before retrying.`
+        `${operation}: Rate limited by API (Too Many Requests). Please wait before retrying.`,
       );
     }
   }
 
   private assertCategoryReturned(
     category: Category | null | undefined,
-    categoryName: string
+    categoryName: string,
   ): asserts category is Category {
     if (!category) {
       throw new GraphQLError(`Failed to create category ${categoryName}: empty response`);
@@ -319,7 +319,7 @@ export class CategoryRepository implements CategoryOperations {
     while (true) {
       const result: Awaited<ReturnType<Client["query"]>> = await this.client.query(
         getAllCategoriesQuery,
-        { after }
+        { after },
       );
 
       if (result.error) {

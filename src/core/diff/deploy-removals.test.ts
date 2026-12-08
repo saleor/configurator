@@ -209,12 +209,12 @@ describe("listDeployRemovals", () => {
       ...shippingZoneComparator.compare(
         [{ ...zone, warehouses: ["main"], shippingMethods: [], channels: ["eu", "uk"] }],
         [zone],
-        deployDirection
+        deployDirection,
       ),
       ...attributesComparator("Product Attributes").compare(
         [{ name: "Color", inputType: "DROPDOWN", values: [] }],
         [{ name: "Color", inputType: "DROPDOWN", values: [{ name: "Red" }] }],
-        deployDirection
+        deployDirection,
       ),
     ];
     const summary: Pick<DiffSummary, "results"> = { results };

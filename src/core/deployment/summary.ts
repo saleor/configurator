@@ -12,7 +12,7 @@ export class DeploymentSummaryReport {
 
   constructor(
     private readonly metrics: DeploymentMetrics,
-    private readonly summary: DiffSummary
+    private readonly summary: DiffSummary,
   ) {}
 
   /**

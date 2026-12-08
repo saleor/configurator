@@ -19,7 +19,7 @@ export function isAttributeReference(attr: unknown): attr is { attribute: string
  * Inline definitions have 'inputType' and 'name' fields directly.
  */
 export function isInlineAttributeDefinition(
-  attr: unknown
+  attr: unknown,
 ): attr is { name: string; inputType: string } {
   return (
     typeof attr === "object" &&
@@ -52,7 +52,7 @@ export function validateNoInlineDefinitions(config: SaleorConfig): InlineAttribu
 
     if (allInlineAttrs.length > 0) {
       errors.push(
-        new InlineAttributeError("productTypes", pt.name, allInlineAttrs, "productAttributes")
+        new InlineAttributeError("productTypes", pt.name, allInlineAttrs, "productAttributes"),
       );
     }
   }
@@ -73,7 +73,7 @@ export function validateNoInlineDefinitions(config: SaleorConfig): InlineAttribu
 
     if (inlineAttrs.length > 0) {
       errors.push(
-        new InlineAttributeError("customerTypes", ct.name, inlineAttrs, "customerAttributes")
+        new InlineAttributeError("customerTypes", ct.name, inlineAttrs, "customerAttributes"),
       );
     }
   }
@@ -84,7 +84,7 @@ export function validateNoInlineDefinitions(config: SaleorConfig): InlineAttribu
 
     if (inlineAttrs.length > 0) {
       errors.push(
-        new InlineAttributeError("modelTypes", mt.name, inlineAttrs, "contentAttributes")
+        new InlineAttributeError("modelTypes", mt.name, inlineAttrs, "contentAttributes"),
       );
     }
   }

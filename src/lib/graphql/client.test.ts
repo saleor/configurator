@@ -276,7 +276,7 @@ describe("GraphQL Client Governor Integration", () => {
       new Response(JSON.stringify({ data: { __typename: "Query" } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
-      })
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -296,7 +296,7 @@ describe("GraphQL Client Governor Integration", () => {
           "Content-Type": "application/json",
           "Retry-After": "2",
         },
-      })
+      }),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -317,13 +317,13 @@ describe("GraphQL Client Governor Integration", () => {
             "Content-Type": "application/json",
             "Retry-After": "1",
           },
-        })
+        }),
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ data: { __typename: "Query" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -348,14 +348,14 @@ describe("GraphQL Client Governor Integration", () => {
           {
             status: 200,
             headers: { "Content-Type": "application/json" },
-          }
-        )
+          },
+        ),
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ data: { __typename: "Query" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
     vi.stubGlobal("fetch", fetchMock);
 

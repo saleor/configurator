@@ -13,7 +13,7 @@ import type { DeploymentContext } from "./types";
 
 describe("Dependency-Aware Stage Skipping", () => {
   const createMockContext = (
-    results: Array<{ entityType: EntityType; entityName: string; operation: DiffOperation }>
+    results: Array<{ entityType: EntityType; entityName: string; operation: DiffOperation }>,
   ): DeploymentContext => {
     const diffResults: DiffResult[] = results.map((r) => ({
       operation: r.operation,

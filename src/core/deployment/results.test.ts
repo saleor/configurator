@@ -25,7 +25,7 @@ describe("DeploymentResultCollector", () => {
         "success",
         startTime,
         endTime,
-        entities
+        entities,
       );
 
       expect(result).toEqual({
@@ -56,7 +56,7 @@ describe("DeploymentResultCollector", () => {
         "partial",
         startTime,
         endTime,
-        entities
+        entities,
       );
 
       expect(result).toEqual({
@@ -437,7 +437,7 @@ describe("extractEntityResults", () => {
         { entity: "Product 1", error: new Error("Category not found") },
         { entity: "Product 2", error: new Error("Invalid price") },
       ],
-      ["Product 3", "Product 4"]
+      ["Product 3", "Product 4"],
     );
 
     const results = extractEntityResults(stageError);
@@ -496,7 +496,7 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "Category error",
       [{ entity: "Product 1", error: new Error('Category "electronics" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);
@@ -511,7 +511,7 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "ProductType error",
       [{ entity: "Product 1", error: new Error('ProductType "Books" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);
@@ -525,7 +525,7 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "Channel error",
       [{ entity: "Product 1", error: new Error('Channel "default-channel" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);

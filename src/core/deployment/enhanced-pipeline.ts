@@ -73,14 +73,14 @@ export class EnhancedDeploymentPipeline {
       new Date(),
       new Date(),
       undefined,
-      reason
+      reason,
     );
     this.resultCollector.addStageResult(stageResult);
   }
 
   private async executeStageWithResultCollection(
     stage: DeploymentStage,
-    context: DeploymentContext
+    context: DeploymentContext,
   ): Promise<void> {
     const startTime = new Date();
     const stopSpinner = this.progress.startSpinner(stage.name);
@@ -101,7 +101,7 @@ export class EnhancedDeploymentPipeline {
         stage.name,
         "success",
         startTime,
-        endTime
+        endTime,
       );
       this.resultCollector.addStageResult(stageResult);
 
@@ -119,8 +119,8 @@ export class EnhancedDeploymentPipeline {
             startTime,
             new Date(),
             undefined,
-            error instanceof Error ? error.message : String(error)
-          )
+            error instanceof Error ? error.message : String(error),
+          ),
         );
         logger.error(`Stage aborted by transient error: ${stage.name}`, { error });
         throw error;
@@ -150,7 +150,7 @@ export class EnhancedDeploymentPipeline {
         startTime,
         endTime,
         entityResults,
-        error instanceof Error ? error.message : String(error)
+        error instanceof Error ? error.message : String(error),
       );
       this.resultCollector.addStageResult(stageResult);
 
@@ -178,7 +178,7 @@ export class EnhancedDeploymentPipeline {
 export async function executeEnhancedDeployment(
   stages: DeploymentStage[],
   context: DeploymentContext,
-  progress?: ProgressIndicator
+  progress?: ProgressIndicator,
 ): Promise<{
   metrics: DeploymentMetrics;
   result: DeploymentResult;

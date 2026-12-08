@@ -41,7 +41,7 @@ const selectiveOptionsWithOnlySchema = selectiveOptionsSchema.or(
     only: z.string().optional(),
     include: z.string().optional(),
     exclude: z.string().optional(),
-  })
+  }),
 );
 
 type SelectiveOptionsWithOnly = z.infer<typeof selectiveOptionsWithOnlySchema>;
@@ -65,14 +65,14 @@ const validateSections = (
   _originalString: string,
   sections: string[],
   _validSections: ConfigurationSection[],
-  optionName: string
+  optionName: string,
 ): void => {
   const invalidSections = sections.filter((s) => !isConfigurationSection(s));
   if (invalidSections.length > 0) {
     throw new Error(
       `Invalid sections specified in ${optionName}: ${invalidSections.join(
-        ", "
-      )}. Available sections: ${AVAILABLE_SECTIONS.join(", ")}`
+        ", ",
+      )}. Available sections: ${AVAILABLE_SECTIONS.join(", ")}`,
     );
   }
 };
@@ -100,7 +100,7 @@ const parseExcludeSections = (exclude?: string): ConfigurationSection[] => {
 };
 
 export const parseSelectiveOptions = (
-  options: SelectiveOptionsWithOnly
+  options: SelectiveOptionsWithOnly,
 ): ParsedSelectiveOptions => {
   const validatedOptions = selectiveOptionsWithOnlySchema.parse(options);
 
@@ -116,7 +116,7 @@ export const parseSelectiveOptions = (
 
   if (hasInclude && hasExclude) {
     throw new Error(
-      "Invalid selective options: Cannot specify both --include/--only and --exclude"
+      "Invalid selective options: Cannot specify both --include/--only and --exclude",
     );
   }
 
@@ -128,14 +128,14 @@ export const parseSelectiveOptions = (
 
 const isExcludedByExcludeFilter = (
   section: ConfigurationSection,
-  excludeSections: readonly ConfigurationSection[]
+  excludeSections: readonly ConfigurationSection[],
 ): boolean => {
   return excludeSections.length > 0 && excludeSections.includes(section);
 };
 
 export const shouldIncludeSection = (
   section: ConfigurationSection,
-  options: ParsedSelectiveOptions
+  options: ParsedSelectiveOptions,
 ): boolean => {
   const { includeSections, excludeSections } = options;
 
@@ -155,7 +155,7 @@ const hasSelectiveOptions = (options: ParsedSelectiveOptions): boolean =>
 
 export const scopeConfig = (
   config: SaleorConfig,
-  options: ParsedSelectiveOptions
+  options: ParsedSelectiveOptions,
 ): SaleorConfig => {
   if (!hasSelectiveOptions(options)) {
     return config;
@@ -173,7 +173,7 @@ export const scopeConfig = (
 };
 
 const createIncludeMessage = (
-  includeSections: readonly ConfigurationSection[]
+  includeSections: readonly ConfigurationSection[],
 ): string | undefined => {
   return includeSections.length > 0
     ? `📋 Including only: ${includeSections.join(", ")}`
@@ -181,13 +181,13 @@ const createIncludeMessage = (
 };
 
 const createExcludeMessage = (
-  excludeSections: readonly ConfigurationSection[]
+  excludeSections: readonly ConfigurationSection[],
 ): string | undefined => {
   return excludeSections.length > 0 ? `📋 Excluding: ${excludeSections.join(", ")}` : undefined;
 };
 
 export const getSelectiveOptionsSummary = (
-  options: ParsedSelectiveOptions
+  options: ParsedSelectiveOptions,
 ): {
   includeMessage?: string;
   excludeMessage?: string;

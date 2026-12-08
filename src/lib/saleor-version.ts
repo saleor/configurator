@@ -11,7 +11,7 @@ export function getSaleorMinor(version: string | null | undefined): string | und
 
 export function isSaleorMinorMismatch(
   actualVersion: string | null | undefined,
-  supportedMinor: string
+  supportedMinor: string,
 ): boolean {
   const actualMinor = getSaleorMinor(actualVersion);
 

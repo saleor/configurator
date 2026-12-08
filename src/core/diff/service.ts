@@ -69,7 +69,7 @@ export class DiffService {
 
   constructor(
     private readonly services: ServiceContainer,
-    config: DiffServiceConfig = {}
+    config: DiffServiceConfig = {},
   ) {
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.comparators = this.createComparators();
@@ -145,7 +145,7 @@ export class DiffService {
       }
 
       throw new DiffComparisonError(
-        `Diff comparison failed: ${error instanceof Error ? error.message : String(error)}`
+        `Diff comparison failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -219,7 +219,7 @@ export class DiffService {
       throw new DiffComparisonError(
         `Introspect diff comparison failed: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     }
   }
@@ -246,7 +246,7 @@ export class DiffService {
    * @returns Promise resolving to diff result with formatted output
    */
   async diffForIntrospectWithFormatting(
-    options: IntrospectDiffOptions = {}
+    options: IntrospectDiffOptions = {},
   ): Promise<IntrospectDiffResult> {
     const {
       format = "table",
@@ -352,7 +352,7 @@ export class DiffService {
       throw new ConfigurationLoadError(
         `Failed to load local configuration: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
         // Could extract file path from error if available
       );
     }
@@ -363,7 +363,7 @@ export class DiffService {
    */
   private async loadRemoteConfiguration(
     selectiveOptions?: DiffServiceIntrospectOptions,
-    metadataKeyFilter?: MetadataKeyFilter
+    metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -371,15 +371,15 @@ export class DiffService {
         timeoutHandle = setTimeout(() => {
           reject(
             new Error(
-              `Remote configuration retrieval timed out after ${this.config.remoteTimeoutMs}ms`
-            )
+              `Remote configuration retrieval timed out after ${this.config.remoteTimeoutMs}ms`,
+            ),
           );
         }, this.config.remoteTimeoutMs);
       });
 
       const configPromise = this.services.configuration.retrieveWithoutSaving(
         selectiveOptions ? this.toSelectiveOptions(selectiveOptions) : undefined,
-        metadataKeyFilter
+        metadataKeyFilter,
       );
       const config = await Promise.race([configPromise, timeoutPromise]);
 
@@ -388,7 +388,7 @@ export class DiffService {
       throw new RemoteConfigurationError(
         `Failed to retrieve remote configuration: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     } finally {
       if (timeoutHandle) clearTimeout(timeoutHandle);
@@ -409,7 +409,7 @@ export class DiffService {
        * introspect writes the full remote state, so it keeps comparing every section.
        */
       skipUnmanagedSections?: boolean;
-    }
+    },
   ): Promise<readonly DiffResult[]> {
     const { includeSections, excludeSections, skipUnmanagedSections = false } = options;
     const comparisons: Promise<readonly DiffResult[]>[] = [];
@@ -429,7 +429,7 @@ export class DiffService {
     // Shop settings comparison
     if (shouldInclude("shop") && isManaged("shop") && this.comparators.has("shop")) {
       comparisons.push(
-        this.performComparison("shop", localConfig.shop, remoteConfig.shop, options.diffOptions)
+        this.performComparison("shop", localConfig.shop, remoteConfig.shop, options.diffOptions),
       );
     }
 
@@ -464,8 +464,8 @@ export class DiffService {
             entityType,
             localConfig[entityType as keyof SaleorConfig] || [],
             remoteConfig[entityType as keyof SaleorConfig] || [],
-            options.diffOptions
-          )
+            options.diffOptions,
+          ),
         );
       }
     }
@@ -476,7 +476,7 @@ export class DiffService {
   }
 
   private toSelectiveOptions(
-    options?: Pick<DiffOptions, "includeSections" | "excludeSections">
+    options?: Pick<DiffOptions, "includeSections" | "excludeSections">,
   ): Required<Pick<DiffOptions, "includeSections" | "excludeSections">> {
     return {
       includeSections: options?.includeSections ?? [],
@@ -491,7 +491,7 @@ export class DiffService {
     entityType: string,
     local: unknown,
     remote: unknown,
-    options?: DiffOptions & ComparatorOptions
+    options?: DiffOptions & ComparatorOptions,
   ): Promise<readonly DiffResult[]> {
     try {
       const comparator = this.comparators.get(entityType);
@@ -513,7 +513,9 @@ export class DiffService {
       return results;
     } catch (error) {
       throw new DiffComparisonError(
-        `Failed to compare ${entityType}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to compare ${entityType}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   }
@@ -526,7 +528,7 @@ export class DiffService {
     const errors = settled.flatMap((outcome) =>
       outcome.status === "rejected"
         ? [outcome.reason instanceof Error ? outcome.reason : new Error(String(outcome.reason))]
-        : []
+        : [],
     );
 
     if (errors.length > 0) {

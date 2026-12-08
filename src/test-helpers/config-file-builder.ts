@@ -169,7 +169,7 @@ export class ConfigFileBuilder {
       productTypeCount?: number;
       pageTypeCount?: number;
       categoryCount?: number;
-    } = {}
+    } = {},
   ): ConfigFileBuilder {
     const {
       channelCount = 3,
@@ -466,7 +466,7 @@ export function createInvalidConfig(): ConfigFileBuilder {
  * Large configuration for performance testing
  */
 export function createLargeConfig(
-  options?: Parameters<ConfigFileBuilder["withLargeDataset"]>[0]
+  options?: Parameters<ConfigFileBuilder["withLargeDataset"]>[0],
 ): ConfigFileBuilder {
   return new ConfigFileBuilder()
     .withShop({

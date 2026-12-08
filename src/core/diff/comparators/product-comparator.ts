@@ -37,7 +37,7 @@ function normalizeChannelListing(listing: NonNullable<ProductEntity["channelList
 }
 
 function normalizeVariantChannelListing(
-  listing: NonNullable<ProductVariantInput["channelListings"]>[number]
+  listing: NonNullable<ProductVariantInput["channelListings"]>[number],
 ) {
   const normalized: Record<string, unknown> = { channel: listing.channel };
   if (listing.price !== undefined) normalized.price = listing.price;
@@ -56,7 +56,7 @@ function equalsAttributeValue(a: unknown, b: unknown): boolean {
 }
 
 function normalizeMediaArray(
-  media: ProductEntity["media"] | undefined
+  media: ProductEntity["media"] | undefined,
 ): ReadonlyArray<{ externalUrl: string; alt?: string }> {
   if (!media) return [];
   return media
@@ -97,14 +97,14 @@ function compareDescription(changes: ChangeSet, desired: ProductEntity, current:
       : {
           current: currentDescription?.blocks,
           desired: desiredDescription?.blocks,
-        }
+        },
   );
 }
 
 function compareChannelListings(
   changes: ChangeSet,
   desired: ProductEntity,
-  current: ProductEntity
+  current: ProductEntity,
 ): void {
   const desiredByChannel = new Map((desired.channelListings || []).map((c) => [c.channel, c]));
   const currentByChannel = new Map((current.channelListings || []).map((c) => [c.channel, c]));
@@ -133,7 +133,7 @@ function compareChannelListings(
       const currentNormalized = withoutUnmanagedFields(
         normalizeChannelListing(currentListing),
         desiredNormalized,
-        changes.options
+        changes.options,
       );
       changes.at("channels", channel).fields(desiredNormalized, currentNormalized);
     }
@@ -172,7 +172,7 @@ function compareVariants(changes: ChangeSet, desired: ProductEntity, current: Pr
 function compareVariant(
   changes: ChangeSet,
   desired: ProductVariantInput,
-  current: ProductVariantInput
+  current: ProductVariantInput,
 ): void {
   if (!isUnmanagedField(desired.weight, changes.options) && desired.weight !== current.weight) {
     changes.record(["weight"], {
@@ -188,8 +188,8 @@ function compareVariant(
   const listingsByChannel = (listings: ProductVariantInput["channelListings"]) =>
     new Map(
       (Array.isArray(listings) ? listings : []).map(
-        (listing) => [listing.channel, normalizeVariantChannelListing(listing)] as const
-      )
+        (listing) => [listing.channel, normalizeVariantChannelListing(listing)] as const,
+      ),
     );
   const desiredListings = listingsByChannel(desired.channelListings);
   const currentListings = listingsByChannel(current.channelListings);
@@ -202,7 +202,7 @@ function compareVariant(
         .at("channelListings", channel)
         .fields(
           desiredListing,
-          withoutUnmanagedFields(currentListing, desiredListing, changes.options)
+          withoutUnmanagedFields(currentListing, desiredListing, changes.options),
         );
     } else if (desiredListing) {
       changes.record(["channelListings", channel], {
@@ -265,7 +265,7 @@ export const productComparator = entityComparator<ProductEntity>({
         (item) => item.externalUrl,
         (mediaChanges, desiredItem, currentItem) =>
           mediaChanges.value("alt", desiredItem.alt ?? "", currentItem.alt ?? ""),
-        DEPLOY_REMOVES.product.media
+        DEPLOY_REMOVES.product.media,
       );
     }
   },

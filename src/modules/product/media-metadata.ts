@@ -6,7 +6,7 @@ interface ProductMediaMetadataEntry {
 }
 
 export function extractSourceUrlFromMetadata(
-  metadata: Array<ProductMediaMetadataEntry | null | undefined> | null | undefined
+  metadata: Array<ProductMediaMetadataEntry | null | undefined> | null | undefined,
 ): string | undefined {
   if (!metadata) {
     return undefined;

@@ -277,7 +277,7 @@ describe("introspect command", () => {
       expect(parsedYaml.categories[0].subcategories[0].name).toBe("Laptops");
       expect(parsedYaml.categories[0].subcategories[0].subcategories).toHaveLength(1);
       expect(parsedYaml.categories[0].subcategories[0].subcategories[0].name).toBe(
-        "Gaming Laptops"
+        "Gaming Laptops",
       );
       expect(parsedYaml.categories[1].name).toBe("Clothing");
       expect(parsedYaml.categories[1].subcategories).toHaveLength(1);

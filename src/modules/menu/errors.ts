@@ -4,11 +4,11 @@ export class MenuOperationError extends BaseError {
   constructor(
     public operation: "create" | "update" | "fetch" | "bootstrap",
     public menu: string,
-    public details?: string
+    public details?: string,
   ) {
     super(
       `Failed to ${operation} menu "${menu}"${details ? `: ${details}` : ""}`,
-      "MENU_OPERATION_ERROR"
+      "MENU_OPERATION_ERROR",
     );
   }
 }
@@ -16,11 +16,11 @@ export class MenuOperationError extends BaseError {
 export class MenuValidationError extends BaseError {
   constructor(
     message: string,
-    public field?: string
+    public field?: string,
   ) {
     super(
       field ? `Menu validation error in field "${field}": ${message}` : message,
-      "MENU_VALIDATION_ERROR"
+      "MENU_VALIDATION_ERROR",
     );
   }
 }

@@ -42,7 +42,7 @@ export default async function setup(project: TestProject) {
   const externalUrl = process.env.E2E_SALEOR_URL;
   if (externalUrl && !["localhost", "127.0.0.1"].includes(new URL(externalUrl).hostname)) {
     throw new Error(
-      `E2E_SALEOR_URL must be a local Saleor from e2e/compose.yml, got ${externalUrl}`
+      `E2E_SALEOR_URL must be a local Saleor from e2e/compose.yml, got ${externalUrl}`,
     );
   }
   const ownsStack = !externalUrl;

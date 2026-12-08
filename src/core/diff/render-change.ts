@@ -29,7 +29,7 @@ function renderChange(change: DiffChange, direction: DiffDirection): RenderedCha
         summary: withMemberValue(
           direction === "deploy" ? "only in Saleor" : "removed",
           change.currentValue,
-          change
+          change,
         ),
       };
     default:
@@ -71,7 +71,7 @@ function withMemberValue(word: string, value: unknown, change: DiffChange): stri
  */
 export function renderChanges(
   changes: readonly DiffChange[],
-  direction: DiffDirection
+  direction: DiffDirection,
 ): readonly RenderedChange[] {
   const membersByParent = new Map<string, DiffChange[]>();
   for (const change of changes) {
@@ -99,8 +99,8 @@ export function renderChanges(
           withMemberValue(
             String(member.path.at(-1)),
             kind === "added" ? member.desiredValue : member.currentValue,
-            member
-          )
+            member,
+          ),
         );
     const groups = [
       ["added", keys("added")],

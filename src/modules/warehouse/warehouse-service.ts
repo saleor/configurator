@@ -16,7 +16,7 @@ import type {
 export class WarehouseService {
   constructor(
     private repository: WarehouseOperations,
-    private metadataService: MetadataService
+    private metadataService: MetadataService,
   ) {}
 
   private async getExistingWarehouse(slug: string): Promise<Warehouse | undefined> {
@@ -46,7 +46,7 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
@@ -65,7 +65,7 @@ export class WarehouseService {
     if (!input.address.streetAddress1?.trim()) {
       throw new WarehouseValidationError(
         "Warehouse street address is required",
-        "address.streetAddress1"
+        "address.streetAddress1",
       );
     }
     if (!input.address.city?.trim()) {
@@ -98,7 +98,7 @@ export class WarehouseService {
   }
 
   private mapInputToUpdateInput(
-    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] }
+    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] },
   ): WarehouseUpdateInput {
     return object.filterUndefinedValues({
       name: input.name,
@@ -165,13 +165,13 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
   async updateWarehouse(
     id: string,
-    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] }
+    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] },
   ): Promise<Warehouse> {
     return ServiceErrorWrapper.wrapServiceCall(
       "update warehouse",
@@ -204,7 +204,7 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
@@ -222,12 +222,12 @@ export class WarehouseService {
       };
       const addressChanged = Object.entries(input.address ?? {}).some(
         ([key, value]) =>
-          (value ?? "") !== (currentAddress[key as keyof typeof currentAddress] ?? "")
+          (value ?? "") !== (currentAddress[key as keyof typeof currentAddress] ?? ""),
       );
       if (addressChanged) {
         throw new WarehouseValidationError(
           "Cannot change a warehouse address without a street address",
-          "address.streetAddress1"
+          "address.streetAddress1",
         );
       }
       this.validateWarehouseInput(input, true);
@@ -265,7 +265,7 @@ export class WarehouseService {
 
     if (duplicateSlugs.size > 0) {
       throw new WarehouseValidationError(
-        `Duplicate warehouse slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate warehouse slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -276,7 +276,7 @@ export class WarehouseService {
         chunkSize: 10,
         delayMs: DelayConfig.DEFAULT_CHUNK_DELAY_MS,
         entityType: "warehouses",
-      }
+      },
     );
 
     const results = {
@@ -295,7 +295,7 @@ export class WarehouseService {
       throw new WarehouseOperationError(
         "bootstrap",
         "warehouses",
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; "),
       );
     }
 

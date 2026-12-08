@@ -51,7 +51,9 @@ export const validationStage: DeploymentStage = {
       await getDeploymentConfig(context);
     } catch (error) {
       throw new Error(
-        `Configuration validation failed: ${error instanceof Error ? error.message : String(error)}`
+        `Configuration validation failed: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   },
@@ -73,7 +75,7 @@ export const shopSettingsStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to update shop settings: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to update shop settings: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -100,13 +102,13 @@ export const productTypesStage: DeploymentStage = {
           (productType) =>
             context.configurator.services.productType.bootstrapProductType(
               productType,
-              bootstrapOptions
+              bootstrapOptions,
             ),
           {
             chunkSize: ChunkSizeConfig.PRODUCT_TYPES_CHUNK_SIZE,
             delayMs: DelayConfig.DEFAULT_CHUNK_DELAY_MS,
             entityType: "product types",
-          }
+          },
         );
 
       const successes = processedSuccesses.map((s) => s.item.name);
@@ -126,13 +128,13 @@ export const productTypesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage product types: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage product types: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
   skip(context) {
     const hasProductTypeChanges = context.summary.results.some(
-      (r) => r.entityType === "Product Types"
+      (r) => r.entityType === "Product Types",
     );
     const hasProductChanges = context.summary.results.some((r) => r.entityType === "Products");
 
@@ -157,7 +159,7 @@ type AttributeFailure = { entity: string; error: Error };
 
 function validateAttributeInputs(
   attributes: Array<ProductAttribute | ContentAttribute | CustomerAttribute>,
-  type: SaleorAttributeType
+  type: SaleorAttributeType,
 ): { fullAttributes: FullAttribute[]; failures: AttributeFailure[] } {
   const fullAttributes: FullAttribute[] = [];
   const failures: AttributeFailure[] = [];
@@ -168,7 +170,9 @@ function validateAttributeInputs(
       failures.push({
         entity: attr.name,
         error: new Error(
-          `Invalid attribute "${attr.name}": ${result.error.issues.map((i) => i.message).join(", ")}`
+          `Invalid attribute "${attr.name}": ${result.error.issues
+            .map((i) => i.message)
+            .join(", ")}`,
         ),
       });
     } else {
@@ -183,7 +187,7 @@ async function processAttributesSequentially(
   context: DeploymentContext,
   fullAttributes: FullAttribute[],
   existingMap: Map<string, AttributeMeta>,
-  sectionName: string
+  sectionName: string,
 ): Promise<{ cached: CachedAttribute[]; failures: AttributeFailure[] }> {
   const service = context.configurator.services.attribute;
   const cached: CachedAttribute[] = [];
@@ -215,13 +219,13 @@ async function processAttributesSequentially(
           entityType: result.entityType ?? null,
           choices: (result.choices?.edges ?? [])
             .filter((e): e is typeof e & { node: { id: string; name: string } } =>
-              Boolean(e?.node?.id && e?.node?.name)
+              Boolean(e?.node?.id && e?.node?.name),
             )
             .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
         } satisfies CachedAttribute;
       }
       return null;
-    })
+    }),
   );
 
   for (let i = 0; i < results.length; i++) {
@@ -233,7 +237,7 @@ async function processAttributesSequentially(
       failures.push({
         entity: attr.name,
         error: new Error(
-          `Attribute "${attr.name}" was processed but could not be verified (no ID returned from API)`
+          `Attribute "${attr.name}" was processed but could not be verified (no ID returned from API)`,
         ),
       });
     } else if (r.status === "rejected") {
@@ -253,7 +257,7 @@ async function processAttributesBulk(
   existingMap: Map<string, AttributeMeta>,
   sectionName: string,
   names: string[],
-  type: SaleorAttributeType
+  type: SaleorAttributeType,
 ): Promise<{ cached: CachedAttribute[]; failures: AttributeFailure[] }> {
   const service = context.configurator.services.attribute;
   const cached: CachedAttribute[] = [];
@@ -294,7 +298,7 @@ async function processAttributesBulk(
             entityType: attr.entityType ?? null,
             choices: (attr.choices?.edges ?? [])
               .filter((e): e is typeof e & { node: { id: string; name: string } } =>
-                Boolean(e?.node?.id && e?.node?.name)
+                Boolean(e?.node?.id && e?.node?.name),
               )
               .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
           });
@@ -324,7 +328,7 @@ async function processAttributesBulk(
             entityType: attr.entityType ?? null,
             choices: (attr.choices?.edges ?? [])
               .filter((e): e is typeof e & { node: { id: string; name: string } } =>
-                Boolean(e?.node?.id && e?.node?.name)
+                Boolean(e?.node?.id && e?.node?.name),
               )
               .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
           });
@@ -369,7 +373,7 @@ async function processAttributesBulk(
           entityType: attr.entityType ?? null,
           choices: (attr.choices?.edges ?? [])
             .filter((e): e is typeof e & { node: { id: string; name: string } } =>
-              Boolean(e?.node?.id && e?.node?.name)
+              Boolean(e?.node?.id && e?.node?.name),
             )
             .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
         });
@@ -384,7 +388,7 @@ async function processGlobalAttributes(
   context: DeploymentContext,
   attributes: Array<ProductAttribute | ContentAttribute | CustomerAttribute>,
   type: SaleorAttributeType,
-  sectionName: string
+  sectionName: string,
 ): Promise<{ cached: CachedAttribute[]; failures: AttributeFailure[] }> {
   if (attributes.length === 0) {
     return { cached: [], failures: [] };
@@ -393,7 +397,7 @@ async function processGlobalAttributes(
   const service = context.configurator.services.attribute;
   const { fullAttributes, failures: validationFailures } = validateAttributeInputs(
     attributes,
-    type
+    type,
   );
 
   const names = attributes.map((a) => a.name);
@@ -401,7 +405,7 @@ async function processGlobalAttributes(
   const existingMap = new Map(
     existing
       .filter((a): a is typeof a & { name: string } => typeof a.name === "string")
-      .map((a) => [a.name, a])
+      .map((a) => [a.name, a]),
   );
 
   const { cached, failures: processingFailures } =
@@ -450,7 +454,7 @@ export const attributesStage: DeploymentStage = {
           context,
           attributes,
           type,
-          `${section} attributes`
+          `${section} attributes`,
         );
         context.attributeCache.populate(section, cached);
         cachedCount += cached.length;
@@ -460,17 +464,17 @@ export const attributesStage: DeploymentStage = {
 
       const stats = context.attributeCache.getStats();
       logger.info(
-        `Attribute cache populated: ${stats.productAttributeCount} product, ${stats.contentAttributeCount} content, ${stats.customerAttributeCount} customer`
+        `Attribute cache populated: ${stats.productAttributeCount} product, ${stats.contentAttributeCount} content, ${stats.customerAttributeCount} customer`,
       );
 
       if (allFailures.length > 0) {
         logger.warn(
-          `${allFailures.length} attribute(s) failed but ${cachedCount} cached successfully`
+          `${allFailures.length} attribute(s) failed but ${cachedCount} cached successfully`,
         );
         throw new StageAggregateError(
           "Managing attributes",
           allFailures,
-          sections.flatMap(({ attributes }) => attributes.map((a) => a.name))
+          sections.flatMap(({ attributes }) => attributes.map((a) => a.name)),
         );
       }
     } catch (error) {
@@ -478,7 +482,7 @@ export const attributesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage attributes: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage attributes: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -489,7 +493,7 @@ export const attributesStage: DeploymentStage = {
       "Customer Attributes",
     ];
     const hasAttributeChanges = context.summary.results.some((r) =>
-      attributeEntityTypes.includes(r.entityType)
+      attributeEntityTypes.includes(r.entityType),
     );
 
     if (hasAttributeChanges) {
@@ -505,12 +509,12 @@ export const attributesStage: DeploymentStage = {
       "Models",
     ];
     const hasDownstreamChanges = context.summary.results.some((r) =>
-      downstreamEntityTypes.includes(r.entityType)
+      downstreamEntityTypes.includes(r.entityType),
     );
 
     if (hasDownstreamChanges) {
       logger.debug(
-        "Attributes stage: no attribute diff changes, but running anyway to populate cache for downstream stages"
+        "Attributes stage: no attribute diff changes, but running anyway to populate cache for downstream stages",
       );
       return false;
     }
@@ -556,7 +560,7 @@ export const channelsStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage channels: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage channels: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -575,7 +579,7 @@ async function bootstrapEntityTypeStage(
     attributeCache: typeof context.attributeCache;
     referencingEntityType?: "pageTypes" | "modelTypes";
   },
-  stageLabel: string
+  stageLabel: string,
 ): Promise<void> {
   const results = await Promise.allSettled(
     items.map((item) =>
@@ -591,21 +595,21 @@ async function bootstrapEntityTypeStage(
             success: false as const,
             error: error instanceof Error ? error : new Error(String(error)),
           };
-        })
-    )
+        }),
+    ),
   );
 
   const successes = results
     .filter(
       (r): r is PromiseFulfilledResult<{ name: string; success: true }> =>
-        r.status === "fulfilled" && r.value.success === true
+        r.status === "fulfilled" && r.value.success === true,
     )
     .map((r) => r.value.name);
 
   const failures = results
     .filter(
       (r): r is PromiseFulfilledResult<{ name: string; success: false; error: Error }> =>
-        r.status === "fulfilled" && r.value.success === false
+        r.status === "fulfilled" && r.value.success === false,
     )
     .map((r) => ({ entity: r.value.name, error: r.value.error }));
 
@@ -628,7 +632,7 @@ const pageTypesStage: DeploymentStage = {
         context,
         config.pageTypes,
         { attributeCache: context.attributeCache },
-        "Managing page types"
+        "Managing page types",
       );
     } catch (error) {
       if (error instanceof StageAggregateError) {
@@ -638,7 +642,7 @@ const pageTypesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage page types: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage page types: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -661,7 +665,7 @@ const modelTypesStage: DeploymentStage = {
         context,
         config.modelTypes,
         { attributeCache: context.attributeCache, referencingEntityType: "modelTypes" },
-        "Managing model types"
+        "Managing model types",
       );
     } catch (error) {
       if (error instanceof StageAggregateError) {
@@ -671,13 +675,13 @@ const modelTypesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage model types: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage model types: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
   skip(context) {
     return context.summary.results.every(
-      (r) => r.entityType !== "Models" && r.entityType !== "Model Types"
+      (r) => r.entityType !== "Models" && r.entityType !== "Model Types",
     );
   },
 };
@@ -694,7 +698,7 @@ const customerTypesStage: DeploymentStage = {
 
       await context.configurator.services.customerType.bootstrapCustomerTypes(
         config.customerTypes,
-        { attributeCache: context.attributeCache }
+        { attributeCache: context.attributeCache },
       );
     } catch (error) {
       if (error instanceof StageAggregateError) {
@@ -704,7 +708,9 @@ const customerTypesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage customer types: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage customer types: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   },
@@ -729,7 +735,7 @@ const collectionsStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage collections: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage collections: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -754,7 +760,7 @@ const menusStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage menus: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage menus: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -783,12 +789,12 @@ const modelsStage: DeploymentStage = {
           BulkOperationMessages.SEQUENTIAL_WITH_DELAY(
             config.models.length,
             "models",
-            DelayConfig.MODEL_PROCESSING_DELAY_MS
-          )
+            DelayConfig.MODEL_PROCESSING_DELAY_MS,
+          ),
         );
         await context.configurator.services.model.bootstrapModelsSequentially(
           config.models,
-          DelayConfig.MODEL_PROCESSING_DELAY_MS
+          DelayConfig.MODEL_PROCESSING_DELAY_MS,
         );
       }
     } catch (error) {
@@ -796,7 +802,7 @@ const modelsStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage models: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage models: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -831,10 +837,10 @@ export const categoriesStage: DeploymentStage = {
         await context.configurator.services.category.bootstrapCategories(config.categories);
       } else {
         logger.info(
-          `Processing ${totalCategories} categories via optimized level-based processing`
+          `Processing ${totalCategories} categories via optimized level-based processing`,
         );
         await context.configurator.services.category.bootstrapCategoriesOptimized(
-          config.categories
+          config.categories,
         );
       }
     } catch (error) {
@@ -842,7 +848,7 @@ export const categoriesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage categories: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage categories: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -870,7 +876,7 @@ const warehousesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage warehouses: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage warehouses: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -895,7 +901,7 @@ const taxClassesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage tax classes: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage tax classes: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },
@@ -920,7 +926,9 @@ const shippingZonesStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to manage shipping zones: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage shipping zones: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   },
@@ -937,21 +945,23 @@ const warehouseShippingZoneLinksStage: DeploymentStage = {
       if (!config.warehouses?.length) return;
 
       await context.configurator.services.shippingZone.syncWarehouseShippingZones(
-        config.warehouses
+        config.warehouses,
       );
     } catch (error) {
       if (isTransientError(error)) {
         throw error;
       }
       throw new Error(
-        `Failed to link warehouses to shipping zones: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to link warehouses to shipping zones: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   },
   skip(context) {
     // Deploy never removes entities only in Saleor, so their DELETE results are no work here.
     return !context.summary.results.some(
-      (r) => r.entityType === "Warehouses" && r.operation !== "DELETE"
+      (r) => r.entityType === "Warehouses" && r.operation !== "DELETE",
     );
   },
 };
@@ -1012,7 +1022,7 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
         const existingChoices = new Set(
           (attr.choices?.edges ?? [])
             .filter((e): e is typeof e & { node: { name: string } } => Boolean(e?.node?.name))
-            .map((e) => e.node.name.toLowerCase())
+            .map((e) => e.node.name.toLowerCase()),
         );
         const missing = Array.from(desired).filter((v) => !existingChoices.has(v.toLowerCase()));
         if (missing.length > 0) {
@@ -1045,7 +1055,7 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
             entityType: (attr.entityType as string | null) ?? null,
             choices: (attr.choices?.edges ?? [])
               .filter((e): e is typeof e & { node: { id: string; name: string } } =>
-                Boolean(e?.node?.id && e?.node?.name)
+                Boolean(e?.node?.id && e?.node?.name),
               )
               .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
           });
@@ -1064,7 +1074,9 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
         throw error;
       }
       throw new Error(
-        `Failed to prepare attribute choices: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to prepare attribute choices: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   },
@@ -1094,7 +1106,7 @@ const productsStage: DeploymentStage = {
 
       const changedProductSlugs = new Set(productChanges.map((change) => change.entityName));
       const productsToProcess = config.products.filter((product) =>
-        changedProductSlugs.has(product.slug)
+        changedProductSlugs.has(product.slug),
       );
 
       logger.debug("Processing selective product changes", {
@@ -1112,14 +1124,14 @@ const productsStage: DeploymentStage = {
       logger.info(BulkOperationMessages.BULK_PROCESSING(productsToProcess.length, "products"));
       await context.configurator.services.product.bootstrapProductsBulk(
         productsToProcess,
-        productOptions
+        productOptions,
       );
     } catch (error) {
       if (isTransientError(error)) {
         throw error;
       }
       throw new Error(
-        `Failed to manage products: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to manage products: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   },

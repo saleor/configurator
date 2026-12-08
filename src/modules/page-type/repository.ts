@@ -87,7 +87,7 @@ export class PageTypeRepository implements PageTypeOperations {
     if (!result.data?.pageTypeCreate?.pageType) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to create page type ${pageTypeInput.name}`
+        `Failed to create page type ${pageTypeInput.name}`,
       );
     }
 
@@ -126,7 +126,7 @@ export class PageTypeRepository implements PageTypeOperations {
     if (!result.data?.pageAttributeAssign?.pageType) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to assign attributes to page type ${pageTypeId}`
+        `Failed to assign attributes to page type ${pageTypeId}`,
       );
     }
 

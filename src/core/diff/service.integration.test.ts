@@ -342,7 +342,7 @@ productTypes:
       const diffService = new DiffService(mockServices);
 
       await expect(diffService.compare()).rejects.toThrow(
-        "Failed to retrieve remote configuration"
+        "Failed to retrieve remote configuration",
       );
     });
 

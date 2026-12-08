@@ -30,7 +30,7 @@ describe(`upgrading from ${releaseSpec()}`, () => {
 
   it("validates the file the release wrote", () => {
     const validate = parseEnvelope<{ valid: boolean; errors: unknown[] }>(
-      runCli(["validate", "--config=release.yml"], { cwd: dir })
+      runCli(["validate", "--config=release.yml"], { cwd: dir }),
     );
     expect(validate.exitCode).toBe(0);
     expect(validate.result).toMatchObject({ valid: true, errors: [] });

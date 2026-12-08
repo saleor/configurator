@@ -27,7 +27,7 @@ import {
 
 // Test fixtures
 const createMockManifestEntry = (
-  overrides: Partial<RecipeManifestEntry> = {}
+  overrides: Partial<RecipeManifestEntry> = {},
 ): RecipeManifestEntry => ({
   name: "test-recipe",
   description: "A test recipe for testing",

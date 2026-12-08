@@ -24,7 +24,7 @@ describe("Recipe Errors", () => {
 
       const suggestions = error.getRecoverySuggestions();
       expect(suggestions).toContain(
-        "Available recipes: multi-region, digital-products, click-and-collect"
+        "Available recipes: multi-region, digital-products, click-and-collect",
       );
     });
 

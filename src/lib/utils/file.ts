@@ -93,7 +93,9 @@ export async function readFile(filePath: string): Promise<string> {
     return await fs.promises.readFile(filePath, "utf-8");
   } catch (error) {
     throw new FileNotReadableError(
-      `Failed to read file ${filePath}: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to read file ${filePath}: ${
+        error instanceof Error ? error.message : "Unknown error"
+      }`,
     );
   }
 }
@@ -110,7 +112,7 @@ export async function writeFile(filePath: string, content: string): Promise<void
     throw new FileNotWritableError(
       `Failed to write file ${filePath}: ${
         error instanceof Error ? error.message : "Unknown error"
-      }`
+      }`,
     );
   }
 }

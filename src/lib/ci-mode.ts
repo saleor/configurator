@@ -17,7 +17,7 @@ export const CI_OUTPUT_FLAGS = [
  */
 export function isCiOutputMode(): boolean {
   return process.argv.some((arg) =>
-    CI_OUTPUT_FLAGS.includes(arg as (typeof CI_OUTPUT_FLAGS)[number])
+    CI_OUTPUT_FLAGS.includes(arg as (typeof CI_OUTPUT_FLAGS)[number]),
   );
 }
 

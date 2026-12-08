@@ -124,7 +124,7 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
     introspect: (): Promise<SaleorConfig> =>
       operation(
         async () =>
-          (await configurator().services.configuration.retrieveWithoutSaving()) as unknown as SaleorConfig
+          (await configurator().services.configuration.retrieveWithoutSaving()) as unknown as SaleorConfig,
       ),
 
     /** What deploying this configuration would change in the store. */
@@ -132,7 +132,7 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
       operation(async () => {
         const config = await loadConfiguration(input);
         return (await configurator(
-          new MemoryConfigurationStorage(config)
+          new MemoryConfigurationStorage(config),
         ).services.diffService.compare()) as unknown as DiffSummary;
       }),
 
@@ -142,7 +142,7 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
      */
     deploy: async (
       input: ConfigurationInput,
-      summary: DiffSummary
+      summary: DiffSummary,
     ): Promise<{ result: DeploymentResult; exitCode: number }> => {
       return operation(async () => {
         const config = await loadConfiguration(input);
@@ -168,7 +168,7 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
             startTime: new Date(),
             summary: summary as InternalDiffSummary,
           },
-          new ProgressIndicator(new SilentProgressReporter())
+          new ProgressIndicator(new SilentProgressReporter()),
         );
         if (abortError !== undefined) throw abortError;
         return { exitCode, result };
@@ -199,14 +199,14 @@ export function classifyError(error: unknown): ConfiguratorFailure {
       code: "CONFIG_INVALID",
       issues: [],
       message: error.message,
-      suggestions: error instanceof ConfigurationLoadError ? (error.recoverySuggestions ?? []) : [],
+      suggestions: error instanceof ConfigurationLoadError ? error.recoverySuggestions ?? [] : [],
     };
   }
   if (error instanceof CombinedError) {
     const auth = error.graphQLErrors.some((each) =>
       ["FORBIDDEN", "UNAUTHORIZED", "UNAUTHENTICATED", "PERMISSION_DENIED"].includes(
-        String(each.extensions?.code)
-      )
+        String(each.extensions?.code),
+      ),
     );
     if (auth || error.networkError)
       return {

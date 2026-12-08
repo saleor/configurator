@@ -118,7 +118,7 @@ async function deploy(change: (zone: ShippingZoneInput) => ShippingZoneInput) {
     zone.repository,
     warehouses,
     channels,
-    new MetadataService({ updateMetadata: async () => {} })
+    new MetadataService({ updateMetadata: async () => {} }),
   );
 
   const config: ShippingZoneInput = {

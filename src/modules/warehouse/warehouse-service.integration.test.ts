@@ -33,7 +33,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {
@@ -79,8 +79,8 @@ describe("WarehouseService - Two-Step Creation", () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "[clickAndCollectOption] Local warehouse can be toggled only for non-private warehouse stocks"
-          )
+            "[clickAndCollectOption] Local warehouse can be toggled only for non-private warehouse stocks",
+          ),
         ),
       assignShippingZones: vi.fn(),
       unassignShippingZones: vi.fn(),
@@ -88,7 +88,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {
@@ -105,7 +105,7 @@ describe("WarehouseService - Two-Step Creation", () => {
     };
 
     await expect(service.createWarehouse(input)).rejects.toThrow(
-      "Local warehouse can be toggled only for non-private warehouse stocks"
+      "Local warehouse can be toggled only for non-private warehouse stocks",
     );
   });
 
@@ -131,7 +131,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {

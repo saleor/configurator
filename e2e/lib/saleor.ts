@@ -9,7 +9,7 @@ export async function gql<T>(
   apiUrl: string,
   query: string,
   variables: Variables = {},
-  token?: string
+  token?: string,
 ): Promise<T> {
   const response = await fetch(apiUrl, {
     method: "POST",
@@ -27,7 +27,7 @@ export async function gql<T>(
     ([name, payload]) => {
       const errors = (payload as { errors?: PayloadError[] } | null)?.errors ?? [];
       return errors.map((error) => `${name}: ${error.field ?? ""} ${error.message ?? ""}`);
-    }
+    },
   );
   if (payloadErrors.length > 0) {
     throw new Error(`Saleor mutation failed: ${payloadErrors.join("; ")}`);

@@ -26,7 +26,7 @@ describe("Bug #9: Selective Include/Exclude Flags Ignored", () => {
         parseSelectiveOptions({
           include: "shop",
           exclude: "channels",
-        })
+        }),
       ).toThrow("Cannot specify both --include/--only and --exclude");
     });
 

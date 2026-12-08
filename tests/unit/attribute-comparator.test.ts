@@ -26,7 +26,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "CREATE" && r.entityName === "Brand")
+        results.some((r: DiffResult) => r.operation === "CREATE" && r.entityName === "Brand"),
       ).toBe(true);
     });
 
@@ -45,7 +45,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "UPDATE" && r.entityName === "Size")
+        results.some((r: DiffResult) => r.operation === "UPDATE" && r.entityName === "Size"),
       ).toBe(true);
     });
 
@@ -57,7 +57,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "DELETE" && r.entityName === "Material")
+        results.some((r: DiffResult) => r.operation === "DELETE" && r.entityName === "Material"),
       ).toBe(true);
     });
   });
@@ -84,7 +84,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "CREATE" && r.entityName === "PublishDate")
+        results.some((r: DiffResult) => r.operation === "CREATE" && r.entityName === "PublishDate"),
       ).toBe(true);
     });
 
@@ -103,7 +103,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "UPDATE" && r.entityName === "Category")
+        results.some((r: DiffResult) => r.operation === "UPDATE" && r.entityName === "Category"),
       ).toBe(true);
     });
 
@@ -115,7 +115,7 @@ describe("AttributesComparator with product and content attributes", () => {
       const results = comparator.compare(local, remote);
 
       expect(
-        results.some((r: DiffResult) => r.operation === "DELETE" && r.entityName === "Summary")
+        results.some((r: DiffResult) => r.operation === "DELETE" && r.entityName === "Summary"),
       ).toBe(true);
     });
   });

@@ -15,7 +15,7 @@ export interface FlatCategory {
 /** Lists every category in a tree, each parent before its subcategories. */
 export function flattenCategories(
   categories: readonly CategoryInput[],
-  parent?: string
+  parent?: string,
 ): FlatCategory[] {
   return categories.flatMap((category) => {
     const { subcategories, ...fields } = category as CategoryInput & {

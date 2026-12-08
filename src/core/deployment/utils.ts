@@ -26,7 +26,7 @@ export function formatDuration(ms: number): string {
 
 function toHotspot(
   operation: string,
-  metrics: OperationResilienceMetrics
+  metrics: OperationResilienceMetrics,
 ): OperationResilienceHotspot {
   const totalEvents =
     metrics.rateLimitHits + metrics.retryAttempts + metrics.graphqlErrors + metrics.networkErrors;
@@ -46,14 +46,14 @@ function toHotspot(
  */
 export function getTopOperationResilienceHotspots(
   operationResilience: ReadonlyMap<string, OperationResilienceMetrics> | undefined,
-  limit = 5
+  limit = 5,
 ): OperationResilienceHotspot[] {
   if (!operationResilience || operationResilience.size === 0 || limit <= 0) {
     return [];
   }
 
   return Array.from(operationResilience.entries(), ([operation, metrics]) =>
-    toHotspot(operation, metrics)
+    toHotspot(operation, metrics),
   )
     .filter((hotspot) => hotspot.throttleEvents > 0)
     .sort((a, b) => {

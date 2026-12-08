@@ -55,7 +55,7 @@ export function formatRecipeList(recipes: RecipeManifestEntry[]): string {
       lines.push(
         `  ${chalk.green(recipe.name.padEnd(20))} ${recipe.description}`,
         chalk.gray(`                      Entities: ${formatEntitySummary(recipe.entitySummary)}`),
-        chalk.gray(`                      Saleor: ${recipe.saleorVersion}`)
+        chalk.gray(`                      Saleor: ${recipe.saleorVersion}`),
       );
     }
     lines.push("");
@@ -123,7 +123,7 @@ export function formatRecipeDetails(recipe: Recipe): string {
     lines.push(
       chalk.cyan("Customization Hints"),
       ...metadata.customizationHints.map((h) => `  - ${h}`),
-      ""
+      "",
     );
   }
 
@@ -132,7 +132,7 @@ export function formatRecipeDetails(recipe: Recipe): string {
     chalk.dim("─".repeat(60)),
     formatConfigPreview(recipe.config),
     chalk.dim("─".repeat(60)),
-    ""
+    "",
   );
 
   if (metadata.examples) {
@@ -142,7 +142,7 @@ export function formatRecipeDetails(recipe: Recipe): string {
           .trim()
           .split("\n")
           .map((l) => `  ${l}`)
-          .join("\n")
+          .join("\n"),
       );
     lines.push(
       chalk.cyan("Example: Before"),
@@ -150,13 +150,13 @@ export function formatRecipeDetails(recipe: Recipe): string {
       "",
       chalk.cyan("Example: After"),
       formatBlock(metadata.examples.after),
-      ""
+      "",
     );
   }
 
   lines.push(
     chalk.dim(`Use 'configurator recipe apply ${metadata.name}' to deploy this recipe`),
-    chalk.dim(`Use 'configurator recipe export ${metadata.name}' to customize locally`)
+    chalk.dim(`Use 'configurator recipe export ${metadata.name}' to customize locally`),
   );
 
   return lines.join("\n");
@@ -200,7 +200,7 @@ export function determineOutputPath(recipeName: string, specifiedPath?: string):
 
 export function exportRecipe(
   nameOrPath: string,
-  outputPath?: string
+  outputPath?: string,
 ): { path: string; recipe: Recipe } {
   logger.debug("Exporting recipe", { nameOrPath, outputPath });
 

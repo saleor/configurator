@@ -31,7 +31,7 @@ function createLogger() {
   // --text overrides automatic/explicit JSON, but GitHub comment output must
   // remain free of logs even with --text (the Action uses this combination).
   const githubCommentOutput = process.argv.some(
-    (arg) => arg === "--github-comment" || arg === "--githubComment"
+    (arg) => arg === "--github-comment" || arg === "--githubComment",
   );
   const machineReadableOutput =
     githubCommentOutput ||
@@ -40,7 +40,7 @@ function createLogger() {
 
   if (mappedLogLevel === undefined) {
     throw new EnvironmentVariableError(
-      `Invalid LOG_LEVEL: "${LOG_LEVEL}". Must be one of: ${Object.keys(logLevelMap).join(", ")}`
+      `Invalid LOG_LEVEL: "${LOG_LEVEL}". Must be one of: ${Object.keys(logLevelMap).join(", ")}`,
     );
   }
 
@@ -76,7 +76,7 @@ function createLogger() {
           colors: settings.stylePrettyLogs,
         };
         writeAboveSpinner(() =>
-          console.log(logMetaMarkup + formatWithOptions(inspectOptions, ...logArgs) + errors)
+          console.log(logMetaMarkup + formatWithOptions(inspectOptions, ...logArgs) + errors),
         );
       },
     },
@@ -86,7 +86,7 @@ function createLogger() {
     (arg) =>
       ["--json-file", "--jsonFile"].includes(arg) ||
       arg.startsWith("--json-file=") ||
-      arg.startsWith("--jsonFile=")
+      arg.startsWith("--jsonFile="),
   );
 
   // Collect logs for the JSON envelope whenever one may be written
@@ -126,5 +126,5 @@ export const logger = new Proxy(
       const value = Reflect.get(cliLogger, key);
       return typeof value === "function" ? value.bind(cliLogger) : value;
     },
-  }
+  },
 );

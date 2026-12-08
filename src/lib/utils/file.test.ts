@@ -126,7 +126,7 @@ describe("File Utilities", () => {
       expect(result).toBe("config.backup.2023-12-01T10-30-00-000Z.yml");
       expect(mockFs.promises.copyFile).toHaveBeenCalledWith(
         "config.yml",
-        "config.backup.2023-12-01T10-30-00-000Z.yml"
+        "config.backup.2023-12-01T10-30-00-000Z.yml",
       );
     });
 
@@ -221,7 +221,7 @@ describe("File Utilities", () => {
 
       // Act & Assert
       await expect(readFile(filePath)).rejects.toThrow(
-        "Failed to read file nonexistent.txt: File not found"
+        "Failed to read file nonexistent.txt: File not found",
       );
     });
   });
@@ -249,7 +249,7 @@ describe("File Utilities", () => {
 
       // Act & Assert
       await expect(writeFile(filePath, content)).rejects.toThrow(
-        "Failed to write file readonly.txt: Permission denied"
+        "Failed to write file readonly.txt: Permission denied",
       );
     });
   });

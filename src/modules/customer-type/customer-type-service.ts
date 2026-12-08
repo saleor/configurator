@@ -21,7 +21,7 @@ export class CustomerTypeService {
   private resolveReferencedAttributes(
     input: CustomerTypeInput,
     assignedNames: ReadonlySet<string>,
-    attributeCache: AttributeCache | undefined
+    attributeCache: AttributeCache | undefined,
   ): string[] {
     const referenced = (input.attributes ?? []).filter(isReferencedAttribute);
     const inline = (input.attributes ?? []).filter((attr) => !isReferencedAttribute(attr));
@@ -29,7 +29,7 @@ export class CustomerTypeService {
     if (inline.length > 0) {
       throw new CustomerTypeValidationError(
         `Customer type "${input.slug}" defines attributes inline. ` +
-          `Define them in the customerAttributes section and reference them by name instead.`
+          `Define them in the customerAttributes section and reference them by name instead.`,
       );
     }
 
@@ -42,7 +42,7 @@ export class CustomerTypeService {
     if (!attributeCache) {
       throw new CustomerTypeValidationError(
         `Cannot resolve attribute references for customer type "${input.slug}" without attribute cache. ` +
-          `Ensure the attributes stage completed successfully.`
+          `Ensure the attributes stage completed successfully.`,
       );
     }
 
@@ -52,7 +52,7 @@ export class CustomerTypeService {
         "customer",
         "customerTypes",
         input.name,
-        attributeCache
+        attributeCache,
       );
       if (!result.valid) throw result.error;
       return result.attribute.id;
@@ -73,7 +73,7 @@ export class CustomerTypeService {
 
   private async getOrCreate(
     input: CustomerTypeInput,
-    existing: CustomerType | undefined
+    existing: CustomerType | undefined,
   ): Promise<CustomerType> {
     if (!existing) {
       logger.debug("Creating customer type", { slug: input.slug });
@@ -92,20 +92,20 @@ export class CustomerTypeService {
   private async bootstrapCustomerType(
     input: CustomerTypeInput,
     existing: CustomerType | undefined,
-    options?: BootstrapCustomerTypeOptions
+    options?: BootstrapCustomerTypeOptions,
   ): Promise<CustomerType> {
     const customerType = await this.getOrCreate(input, existing);
 
     const assignedNames = new Set(
       (customerType.attributes ?? [])
         .map((attr) => attr.name)
-        .filter((name): name is string => typeof name === "string")
+        .filter((name): name is string => typeof name === "string"),
     );
 
     const attributeIds = this.resolveReferencedAttributes(
       input,
       assignedNames,
-      options?.attributeCache
+      options?.attributeCache,
     );
 
     if (attributeIds.length > 0) {
@@ -121,7 +121,7 @@ export class CustomerTypeService {
 
   async bootstrapCustomerTypes(
     inputs: CustomerTypeInput[],
-    options?: BootstrapCustomerTypeOptions
+    options?: BootstrapCustomerTypeOptions,
   ): Promise<CustomerType[]> {
     logger.debug("Bootstrapping customer types", { count: inputs.length });
 
@@ -132,7 +132,7 @@ export class CustomerTypeService {
       (await this.repository.getCustomerTypes()).map((customerType) => [
         customerType.slug,
         customerType,
-      ])
+      ]),
     );
 
     const { successes, failures } = await processEachInChunks(
@@ -142,7 +142,7 @@ export class CustomerTypeService {
         chunkSize: 10,
         delayMs: DelayConfig.DEFAULT_CHUNK_DELAY_MS,
         entityType: "customer types",
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -169,7 +169,7 @@ export class CustomerTypeService {
 
     if (duplicates.size > 0) {
       throw new CustomerTypeValidationError(
-        `Duplicate customer type slugs found: ${Array.from(duplicates).join(", ")}`
+        `Duplicate customer type slugs found: ${Array.from(duplicates).join(", ")}`,
       );
     }
   }

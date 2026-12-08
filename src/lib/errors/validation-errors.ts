@@ -19,13 +19,13 @@ export class InlineAttributeError extends BaseError {
     public readonly entityType: AttributeReferencingEntityType,
     public readonly entityName: string,
     public readonly inlineAttributeNames: readonly string[],
-    public readonly expectedSection: AttributeSectionName
+    public readonly expectedSection: AttributeSectionName,
   ) {
     const attrList = inlineAttributeNames.join(", ");
     super(
       `${entityType} "${entityName}" contains inline attribute definitions: ${attrList}. ` +
         `Inline attribute definitions are no longer supported.`,
-      "INLINE_ATTRIBUTE_ERROR"
+      "INLINE_ATTRIBUTE_ERROR",
     );
   }
 
@@ -44,12 +44,12 @@ export class AttributeNotFoundError extends BaseError {
     public readonly expectedSection: AttributeSectionName,
     public readonly referencingEntityType: AttributeReferencingEntityType,
     public readonly referencingEntityName: string,
-    public readonly similarNames?: readonly string[]
+    public readonly similarNames?: readonly string[],
   ) {
     super(
       `${referencingEntityType} "${referencingEntityName}" references attribute ` +
         `"${attributeName}" which does not exist in ${expectedSection}.`,
-      "ATTRIBUTE_NOT_FOUND_ERROR"
+      "ATTRIBUTE_NOT_FOUND_ERROR",
     );
   }
 
@@ -64,7 +64,7 @@ export class AttributeNotFoundError extends BaseError {
     suggestions.push(
       `Add "${this.attributeName}" to the ${this.expectedSection} section`,
       `Check for typos in the attribute name`,
-      `Run '${COMMAND_NAME} introspect' to see existing attributes`
+      `Run '${COMMAND_NAME} introspect' to see existing attributes`,
     );
 
     return suggestions;
@@ -77,7 +77,7 @@ export class WrongAttributeTypeError extends BaseError {
     public readonly foundInSection: AttributeSectionName,
     public readonly expectedSection: AttributeSectionName,
     public readonly referencingEntityType: AttributeReferencingEntityType,
-    public readonly referencingEntityName: string
+    public readonly referencingEntityName: string,
   ) {
     const foundType = toSectionNoun(foundInSection);
     const expectedType = toSectionNoun(expectedSection);
@@ -85,7 +85,7 @@ export class WrongAttributeTypeError extends BaseError {
     super(
       `${referencingEntityType} "${referencingEntityName}" references attribute ` +
         `"${attributeName}" which exists but is a ${foundType} attribute, not a ${expectedType} attribute.`,
-      "WRONG_ATTRIBUTE_TYPE_ERROR"
+      "WRONG_ATTRIBUTE_TYPE_ERROR",
     );
   }
 

@@ -67,7 +67,7 @@ describe("Recipe Repository", () => {
       ]);
 
       expect(findRecipesDir(path.join(root, "src", "modules", "recipe"))).toBe(
-        path.join(root, "src", "recipes")
+        path.join(root, "src", "recipes"),
       );
     });
 
@@ -75,7 +75,7 @@ describe("Recipe Repository", () => {
       root = createPackage(["dist/recipes/manifest.json", "dist/nested/recipes/README.md"]);
 
       expect(findRecipesDir(path.join(root, "dist", "nested"))).toBe(
-        path.join(root, "dist", "recipes")
+        path.join(root, "dist", "recipes"),
       );
     });
 

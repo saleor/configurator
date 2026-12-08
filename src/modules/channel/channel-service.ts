@@ -39,7 +39,7 @@ export class ChannelService {
         if (existingChannel?.id) this.channelIdCache.set(slug, existingChannel.id);
         return existingChannel;
       },
-      ChannelFetchError
+      ChannelFetchError,
     );
   }
 
@@ -70,7 +70,7 @@ export class ChannelService {
         if (channel?.id) this.channelIdCache.set(input.slug, channel.id);
         return channel;
       },
-      ChannelCreationError
+      ChannelCreationError,
     );
   }
 
@@ -151,7 +151,7 @@ export class ChannelService {
         if (updatedChannel?.id) this.channelIdCache.set(input.slug, updatedChannel.id);
         return updatedChannel;
       },
-      ChannelUpdateError
+      ChannelUpdateError,
     );
   }
 
@@ -162,7 +162,7 @@ export class ChannelService {
       inputs,
       "Bootstrap channels",
       (channel) => channel.slug,
-      (input) => this.getOrCreate(input)
+      (input) => this.getOrCreate(input),
     );
 
     if (results.failures.length > 0) {
@@ -175,7 +175,7 @@ export class ChannelService {
       });
       throw new ChannelError(
         errorMessage,
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`)
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`),
       );
     }
 

@@ -128,7 +128,7 @@ export function createFetchMock() {
               },
             ],
           },
-          401
+          401,
         );
       }
 
@@ -210,7 +210,7 @@ export function createFetchMock() {
         {
           errors: [{ message: `GraphQL Error: ${error}` }],
         },
-        400
+        400,
       );
     }
   };

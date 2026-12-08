@@ -22,7 +22,7 @@ export class InvalidCountryRateError extends TaxError {
   constructor(countryCode: string, rate: number) {
     super(
       `Invalid tax rate ${rate}% for country ${countryCode}. Rate must be between 0 and 100`,
-      "INVALID_COUNTRY_RATE"
+      "INVALID_COUNTRY_RATE",
     );
   }
 }

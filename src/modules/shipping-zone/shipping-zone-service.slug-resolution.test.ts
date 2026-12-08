@@ -60,7 +60,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -79,7 +79,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
           countries: ["US"],
           addWarehouses: ["w1", "w2"], // Resolved IDs
           addChannels: ["c1"], // Resolved ID
-        })
+        }),
       );
     });
 
@@ -92,7 +92,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -104,7 +104,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
 
       await expect(service.createShippingZone(input)).rejects.toThrow(ShippingZoneValidationError);
       await expect(service.createShippingZone(input)).rejects.toThrow(
-        "Warehouse with slug 'non-existent-warehouse' not found"
+        "Warehouse with slug 'non-existent-warehouse' not found",
       );
     });
   });
@@ -119,7 +119,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -162,7 +162,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
               price: "15",
             }),
           ]),
-        })
+        }),
       );
     });
 
@@ -175,7 +175,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -187,7 +187,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
 
       await expect(service.createShippingZone(input)).rejects.toThrow(ShippingZoneValidationError);
       await expect(service.createShippingZone(input)).rejects.toThrow(
-        "Channel with slug 'non-existent-channel' not found"
+        "Channel with slug 'non-existent-channel' not found",
       );
     });
 
@@ -205,7 +205,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -239,7 +239,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {
@@ -259,7 +259,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
           countries: ["US", "CA"],
           addWarehouses: ["w3"], // Resolved from "americas"
           addChannels: ["c3"], // Resolved from "us-b2b"
-        })
+        }),
       );
     });
   });
@@ -274,7 +274,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
         mockOperations,
         warehouseOperations,
         channelOperations,
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const input: ShippingZoneInput = {

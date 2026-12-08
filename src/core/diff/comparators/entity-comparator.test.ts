@@ -27,7 +27,7 @@ describe("entityComparator", () => {
         { slug: "old", name: "Old" },
         { slug: "a", name: "A" },
         { slug: "b", name: "B" },
-      ]
+      ],
     );
 
     expect(results.map((r) => [r.operation, r.entityName])).toEqual([
@@ -40,7 +40,7 @@ describe("entityComparator", () => {
   it("records nested changes with the path to the nested object", () => {
     const [result] = comparator.compare(
       [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 2 }] }],
-      [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 1 }] }]
+      [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 1 }] }],
     );
 
     expect(result.changes).toEqual([
@@ -55,8 +55,8 @@ describe("entityComparator", () => {
           { slug: "a", name: "A" },
           { slug: "a", name: "A again" },
         ],
-        []
-      )
+        [],
+      ),
     ).toThrow(/Duplicate entity identifiers found in Warehouses: a/);
   });
 
@@ -66,7 +66,7 @@ describe("entityComparator", () => {
       [
         { slug: "a", name: "A" },
         { slug: "a", name: "Other" },
-      ]
+      ],
     );
 
     expect(results).toEqual([]);
@@ -79,7 +79,7 @@ describe("entityComparator", () => {
         { slug: "a", name: "Other" },
       ],
       [{ slug: "a", name: "A" }],
-      { direction: "introspect" }
+      { direction: "introspect" },
     );
 
     expect(results).toEqual([]);

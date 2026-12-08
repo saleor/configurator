@@ -310,7 +310,7 @@ export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
  */
 export function registerPattern(
   pattern: RegExp,
-  getSuggestion: (match: RegExpMatchArray) => RecoverySuggestion
+  getSuggestion: (match: RegExpMatchArray) => RecoverySuggestion,
 ): void {
   // Check for duplicate pattern
   for (const existingPattern of patterns.keys()) {

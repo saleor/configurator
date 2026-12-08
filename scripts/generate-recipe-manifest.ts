@@ -16,7 +16,7 @@ function generateManifest(): void {
   console.log("Generating recipe manifest...");
 
   const files = readdirSync(RECIPES_DIR).filter(
-    (file) => file.endsWith(".yml") || file.endsWith(".yaml")
+    (file) => file.endsWith(".yml") || file.endsWith(".yaml"),
   );
 
   if (files.length === 0) {

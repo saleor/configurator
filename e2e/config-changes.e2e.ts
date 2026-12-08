@@ -24,7 +24,7 @@ const readCategory = async (slug: string) =>
   (
     await readSaleor<{ category: CategoryRead }>(
       "query($slug: String!) { category(slug: $slug) { name parent { slug } metadata { key value } } }",
-      { slug }
+      { slug },
     )
   ).category;
 
@@ -33,11 +33,11 @@ function deployCategoryEdit(
   dir: string,
   seedPath: string,
   name: string,
-  edit: (category: Category) => void
+  edit: (category: Category) => void,
 ) {
   const config = readConfig(seedPath);
   const category = (config.categories as Category[]).find(
-    (c) => c.slug === seedSlice(PREFIX).categories[0].slug
+    (c) => c.slug === seedSlice(PREFIX).categories[0].slug,
   );
   if (!category) throw new Error("The seeded category is missing from the config");
   edit(category);
@@ -86,7 +86,7 @@ describe("changing a deployed config", () => {
 
     it("is never dropped silently", () => {
       const warned = deploy.logs.some(
-        (log) => log.level === "warn" && log.message.includes("erpCode")
+        (log) => log.level === "warn" && log.message.includes("erpCode"),
       );
       expect(warned || deploy.exitCode !== 0).toBe(true);
     });

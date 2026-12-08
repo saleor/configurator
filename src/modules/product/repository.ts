@@ -366,14 +366,8 @@ const getProductVariantBySkuQuery = graphql(`
 `);
 
 const productBulkCreateMutation = graphql(`
-  mutation ProductBulkCreate(
-    $products: [ProductBulkCreateInput!]!
-    $errorPolicy: ErrorPolicyEnum
-  ) {
-    productBulkCreate(
-      products: $products
-      errorPolicy: $errorPolicy
-    ) {
+  mutation ProductBulkCreate($products: [ProductBulkCreateInput!]!, $errorPolicy: ErrorPolicyEnum) {
+    productBulkCreate(products: $products, errorPolicy: $errorPolicy) {
       count
       results {
         product {
@@ -430,11 +424,7 @@ const productVariantBulkCreateMutation = graphql(`
     $variants: [ProductVariantBulkCreateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    productVariantBulkCreate(
-      product: $product
-      variants: $variants
-      errorPolicy: $errorPolicy
-    ) {
+    productVariantBulkCreate(product: $product, variants: $variants, errorPolicy: $errorPolicy) {
       count
       results {
         productVariant {
@@ -478,11 +468,7 @@ const productVariantBulkUpdateMutation = graphql(`
     $variants: [ProductVariantBulkUpdateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    productVariantBulkUpdate(
-      product: $product
-      variants: $variants
-      errorPolicy: $errorPolicy
-    ) {
+    productVariantBulkUpdate(product: $product, variants: $variants, errorPolicy: $errorPolicy) {
       count
       results {
         productVariant {
@@ -625,7 +611,7 @@ export interface ProductOperations {
   getChannelBySlug(slug: string): Promise<Channel | null>;
   updateProductChannelListings(
     id: string,
-    input: ProductChannelListingUpdateInput
+    input: ProductChannelListingUpdateInput,
   ): Promise<Product | null>;
   listProductMedia(productId: string): Promise<ProductMedia[]>;
   createProductMedia(input: ProductMediaCreateInput): Promise<ProductMedia>;
@@ -633,7 +619,7 @@ export interface ProductOperations {
   deleteProductMedia(id: string): Promise<void>;
   replaceAllProductMedia(
     productId: string,
-    mediaInputs: ProductMediaCreateInput[]
+    mediaInputs: ProductMediaCreateInput[],
   ): Promise<ProductMedia[]>;
   /** Stores the configured source URL on a media item, so introspect can return it. */
   setProductMediaSourceUrl(mediaId: string, mediaUrl: string): Promise<void>;
@@ -784,7 +770,7 @@ export class ProductRepository implements ProductOperations {
 
     const normalizedName = name.trim().toLowerCase();
     const caseInsensitiveMatch = edges.find(
-      (edge) => edge.node?.name?.trim().toLowerCase() === normalizedName
+      (edge) => edge.node?.name?.trim().toLowerCase() === normalizedName,
     );
     if (caseInsensitiveMatch?.node) {
       return caseInsensitiveMatch.node;
@@ -867,7 +853,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   private async resolveCategoryHierarchy(
-    slugParts: string[]
+    slugParts: string[],
   ): Promise<{ id: string; name: string } | null> {
     const path = slugParts.join("/");
 
@@ -934,7 +920,7 @@ export class ProductRepository implements ProductOperations {
 
   async updateProductChannelListings(
     id: string,
-    input: ProductChannelListingUpdateInput
+    input: ProductChannelListingUpdateInput,
   ): Promise<Product | null> {
     logger.debug("Updating product channel listings", { productId: id, input });
 
@@ -1022,7 +1008,7 @@ export class ProductRepository implements ProductOperations {
 
   async setProductMediaSourceUrl(
     mediaId: string,
-    mediaUrl: string | null | undefined
+    mediaUrl: string | null | undefined,
   ): Promise<void> {
     const trimmedUrl = mediaUrl?.trim();
     if (!trimmedUrl) {
@@ -1059,7 +1045,7 @@ export class ProductRepository implements ProductOperations {
       throw new Error(
         `Failed to persist product media metadata for ${mediaId}: ${
           errorMessage || "Unknown error"
-        }`
+        }`,
       );
     }
   }
@@ -1119,7 +1105,7 @@ export class ProductRepository implements ProductOperations {
 
   async replaceAllProductMedia(
     productId: string,
-    mediaInputs: ProductMediaCreateInput[]
+    mediaInputs: ProductMediaCreateInput[],
   ): Promise<ProductMedia[]> {
     logger.debug("Replacing all product media", {
       productId,
@@ -1199,7 +1185,7 @@ export class ProductRepository implements ProductOperations {
       throw new Error(
         `Failed to replace product media for product ${productId}: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     }
   }
@@ -1214,7 +1200,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk product creation: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 
@@ -1232,7 +1218,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   async bulkCreateVariants(
-    input: ProductVariantBulkCreateInput
+    input: ProductVariantBulkCreateInput,
   ): Promise<ProductVariantBulkCreateResult> {
     const result = await this.client.mutation(productVariantBulkCreateMutation, input);
 
@@ -1242,7 +1228,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk variant creation: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 
@@ -1260,7 +1246,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   async bulkUpdateVariants(
-    input: ProductVariantBulkUpdateInput
+    input: ProductVariantBulkUpdateInput,
   ): Promise<ProductVariantBulkUpdateResult> {
     const result = await this.client.mutation(productVariantBulkUpdateMutation, input);
 
@@ -1270,7 +1256,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk variant update: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 

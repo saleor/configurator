@@ -31,7 +31,7 @@ function createEmptyMetrics(): MutableResilienceMetrics {
 }
 
 function freezeOperationMetrics(
-  metrics: Map<string, MutableResilienceMetrics>
+  metrics: Map<string, MutableResilienceMetrics>,
 ): Readonly<Record<string, OperationResilienceMetrics>> | undefined {
   if (metrics.size === 0) {
     return undefined;
@@ -61,7 +61,7 @@ class ResilienceTracker {
    */
   async runInStageContext<T>(
     stageName: string,
-    fn: () => Promise<T>
+    fn: () => Promise<T>,
   ): Promise<{ result: T; metrics: StageResilienceMetrics }> {
     const context: StageContext = {
       stageName,

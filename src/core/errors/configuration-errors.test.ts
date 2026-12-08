@@ -41,7 +41,7 @@ describe("Configuration Errors", () => {
       const error = new ConfigurationValidationError(
         "Configuration validation failed",
         "config.yaml",
-        validationErrors
+        validationErrors,
       );
 
       expect(error.message).toBe("Configuration validation failed");

@@ -22,7 +22,7 @@ export class ModelService {
   constructor(
     private repository: ModelOperations,
     private pageTypeService: PageTypeService,
-    private attributeCache: IAttributeCache
+    private attributeCache: IAttributeCache,
   ) {}
 
   setAttributeCache(cache: IAttributeCache) {
@@ -67,7 +67,7 @@ export class ModelService {
         throw new ModelTypeError(
           `Model type "${typeName}" not found. Please ensure it exists before creating models.`,
           "new",
-          typeName
+          typeName,
         );
       }
       return pageType.id;
@@ -78,7 +78,7 @@ export class ModelService {
       throw new ModelTypeError(
         `Failed to resolve model type: ${error instanceof Error ? error.message : String(error)}`,
         "new",
-        typeName
+        typeName,
       );
     }
   }
@@ -110,7 +110,7 @@ export class ModelService {
 
   private async mapInputToUpdateInputWithAttributes(
     input: ModelInputConfig,
-    pageTypeId: string
+    pageTypeId: string,
   ): Promise<PageInput> {
     const baseInput = this.mapInputToUpdateInput(input);
 
@@ -202,7 +202,7 @@ export class ModelService {
 
     if (duplicateSlugs.size > 0) {
       throw new ModelValidationError(
-        `Duplicate model slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate model slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -210,7 +210,7 @@ export class ModelService {
       inputs,
       "Bootstrap models",
       (model) => model.slug,
-      (input) => this.getOrCreateModel(input)
+      (input) => this.getOrCreateModel(input),
     );
 
     if (results.failures.length > 0) {
@@ -224,7 +224,7 @@ export class ModelService {
       throw new ModelOperationError(
         "bootstrap",
         "models",
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; "),
       );
     }
 
@@ -240,7 +240,7 @@ export class ModelService {
    */
   async bootstrapModelsSequentially(
     inputs: ModelInputConfig[],
-    delayMs: number = 100
+    delayMs: number = 100,
   ): Promise<Page[]> {
     logger.info(`Bootstrapping ${inputs.length} models/pages sequentially with ${delayMs}ms delay`);
 
@@ -257,7 +257,7 @@ export class ModelService {
 
     if (duplicateSlugs.size > 0) {
       throw new ModelValidationError(
-        `Duplicate model slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate model slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -292,7 +292,7 @@ export class ModelService {
       throw new ModelOperationError(
         "bootstrap",
         "models",
-        failures.map((f) => `${f.model}: ${f.error.message}`).join("; ")
+        failures.map((f) => `${f.model}: ${f.error.message}`).join("; "),
       );
     }
 
@@ -305,7 +305,7 @@ export class ModelService {
   private async updateModelAttributes(
     pageId: string,
     attributes: Record<string, string | number | boolean | string[]>,
-    pageTypeId: string
+    pageTypeId: string,
   ): Promise<void> {
     logger.debug("Updating model attributes", {
       pageId,

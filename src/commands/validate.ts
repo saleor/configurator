@@ -96,7 +96,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.INVALID,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       console.error(`Error: ${message}`);
@@ -123,7 +123,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.PARSE_ERROR,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       console.error(`Configuration file "${configPath}" is not valid YAML:\n\n${message}`);
@@ -144,7 +144,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.SUCCESS,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       printTextWarnings(warnings);
@@ -162,7 +162,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
       exitCode: VALIDATE_EXIT.INVALID,
       result: validationResult,
     }),
-    envelope
+    envelope,
   );
   if (!useJson) {
     printTextErrors(errors, configPath);

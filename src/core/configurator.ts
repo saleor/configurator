@@ -21,13 +21,13 @@ export class SaleorConfigurator {
 
   async introspect(
     selectiveOptions?: ParsedSelectiveOptions,
-    metadataKeyFilter?: MetadataKeyFilter
+    metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     cliConsole.progress.start("Retrieving configuration from Saleor");
     try {
       const config = await this.services.configuration.retrieve(
         selectiveOptions,
-        metadataKeyFilter
+        metadataKeyFilter,
       );
       cliConsole.progress.succeed("Configuration retrieved successfully");
       return config;

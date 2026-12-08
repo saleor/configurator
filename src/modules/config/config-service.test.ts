@@ -111,7 +111,7 @@ describe("ConfigurationService", () => {
             ...mockRawShopData,
             schemaVersion: "3.23.7",
           },
-        })
+        }),
       );
       const service = new ConfigurationService(repository, createMockStorage());
 
@@ -129,14 +129,14 @@ describe("ConfigurationService", () => {
             ...mockRawShopData,
             schemaVersion: "3.22.9",
           },
-        })
+        }),
       );
       const service = new ConfigurationService(repository, createMockStorage());
 
       await service.retrieveWithoutSaving();
 
       expect(warnSpy).toHaveBeenCalledWith(
-        "Saleor version mismatch: configurator targets Saleor 3.23.x, connected instance reports 3.22.9. Configuration may still work, but this Saleor minor is outside the supported parity target."
+        "Saleor version mismatch: configurator targets Saleor 3.23.x, connected instance reports 3.22.9. Configuration may still work, but this Saleor minor is outside the supported parity target.",
       );
       warnSpy.mockRestore();
     });
@@ -154,7 +154,7 @@ describe("ConfigurationService", () => {
               ...mockRawShopData,
               schemaVersion: "3.24.0",
             },
-          })
+          }),
         );
         const service = new ConfigurationService(repository, createMockStorage());
 
@@ -165,7 +165,7 @@ describe("ConfigurationService", () => {
             level: "warn",
             message:
               "Saleor version mismatch: configurator targets Saleor 3.23.x, connected instance reports 3.24.0. Configuration may still work, but this Saleor minor is outside the supported parity target.",
-          })
+          }),
         );
       } finally {
         process.argv = originalArgv;
@@ -215,7 +215,7 @@ describe("ConfigurationService", () => {
     it("should map product media into external URL entries", () => {
       const service = new ConfigurationService(
         { fetchConfig: vi.fn() } as unknown as ConfigurationOperations,
-        createMockStorage()
+        createMockStorage(),
       );
 
       const edges = [
@@ -266,7 +266,7 @@ describe("ConfigurationService", () => {
     it("should fallback to Saleor media URL when metadata is absent", () => {
       const service = new ConfigurationService(
         { fetchConfig: vi.fn() } as unknown as ConfigurationOperations,
-        createMockStorage()
+        createMockStorage(),
       );
 
       const media = (service as any).mapProductMedia([
@@ -304,7 +304,7 @@ describe("ConfigurationService", () => {
 
       const service = new ConfigurationService(
         new MockRepository(emptyConfig),
-        createMockStorage()
+        createMockStorage(),
       );
       const result = service.mapConfig(emptyConfig);
 
@@ -423,13 +423,13 @@ describe("ConfigurationService", () => {
 
       const service = new ConfigurationService(
         new MockRepository(completeConfig),
-        createMockStorage()
+        createMockStorage(),
       );
       const result = service.mapConfig(completeConfig);
 
       expect(checkConfiguration(result)).toMatchObject({ success: true, unknownKeys: [] });
       expect(
-        (result.shop as unknown as { defaultMailSenderName: string })?.defaultMailSenderName
+        (result.shop as unknown as { defaultMailSenderName: string })?.defaultMailSenderName,
       ).toBe("Test Store");
       expect(result.channels?.[0]?.name).toBe("Default Channel");
       expect(
@@ -437,10 +437,10 @@ describe("ConfigurationService", () => {
           result.productTypes?.[0] as unknown as {
             productAttributes: unknown[];
           }
-        )?.productAttributes
+        )?.productAttributes,
       ).toHaveLength(1);
       expect(
-        (result.pageTypes?.[0] as unknown as { attributes: unknown[] })?.attributes
+        (result.pageTypes?.[0] as unknown as { attributes: unknown[] })?.attributes,
       ).toHaveLength(1);
     });
 
@@ -526,7 +526,7 @@ describe("ConfigurationService", () => {
       expect(ptAttrs).toBeDefined();
       expect(ptAttrs?.length).toBe(2);
       expect(
-        ptAttrs?.every((a) => typeof (a as Record<string, unknown>).attribute === "string")
+        ptAttrs?.every((a) => typeof (a as Record<string, unknown>).attribute === "string"),
       ).toBe(true);
     });
 
@@ -612,7 +612,7 @@ describe("ConfigurationService", () => {
     it("should create instance with correct dependencies", () => {
       const service = new ConfigurationService(
         new MockRepository({} as RawSaleorConfig),
-        createMockStorage()
+        createMockStorage(),
       );
 
       expect(service).toBeInstanceOf(ConfigurationService);
@@ -774,7 +774,7 @@ describe("ConfigurationService", () => {
 
       // Material should NOT have variantSelection (false is omitted)
       const materialAttr = variantAttrs?.find(
-        (a) => a.attribute === "Material" || a.name === "Material"
+        (a) => a.attribute === "Material" || a.name === "Material",
       );
       expect(materialAttr?.variantSelection).toBeUndefined();
     });
@@ -1222,7 +1222,7 @@ describe("ConfigurationService", () => {
 
         const service = new ConfigurationService(
           new MockRepository(rawConfig),
-          createMockStorage()
+          createMockStorage(),
         );
         const result = service.mapConfig(rawConfig);
 
@@ -1231,7 +1231,7 @@ describe("ConfigurationService", () => {
         // SKU should be empty string, NOT the variant ID
         expect(result.products?.[0]?.variants?.[0]?.sku).toBe("");
         expect(result.products?.[0]?.variants?.[0]?.sku).not.toBe("variant-456");
-      }
+      },
     );
 
     it("should preserve actual SKU values when present", () => {
@@ -1337,7 +1337,7 @@ describe("ConfigurationService", () => {
         expect.objectContaining({
           isAvailableForPurchase: true,
           availableForPurchaseAt: "2024-01-15T00:00:00Z",
-        })
+        }),
       );
     });
 

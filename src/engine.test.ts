@@ -61,7 +61,7 @@ describe("in-process engine", () => {
     expect(await configurator.diff(file)).toEqual(summary);
     expect((await configurator.deploy(file, summary)).exitCode).toBe(0);
     await expect(configurator.validate(join(directory, "missing"))).rejects.toBeInstanceOf(
-      ConfiguratorError
+      ConfiguratorError,
     );
     expect(EngineOperationError).toBe(ConfiguratorError);
   });
@@ -124,7 +124,7 @@ describe("in-process engine", () => {
       async () => {
         config.shop.defaultMailSenderName = "Changed during diff";
         return { shop: { defaultMailSenderName: "Old" } };
-      }
+      },
     );
     const plan = await createConfigurator({
       url: "https://example.test/graphql/",
@@ -133,7 +133,7 @@ describe("in-process engine", () => {
     expect(plan.results[0].changes).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "defaultMailSenderName", desiredValue: "Approved" }),
-      ])
+      ]),
     );
   });
 
@@ -204,7 +204,7 @@ describe("in-process engine", () => {
         env: { ...process.env, LOG_LEVEL: "invalid-host-value" },
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
-      }
+      },
     );
     expect(output).toBe("");
   });
@@ -217,7 +217,7 @@ describe("in-process engine", () => {
           throw new StageAggregateError(
             "Stage",
             [{ entity: "failed", error: new Error("rejected") }],
-            ["succeeded"]
+            ["succeeded"],
           );
         },
       },
@@ -262,11 +262,11 @@ describe("in-process engine", () => {
           { slug: "duplicate", name: "A", currencyCode: "USD", defaultCountry: "US" },
           { slug: "duplicate", name: "B", currencyCode: "USD", defaultCountry: "US" },
         ],
-      })
+      }),
     );
     const compare = vi.spyOn(DiffService.prototype, "compare");
     await expect(
-      createEngine({ url: "https://example.test/graphql/", token: "secret" }).diff(file)
+      createEngine({ url: "https://example.test/graphql/", token: "secret" }).diff(file),
     ).rejects.toMatchObject({
       code: "CONFIG_INVALID",
       issues: expect.arrayContaining([expect.objectContaining({ path: expect.any(String) })]),
@@ -314,7 +314,7 @@ describe("in-process engine", () => {
   ])("classifies rejected store operations", async (error, code) => {
     vi.spyOn(ConfigurationService.prototype, "retrieveWithoutSaving").mockRejectedValue(error);
     await expect(
-      createEngine({ url: "https://example.test/graphql/", token: "secret" }).pull()
+      createEngine({ url: "https://example.test/graphql/", token: "secret" }).pull(),
     ).rejects.toMatchObject({ code });
     expect(classifyError(error).code).toBe(code);
   });

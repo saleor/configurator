@@ -20,7 +20,7 @@ type CategoryInputWithSubcategories = CategoryInput & { subcategories: CategoryI
 export class CategoryService {
   constructor(
     private repository: CategoryOperations,
-    private metadataService: MetadataService
+    private metadataService: MetadataService,
   ) {}
 
   private hasSubcategories(input: CategoryInput): input is CategoryInputWithSubcategories {
@@ -38,7 +38,7 @@ export class CategoryService {
       "categories",
       undefined,
       () => this.repository.getAllCategories(),
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -57,7 +57,7 @@ export class CategoryService {
         const categories = await this.repository.getAllCategories();
         return categories.find((c) => c.slug === slug) || null;
       },
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -74,7 +74,7 @@ export class CategoryService {
         const all = await this.repository.getAllCategories();
         return all.find((c) => c.name === categoryInput.name) || null;
       },
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -104,7 +104,7 @@ export class CategoryService {
 
         return category;
       },
-      CategoryCreationError
+      CategoryCreationError,
     );
   }
 
@@ -121,7 +121,7 @@ export class CategoryService {
         });
         return this.repository.updateCategory(existing.id, { name: input.name });
       },
-      CategoryUpdateError
+      CategoryUpdateError,
     );
   }
 
@@ -140,7 +140,7 @@ export class CategoryService {
       {
         sequential: true,
         delayMs: DelayConfig.CATEGORY_SEQUENTIAL_DELAY_MS,
-      }
+      },
     );
 
     if (results.failures.length > 0) {
@@ -153,7 +153,7 @@ export class CategoryService {
       });
       throw new CategoryError(
         errorMessage,
-        results.failures.map((f) => `${f.item.name}: ${f.error.message}`)
+        results.failures.map((f) => `${f.item.name}: ${f.error.message}`),
       );
     }
 
@@ -195,7 +195,7 @@ export class CategoryService {
         {
           sequential: true,
           delayMs: DelayConfig.CATEGORY_ITEM_DELAY_MS,
-        }
+        },
       );
 
       if (results.failures.length > 0) {
@@ -208,7 +208,7 @@ export class CategoryService {
         });
         throw new CategoryError(
           errorMessage,
-          results.failures.map((f) => `${f.item.input.name}: ${f.error.message}`)
+          results.failures.map((f) => `${f.item.input.name}: ${f.error.message}`),
         );
       }
 
@@ -228,7 +228,7 @@ export class CategoryService {
    * Each item includes the parent slug for lookup during creation.
    */
   private flattenByLevel(
-    categories: CategoryInput[]
+    categories: CategoryInput[],
   ): Map<number, Array<{ input: CategoryInput; parentSlug?: string }>> {
     const levels = new Map<number, Array<{ input: CategoryInput; parentSlug?: string }>>();
 
@@ -252,7 +252,7 @@ export class CategoryService {
 
   private async getOrCreateCategory(
     categoryInput: CategoryInput,
-    parentId?: string
+    parentId?: string,
   ): Promise<Category> {
     try {
       const existingCategory = await this.getExistingCategory(categoryInput);
@@ -268,7 +268,7 @@ export class CategoryService {
       await this.metadataService.syncMetadata(
         category.id,
         categoryInput.metadata,
-        existingCategory?.metadata
+        existingCategory?.metadata,
       );
 
       return category;
@@ -284,7 +284,7 @@ export class CategoryService {
 
   private async bootstrapCategory(
     categoryInput: CategoryInput,
-    parentId?: string
+    parentId?: string,
   ): Promise<Category> {
     return ServiceErrorWrapper.wrapServiceCall(
       "bootstrap category",
@@ -313,20 +313,20 @@ export class CategoryService {
             {
               sequential: true,
               delayMs: DelayConfig.CATEGORY_SEQUENTIAL_DELAY_MS,
-            }
+            },
           );
 
           if (subcategoryResults.failures.length > 0) {
             throw new CategoryError(
               `Failed to create subcategories for '${categoryInput.name}'`,
-              subcategoryResults.failures.map((f) => `${f.item.name}: ${f.error.message}`)
+              subcategoryResults.failures.map((f) => `${f.item.name}: ${f.error.message}`),
             );
           }
         }
 
         return category;
       },
-      CategoryCreationError
+      CategoryCreationError,
     );
   }
 }

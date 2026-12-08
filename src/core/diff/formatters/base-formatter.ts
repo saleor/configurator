@@ -11,7 +11,7 @@ export abstract class BaseDiffFormatter {
    * Groups diff results by entity type for organized output
    */
   protected groupByEntityType(
-    results: readonly DiffResult[]
+    results: readonly DiffResult[],
   ): ReadonlyMap<EntityType, readonly DiffResult[]> {
     const grouped = new Map<EntityType, DiffResult[]>();
 

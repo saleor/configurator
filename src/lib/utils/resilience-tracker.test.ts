@@ -10,7 +10,7 @@ describe("ResilienceTracker", () => {
     it("runs a function within a stage context and returns metrics", async () => {
       const { result, metrics } = await resilienceTracker.runInStageContext(
         "test-stage",
-        async () => "done"
+        async () => "done",
       );
 
       expect(result).toBe("done");
@@ -47,7 +47,7 @@ describe("ResilienceTracker", () => {
       await expect(
         resilienceTracker.runInStageContext("failing-stage", async () => {
           throw new Error("stage failed");
-        })
+        }),
       ).rejects.toThrow("stage failed");
     });
   });

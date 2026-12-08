@@ -28,7 +28,7 @@ describe("GraphQLGovernor", () => {
 
   it("schedules through Bottleneck and enforces max concurrency", async () => {
     const governor = new GraphQLGovernor(
-      createConfig({ maxConcurrent: 2, intervalCap: 100, intervalMs: 1000 })
+      createConfig({ maxConcurrent: 2, intervalCap: 100, intervalMs: 1000 }),
     );
 
     try {
@@ -42,7 +42,7 @@ describe("GraphQLGovernor", () => {
           await sleep(25);
           running -= 1;
           return index;
-        })
+        }),
       );
 
       const results = await Promise.all(tasks);
@@ -55,7 +55,7 @@ describe("GraphQLGovernor", () => {
 
   it("enforces interval cap per window", async () => {
     const governor = new GraphQLGovernor(
-      createConfig({ maxConcurrent: 10, intervalCap: 2, intervalMs: 250 })
+      createConfig({ maxConcurrent: 10, intervalCap: 2, intervalMs: 250 }),
     );
 
     try {
@@ -66,7 +66,7 @@ describe("GraphQLGovernor", () => {
         governor.schedule(async () => {
           startTimes.push(Date.now() - start);
           return true;
-        })
+        }),
       );
 
       await Promise.all(tasks);
@@ -112,7 +112,7 @@ describe("GraphQLGovernor", () => {
 
   it("tracks queued and running stats", async () => {
     const governor = new GraphQLGovernor(
-      createConfig({ maxConcurrent: 1, intervalCap: 100, intervalMs: 1000 })
+      createConfig({ maxConcurrent: 1, intervalCap: 100, intervalMs: 1000 }),
     );
 
     try {
@@ -174,12 +174,12 @@ describe("getGraphQLGovernorConfigFromEnv", () => {
 
   it("parses boolean env vars correctly", () => {
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "false" }).enabled).toBe(
-      false
+      false,
     );
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "0" }).enabled).toBe(false);
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "no" }).enabled).toBe(false);
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "true" }).enabled).toBe(
-      true
+      true,
     );
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "1" }).enabled).toBe(true);
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_GOVERNOR_ENABLED: "yes" }).enabled).toBe(true);
@@ -209,13 +209,13 @@ describe("getGraphQLGovernorConfigFromEnv", () => {
   it("rejects zero and negative for positive integer params", () => {
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_MAX_CONCURRENCY: "0" }).maxConcurrent).toBe(1); // fallback to default
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_MAX_CONCURRENCY: "-1" }).maxConcurrent).toBe(
-      1
+      1,
     ); // fallback to default
   });
 
   it("accepts zero for non-negative integer params", () => {
     expect(
-      getGraphQLGovernorConfigFromEnv({ GRAPHQL_FALLBACK_COOLDOWN_MS: "0" }).fallbackCooldownMs
+      getGraphQLGovernorConfigFromEnv({ GRAPHQL_FALLBACK_COOLDOWN_MS: "0" }).fallbackCooldownMs,
     ).toBe(0);
     expect(getGraphQLGovernorConfigFromEnv({ GRAPHQL_MIN_TIME_MS: "0" }).minTimeMs).toBe(0);
   });

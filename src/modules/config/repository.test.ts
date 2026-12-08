@@ -14,7 +14,7 @@ function createMockClient(queryHandler: MockQueryHandler): Client {
   return {
     query: async (document: TypedDocumentNode, variables: Record<string, unknown>) => {
       const opDef = document.definitions.find(
-        (d: { kind: string }) => d.kind === "OperationDefinition"
+        (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
       return queryHandler(name, variables);
@@ -142,7 +142,7 @@ describe("ConfigurationRepository", () => {
 
     const productsField = operation.selectionSet.selections.find(
       (selection: { kind: string; name?: { value: string } }) =>
-        selection.kind === "Field" && selection.name?.value === "products"
+        selection.kind === "Field" && selection.name?.value === "products",
     );
     expect(productsField).toBeDefined();
 
@@ -152,7 +152,7 @@ describe("ConfigurationRepository", () => {
       selectionSet?: { selections: FieldSelection[] };
     };
     const edgesField = (productsField as FieldSelection)?.selectionSet?.selections.find(
-      (selection) => selection.kind === "Field" && selection.name?.value === "edges"
+      (selection) => selection.kind === "Field" && selection.name?.value === "edges",
     );
     expect(edgesField).toBeDefined();
 
@@ -163,12 +163,12 @@ describe("ConfigurationRepository", () => {
 
     const nodeSelections = (edgeSelections[0] as FieldSelection).selectionSet?.selections ?? [];
     const variantField = nodeSelections.find(
-      (selection) => selection.kind === "Field" && selection.name?.value === "variants"
+      (selection) => selection.kind === "Field" && selection.name?.value === "variants",
     );
     expect(variantField).toBeDefined();
 
     const productLevelChannelListings = nodeSelections.find(
-      (selection) => selection.kind === "Field" && selection.name?.value === "channelListings"
+      (selection) => selection.kind === "Field" && selection.name?.value === "channelListings",
     );
     expect(productLevelChannelListings).toBeDefined();
   });
@@ -176,10 +176,10 @@ describe("ConfigurationRepository", () => {
   describe("fetchAllAttributes pagination", () => {
     it("should fetch all attributes across multiple pages", async () => {
       const page1Attrs = Array.from({ length: 100 }, (_, i) =>
-        makeAttributeEdge(`attr-${i}`, `Attribute ${i}`)
+        makeAttributeEdge(`attr-${i}`, `Attribute ${i}`),
       );
       const page2Attrs = Array.from({ length: 50 }, (_, i) =>
-        makeAttributeEdge(`attr-${100 + i}`, `Attribute ${100 + i}`)
+        makeAttributeEdge(`attr-${100 + i}`, `Attribute ${100 + i}`),
       );
 
       const client = createMockClient((opName, variables) => {
@@ -222,10 +222,10 @@ describe("ConfigurationRepository", () => {
 
     it("should paginate choices for attributes with 100+ choices", async () => {
       const page1Choices = Array.from({ length: 100 }, (_, i) =>
-        makeChoiceEdge(`choice-${i}`, `Choice ${i}`)
+        makeChoiceEdge(`choice-${i}`, `Choice ${i}`),
       );
       const page2Choices = Array.from({ length: 30 }, (_, i) =>
-        makeChoiceEdge(`choice-${100 + i}`, `Choice ${100 + i}`)
+        makeChoiceEdge(`choice-${100 + i}`, `Choice ${100 + i}`),
       );
 
       const client = createMockClient((opName, variables) => {
@@ -321,7 +321,7 @@ describe("ConfigurationRepository", () => {
         expect.objectContaining({
           error: "Network timeout",
           truncationRisk: expect.stringContaining("Attributes limited to first 100"),
-        })
+        }),
       );
 
       warnSpy.mockRestore();
@@ -329,7 +329,7 @@ describe("ConfigurationRepository", () => {
 
     it("should use paginated data when pagination succeeds", async () => {
       const paginatedAttrs = Array.from({ length: 5 }, (_, i) =>
-        makeAttributeEdge(`paginated-${i}`, `PaginatedAttr ${i}`)
+        makeAttributeEdge(`paginated-${i}`, `PaginatedAttr ${i}`),
       );
 
       const client = createMockClient((opName) => {
@@ -478,7 +478,7 @@ describe("ConfigurationRepository", () => {
 
       expect(result.categories?.edges).toHaveLength(3);
       expect(
-        operations.filter((op) => Object.values(paginatedLists).includes(op as never))
+        operations.filter((op) => Object.values(paginatedLists).includes(op as never)),
       ).toEqual([]);
     });
 
@@ -543,7 +543,7 @@ describe("ConfigurationRepository", () => {
       });
 
       await expect(new ConfigurationRepository(client).fetchConfig()).rejects.toThrow(
-        "Failed to fetch categories"
+        "Failed to fetch categories",
       );
     });
 
@@ -555,7 +555,7 @@ describe("ConfigurationRepository", () => {
             Object.keys(paginatedLists).map((field) => [
               field,
               { pageInfo: { endCursor: "next", hasNextPage: true }, edges: [] },
-            ])
+            ]),
           );
           return { data: { ...makeEmptyConfigData(), ...firstPages } };
         }
@@ -587,6 +587,6 @@ function listSelection(document: TypedDocumentNode | undefined, field: string): 
     | undefined;
   const listField = operation?.selectionSet.selections.find((s) => s.name?.value === field);
   return JSON.stringify(listField?.selectionSet, (key, value) =>
-    key === "loc" ? undefined : value
+    key === "loc" ? undefined : value,
   );
 }
