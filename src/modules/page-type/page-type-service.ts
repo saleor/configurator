@@ -41,12 +41,15 @@ export class PageTypeService {
   private async getOrCreate(name: string) {
     logger.debug("Looking up page type", { name });
     const pageType = await this.repository.getPageTypeByName(name);
+
     if (pageType?.name === name) {
       logger.debug("Found existing page type", { pageType });
+
       return pageType;
     }
 
     logger.debug("Creating new page type", { name });
+
     return this.repository.createPageType({ name });
   }
 
@@ -59,6 +62,7 @@ export class PageTypeService {
     }
 
     const assignedIds = new Set(pageType.attributes.map((a) => a.id));
+
     return attributeIds.filter((id) => !assignedIds.has(id));
   }
 
@@ -70,13 +74,16 @@ export class PageTypeService {
     referencingEntityType: "pageTypes" | "modelTypes" = "pageTypes",
   ): string[] {
     const referencedAttributes = inputAttributes.filter(isReferencedAttribute);
+
     if (referencedAttributes.length === 0) return [];
 
     const referencedAttrNames = referencedAttributes.map((a) => a.attribute);
     const existingSet = new Set(existingAttributeNames);
     const namesToResolve = referencedAttrNames.filter((name) => !existingSet.has(name));
+
     if (namesToResolve.length === 0) {
       logger.debug("All referenced content attributes are already assigned");
+
       return [];
     }
 
@@ -90,6 +97,7 @@ export class PageTypeService {
     }
 
     const resolvedIds: string[] = [];
+
     for (const name of namesToResolve) {
       const result = validateAttributeReference(
         name,
@@ -98,6 +106,7 @@ export class PageTypeService {
         entityName,
         attributeCache,
       );
+
       if (result.valid) {
         resolvedIds.push(result.attribute.id);
       } else {
@@ -118,6 +127,7 @@ export class PageTypeService {
 
     if (isPageTypeUpdateInput(input)) {
       const updateInput = input;
+
       logger.debug("Processing page type attributes", {
         attributesCount: updateInput.attributes.length,
       });
@@ -163,11 +173,14 @@ export class PageTypeService {
           .filter((a) => existingMap.has(a.name))
           .map((a) => {
             const existing = existingMap.get(a.name);
+
             if (!existing) throw new Error(`Expected attribute "${a.name}" in existing map`);
+
             return existing;
           });
 
         let created: { id: string }[] = [];
+
         if (toCreate.length > 0) {
           try {
             created = await this.attributeService.bootstrapAttributes({
@@ -211,6 +224,7 @@ export class PageTypeService {
           ?.map((attr) => attr.name)
           .filter((name): name is string => name !== null) ?? [];
       let referencedAttributeIds: string[];
+
       try {
         referencedAttributeIds = this.resolveReferencedAttributesFromCache(
           updateInput.attributes,

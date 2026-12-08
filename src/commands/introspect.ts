@@ -1,5 +1,6 @@
 import yaml from "yaml";
 import { z } from "zod";
+
 import type { CommandConfig, CommandHandler } from "../cli/command";
 import {
   baseCommandArgsSchema,
@@ -185,14 +186,17 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
       // Execute main flow
       const diffResult = await this.analyzeDifferences(context);
+
       this.displayResults(diffResult, context);
 
       // Check exit conditions
       const earlyExitResult = this.checkEarlyExitConditions(diffResult.summary, context);
+
       if (earlyExitResult) return earlyExitResult;
 
       // Perform introspection
       const confirmResult = await this.confirmAndExecute(diffResult.summary, context);
+
       if (confirmResult) return confirmResult;
 
       // Show timing
@@ -222,6 +226,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
       this.console.success(INTROSPECT_MESSAGES.SUCCESS_SAVE(args.config));
 
       const totalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+
       this.console.info(INTROSPECT_MESSAGES.TOTAL_TIME(totalTime));
 
       return CommandResult.success();
@@ -331,6 +336,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
         this.console.info(INTROSPECT_MESSAGES.DRY_RUN_HINT);
       }
     }
+
     return CommandResult.success();
   }
 
@@ -342,6 +348,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
   private handleNoChanges(): CommandResult {
     this.console.success(INTROSPECT_MESSAGES.NO_CHANGES);
+
     return CommandResult.success();
   }
 
@@ -351,6 +358,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
   ): Promise<CommandResult | null> {
     // Request confirmation
     const confirmResult = await this.requestConfirmation(summary);
+
     if (confirmResult) return confirmResult;
 
     // Create backup
@@ -383,6 +391,7 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
 
     if (!confirmed) {
       this.console.info(INTROSPECT_MESSAGES.OPERATION_CANCELLED);
+
       return CommandResult.cancelled();
     }
 
@@ -424,11 +433,13 @@ class IntrospectCommandHandler implements CommandHandler<IntrospectCommandArgs, 
     await context.configurator.introspect(context.selectiveOptions, context.metadataKeyFilter);
 
     const configPath = this.console.important(context.args.config);
+
     this.console.success(INTROSPECT_MESSAGES.SUCCESS_SAVE(configPath));
   }
 
   private displayExecutionTime(context: IntrospectContext): void {
     const totalTime = ((Date.now() - context.startTime) / 1000).toFixed(1);
+
     this.console.info(INTROSPECT_MESSAGES.TOTAL_TIME(totalTime));
   }
 
@@ -464,6 +475,7 @@ async function introspectHandler(args: IntrospectCommandArgs): Promise<void> {
     status: result.type,
     configPath: args.config,
   };
+
   if (result.type === "error" && result.message) {
     envelopeResult.message = result.message;
   }

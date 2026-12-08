@@ -115,6 +115,7 @@ export class AttributeCache implements IAttributeCache {
 
   populate(section: AttributeSection, attrs: readonly CachedAttribute[]): void {
     const target = this.sections[section];
+
     for (const attr of attrs) {
       target.set(attr.name, attr);
     }
@@ -132,15 +133,18 @@ export class AttributeCache implements IAttributeCache {
     for (const section of ATTRIBUTE_SECTIONS) {
       if (section === expectedSection) continue;
       const attr = this.sections[section].get(name);
+
       if (attr) {
         return { found: true, actualSection: section, attribute: attr };
       }
     }
+
     return { found: false };
   }
 
   getStats(): CacheStats {
     const { product, content, customer } = this.sections;
+
     return {
       productAttributeCount: product.size,
       contentAttributeCount: content.size,

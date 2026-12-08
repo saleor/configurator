@@ -22,6 +22,7 @@ export async function fetchAllPages<TEdge>(
 
   for (;;) {
     const page = await fetchPage(after);
+
     edges.push(...(page?.edges ?? []));
 
     if (!page?.pageInfo.hasNextPage || !page.pageInfo.endCursor) {

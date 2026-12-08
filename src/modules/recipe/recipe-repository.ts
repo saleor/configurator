@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { parseAllDocuments } from "yaml";
+
 import { ZodValidationError } from "../../lib/errors/zod";
 import { logger } from "../../lib/logger";
 import { checkConfiguration, summarizeUnknownKeys } from "../config/check-configuration";
@@ -15,8 +17,8 @@ import {
 import {
   type Recipe,
   type RecipeManifest,
-  type RecipeMetadata,
   recipeManifestSchema,
+  type RecipeMetadata,
   recipeMetadataSchema,
 } from "./schema";
 
@@ -34,12 +36,15 @@ const MANIFEST_FILE = "manifest.json";
  */
 export function findRecipesDir(startDir: string): string {
   let dir = path.resolve(startDir);
+
   while (true) {
     const candidate = path.join(dir, "recipes");
+
     if (existsSync(path.join(candidate, MANIFEST_FILE))) {
       return candidate;
     }
     const parent = path.dirname(dir);
+
     if (parent === dir) {
       throw new ManifestLoadError(`no recipes/${MANIFEST_FILE} found above ${startDir}`);
     }
@@ -92,12 +97,14 @@ export function parseRecipeYaml(content: string, filePath: string): ParsedRecipe
 function loadRecipeFile(filePath: string): ParsedRecipeYaml {
   try {
     const content = readFileSync(filePath, "utf-8");
+
     return parseRecipeYaml(content, filePath);
   } catch (error) {
     if (error instanceof RecipeLoadError) {
       throw error;
     }
     const message = error instanceof Error ? error.message : String(error);
+
     throw new RecipeLoadError(filePath, message);
   }
 }
@@ -107,6 +114,7 @@ function validateRecipeContent(
   sourceDescription: string,
 ): { metadata: RecipeMetadata; config: SaleorConfig } {
   const metadataResult = recipeMetadataSchema.safeParse(parsed.metadata);
+
   if (!metadataResult.success) {
     throw new RecipeValidationError(
       `Invalid recipe metadata in "${sourceDescription}"`,
@@ -115,6 +123,7 @@ function validateRecipeContent(
   }
 
   const configResult = checkConfiguration(parsed.config);
+
   if (!configResult.success) {
     throw new RecipeValidationError(
       `Invalid recipe configuration in "${sourceDescription}"`,
@@ -140,6 +149,7 @@ export function loadManifest(): RecipeManifest {
     const json = JSON.parse(content);
 
     const result = recipeManifestSchema.safeParse(json);
+
     if (!result.success) {
       throw ZodValidationError.fromZodError(result.error, "Invalid recipe manifest");
     }
@@ -153,6 +163,7 @@ export function loadManifest(): RecipeManifest {
       throw new ManifestLoadError(error.message);
     }
     const message = error instanceof Error ? error.message : String(error);
+
     throw new ManifestLoadError(message);
   }
 }
@@ -161,8 +172,10 @@ export function loadRecipe(recipeName: string): Recipe {
   const manifest = loadManifest();
 
   const entry = manifest.recipes.find((r) => r.name === recipeName);
+
   if (!entry) {
     const availableRecipes = manifest.recipes.map((r) => r.name);
+
     throw new RecipeNotFoundError(recipeName, availableRecipes);
   }
 
@@ -173,6 +186,7 @@ export function loadRecipe(recipeName: string): Recipe {
   const validated = validateRecipeContent(parsed, entry.file);
 
   const expectedName = path.basename(entry.file, path.extname(entry.file));
+
   if (validated.metadata.name !== expectedName) {
     throw new RecipeValidationError(
       `Metadata name "${validated.metadata.name}" does not match filename "${entry.file}"`,
@@ -184,5 +198,6 @@ export function loadRecipe(recipeName: string): Recipe {
 
 export function loadRecipeFromFile(filePath: string): Recipe {
   const parsed = loadRecipeFile(filePath);
+
   return validateRecipeContent(parsed, filePath);
 }

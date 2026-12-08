@@ -1,4 +1,5 @@
 import chalk from "chalk";
+
 import { isCiOutputMode } from "../lib/ci-mode";
 import { OraProgressReporter, type ProgressReporter, SilentProgressReporter } from "./progress";
 
@@ -25,6 +26,7 @@ export class Console {
 
   hint(message: string) {
     const text = textStyle.hint(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -48,6 +50,7 @@ export class Console {
 
   warn(message: string) {
     const text = chalk.yellow(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -57,6 +60,7 @@ export class Console {
 
   success(message: string) {
     const text = chalk.green(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -67,6 +71,7 @@ export class Console {
   error(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     const text = chalk.red(message);
+
     global.console.error(text);
 
     return text;
@@ -74,6 +79,7 @@ export class Console {
 
   prompt(message: string) {
     const text = chalk.cyan(message);
+
     if (!this.options.quiet) {
       process.stdout.write(text);
     }
@@ -83,6 +89,7 @@ export class Console {
 
   header(message: string) {
     const text = chalk.bold.white(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -92,6 +99,7 @@ export class Console {
 
   cancelled(message: string) {
     const text = chalk.red(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -101,6 +109,7 @@ export class Console {
 
   important(path: string) {
     const text = textStyle.important(path);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -110,6 +119,7 @@ export class Console {
 
   code(message: string) {
     const text = textStyle.code(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
@@ -121,17 +131,21 @@ export class Console {
 
   subtitle(message: string) {
     const text = chalk.bold(message); // No color, just bold
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
+
     return text;
   }
 
   field(name: string, value: string) {
     const text = `${chalk.bold(name)}: ${value}`; // Bold label, normal value
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
+
     return text;
   }
 
@@ -152,23 +166,28 @@ export class Console {
     if (!this.options.quiet) {
       global.console.log(message);
     }
+
     return message;
   }
 
   // Muted text for less important info
   muted(message: string) {
     const text = chalk.gray(message);
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
+
     return text;
   }
 
   separator(char: string = "─", length: number = 50) {
     const text = chalk.gray(char.repeat(length));
+
     if (!this.options.quiet) {
       global.console.log(text);
     }
+
     return text;
   }
 
@@ -192,6 +211,7 @@ export class Console {
     if (!this.options.quiet) {
       lines.forEach((line) => global.console.log(line));
     }
+
     return lines.join("\n");
   }
 
@@ -203,6 +223,7 @@ export class Console {
       success: "✅",
       fix: "🔧",
     };
+
     return icons[name];
   }
 }

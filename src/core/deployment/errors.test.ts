@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { COMMAND_NAME } from "../../meta";
 import {
   AuthenticationDeploymentError,
@@ -30,6 +31,7 @@ describe("DeploymentError Classes", () => {
       });
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Network Error");
       expect(message).toContain("Connection refused");
       expect(message).toContain("url: https://store.saleor.cloud");
@@ -42,6 +44,7 @@ describe("DeploymentError Classes", () => {
       const error = new NetworkDeploymentError("Connection failed", {}, originalError);
 
       const verboseMessage = error.getUserMessage(true);
+
       expect(verboseMessage).toContain("Original error:");
       expect(verboseMessage).toContain("ECONNREFUSED");
     });
@@ -62,6 +65,7 @@ describe("DeploymentError Classes", () => {
       });
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Authentication Error");
       expect(message).toContain("Token validation failed");
       expect(message).toContain("Check token permissions in Saleor dashboard");
@@ -86,6 +90,7 @@ describe("DeploymentError Classes", () => {
       );
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Validation Error");
       expect(message).toContain("file: config.yml");
       expect(message).toContain("Missing required field: slug");
@@ -119,6 +124,7 @@ describe("DeploymentError Classes", () => {
       );
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Partial Deployment Failure");
       expect(message).toContain("✅ Completed operations:");
       expect(message).toContain("• Shop settings updated");
@@ -403,6 +409,7 @@ describe("DeploymentError Classes", () => {
     it("should handle edge cases gracefully", () => {
       // Empty failures array
       const error1 = new StageAggregateError("Empty Stage", [], ["Success"]);
+
       expect(error1.getUserMessage()).toContain("0 of 1 failed");
 
       // Error with empty message
@@ -410,6 +417,7 @@ describe("DeploymentError Classes", () => {
         { entity: "Test Entity", error: new Error("") },
       ]);
       const message2 = error2.getUserMessage();
+
       expect(message2).toContain("• Test Entity");
       expect(message2).toContain("Error: ");
 
@@ -418,6 +426,7 @@ describe("DeploymentError Classes", () => {
         { entity: "", error: new Error("Test error") },
       ]);
       const message3 = error3.getUserMessage();
+
       expect(message3).toContain("• ");
       expect(message3).toContain("Error: Test error");
     });
@@ -442,6 +451,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(NetworkDeploymentError);
         expect(result.originalError).toBe(error);
       }
@@ -458,6 +468,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(AuthenticationDeploymentError);
       }
     });
@@ -471,6 +482,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(ValidationDeploymentError);
       }
     });
@@ -512,6 +524,7 @@ describe("DeploymentError Classes", () => {
 
     it("should preserve stack trace from original error", () => {
       const originalError = new Error("Original");
+
       originalError.stack = "Error: Original\n    at test.js:10:5";
 
       const error = new NetworkDeploymentError("Wrapped", {}, originalError);

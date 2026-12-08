@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+
 import type { DiffResult, DiffSummary } from "../diff";
 import type { DeploymentMetrics, StageResilienceMetrics } from "./types";
 import {
@@ -126,6 +127,7 @@ export class DeploymentReportGenerator {
   async saveToFile(path: string): Promise<void> {
     const report = this.generate();
     const json = JSON.stringify(report, null, 2);
+
     await writeFile(path, json, "utf-8");
   }
 

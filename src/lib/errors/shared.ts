@@ -34,9 +34,10 @@ export abstract class BaseError extends Error {
       return this.recoverySuggestions;
     }
 
-    // Import dynamically to avoid circular dependency
+    // oxlint-disable-next-line typescript/no-require-imports -- recovery-guide imports this module
     const { ErrorRecoveryGuide } = require("./recovery-guide");
     const suggestions = ErrorRecoveryGuide.getSuggestions(this.message);
+
     return ErrorRecoveryGuide.formatSuggestions(suggestions);
   }
 }

@@ -1,5 +1,6 @@
 import type { MockInstance } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   createComplexConfig,
   createConfigFile,
@@ -23,8 +24,10 @@ describe("Deploy Command - Integration Tests", () => {
   const originalGovernorEnabled = process.env.GRAPHQL_GOVERNOR_ENABLED;
 
   beforeEach(() => {
-    // These tests use mocked fetch and assert deploy command behavior, not API pacing.
-    // The governor has separate tests, so disabling it here does not remove governor test coverage.
+    /*
+     * These tests use mocked fetch and assert deploy command behavior, not API pacing.
+     * The governor has separate tests, so disabling it here does not remove governor test coverage.
+     */
     process.env.GRAPHQL_GOVERNOR_ENABLED = "false";
     tempDir = createTempDirectory();
 
@@ -82,21 +85,26 @@ describe("Deploy Command - Integration Tests", () => {
       // Verify GraphQL queries were called for diff (fetching current config)
       const configFetchCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return (
           body && (body.includes("GetConfig") || body.includes("shop") || body.includes("channels"))
         );
       });
+
       expect(configFetchCalls.length).toBeGreaterThan(0);
 
       // Verify shop update mutation was called
       const shopUpdateCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("shopSettingsUpdate");
       });
+
       expect(shopUpdateCalls.length).toBeGreaterThan(0);
 
       // Verify request contains expected data
       const shopUpdateBody = (shopUpdateCalls as FetchMockCall[])[0]?.[1]?.body?.toString();
+
       expect(shopUpdateBody).toContain("Updated Shop Name");
 
       // Verify authentication header
@@ -115,6 +123,7 @@ describe("Deploy Command - Integration Tests", () => {
       // Use custom mock that exactly matches the config
       fetchSpy?.mockImplementation(async (_url: string | URL | Request, options?: RequestInit) => {
         const body = JSON.parse(((options as RequestInit | undefined)?.body as string) || "{}");
+
         if (body.operationName === "GetConfig" || body.query?.includes("shop")) {
           return new Response(
             JSON.stringify({
@@ -134,6 +143,7 @@ describe("Deploy Command - Integration Tests", () => {
             },
           );
         }
+
         return new Response(JSON.stringify({ data: {} }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
@@ -162,15 +172,18 @@ describe("Deploy Command - Integration Tests", () => {
       // Should have called GraphQL to fetch current config for diff
       const configFetchCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return (
           body && (body.includes("GetConfig") || body.includes("shop") || body.includes("channels"))
         );
       });
+
       expect(configFetchCalls.length).toBeGreaterThan(0);
 
       // Should NOT have called any mutations (no changes)
       const mutationCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return (
           body &&
           (body.includes("shopSettingsUpdate") ||
@@ -178,6 +191,7 @@ describe("Deploy Command - Integration Tests", () => {
             body.includes("channelUpdate"))
         );
       });
+
       expect(mutationCalls.length).toBe(0);
     });
 
@@ -206,26 +220,33 @@ describe("Deploy Command - Integration Tests", () => {
       // Verify shop update
       const shopCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("shopSettingsUpdate");
       });
+
       expect(shopCalls.length).toBeGreaterThan(0);
 
       // Verify channel operations
       const channelCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("channel");
       });
+
       expect(channelCalls.length).toBeGreaterThan(0);
 
       // Verify product type operations
       const productTypeCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("productType");
       });
+
       expect(productTypeCalls.length).toBeGreaterThan(0);
 
       // Verify request bodies contain expected data
       const shopBody = (shopCalls as FetchMockCall[])[0]?.[1]?.body?.toString();
+
       expect(shopBody).toContain("Complex Shop");
     });
 
@@ -263,8 +284,10 @@ describe("Deploy Command - Integration Tests", () => {
       // In force mode, should still compute diff and execute mutations
       const mutationCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("shopSettingsUpdate");
       });
+
       expect(mutationCalls.length).toBeGreaterThan(0);
     });
   });
@@ -329,8 +352,10 @@ describe("Deploy Command - Integration Tests", () => {
     it("should retry on network errors before failing", { timeout: 10000 }, async () => {
       // Arrange: Mock network error that persists through retries
       let callCount = 0;
+
       fetchSpy?.mockImplementation(() => {
         callCount++;
+
         return Promise.reject(new Error("Network connection failed"));
       });
 
@@ -369,6 +394,7 @@ describe("Deploy Command - Integration Tests", () => {
 
       // Verify all calls had proper authentication headers
       const allCalls = fetchSpy?.mock.calls as FetchMockCall[];
+
       for (const call of allCalls) {
         expect(call[1]?.headers).toMatchObject({
           authorization: `Bearer ${TEST_TOKEN}`,
@@ -535,6 +561,7 @@ invalid_yaml: [
         // Handle product creation with partial failure
         if (body.query?.includes("productCreate")) {
           const variables = body.variables;
+
           if (variables?.input?.slug === "invalid-product") {
             return new Response(
               JSON.stringify({
@@ -550,6 +577,7 @@ invalid_yaml: [
               { status: 200, headers: { "Content-Type": "application/json" } },
             );
           }
+
           // Valid product succeeds
           return new Response(
             JSON.stringify({
@@ -602,15 +630,19 @@ invalid_yaml: [
       // Verify both shop and product operations were attempted
       const shopCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("UpdateShopSettings");
       });
+
       expect(shopCalls.length).toBeGreaterThan(0);
 
       // Verify product-related operations were attempted (even if they fail during reference resolution)
       const productTypeCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("GetProductTypeByName");
       });
+
       expect(productTypeCalls.length).toBeGreaterThan(0);
     });
 
@@ -689,20 +721,26 @@ invalid_yaml: [
       // Verify both operations were attempted
       const shopCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("shopSettingsUpdate");
       });
+
       expect(shopCalls.length).toBeGreaterThan(0);
 
       const channelCalls = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("channelCreate");
       });
+
       expect(channelCalls.length).toBeGreaterThan(0);
     });
 
     it("should show enhanced error messages with suggestions", async () => {
-      // This test verifies the enhanced messaging is displayed, but since we're mocking
-      // console output in the actual command, we mainly verify the exit code behavior
+      /*
+       * This test verifies the enhanced messaging is displayed, but since we're mocking
+       * console output in the actual command, we mainly verify the exit code behavior
+       */
       const configPath = createConfigFile()
         .setFormat("json")
         .withProducts([
@@ -826,8 +864,10 @@ invalid_yaml: [
       // Verify multiple mutations were sent for different entity types
       const allMutations = (fetchSpy?.mock.calls as FetchMockCall[]).filter((call) => {
         const body = call[1]?.body?.toString();
+
         return body?.includes("mutation");
       });
+
       expect(allMutations.length).toBeGreaterThan(5); // Should have multiple mutations
     });
   });

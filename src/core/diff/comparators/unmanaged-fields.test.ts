@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
 import { channelComparator } from "./channel-comparator";
 import { collectionComparator } from "./collection-comparator";

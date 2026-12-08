@@ -14,6 +14,7 @@ function validateEntityType(value: string): EntityType {
   if (!isEntityType(value)) {
     throw new Error(`Invalid entity type "${value}". Valid types: ${ENTITY_TYPES.join(", ")}`);
   }
+
   return value;
 }
 
@@ -31,6 +32,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
     const [type, ...nameParts] = options.entity.split("/");
     const entityType = validateEntityType(type);
     const name = nameParts.join("/");
+
     if (!name) {
       throw new Error(
         `Invalid --entity format "${options.entity}". Entity name cannot be empty (e.g., "Categories/electronics")`,
@@ -39,6 +41,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
     filtered = summary.results.filter((r) => r.entityType === entityType && r.entityName === name);
   } else if (options.entityType) {
     const entityType = validateEntityType(options.entityType);
+
     filtered = summary.results.filter((r) => r.entityType === entityType);
   } else {
     // Unreachable: early return at line 23 guarantees at least one option is set
@@ -50,6 +53,7 @@ export function filterDiffResults(summary: DiffSummary, options: EntityFilterOpt
       if (r.operation === "CREATE") acc.creates++;
       else if (r.operation === "UPDATE") acc.updates++;
       else if (r.operation === "DELETE") acc.deletes++;
+
       return acc;
     },
     { creates: 0, updates: 0, deletes: 0 },

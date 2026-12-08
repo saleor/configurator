@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../../modules/attribute/attribute-cache";
 import type { SaleorConfigurator } from "../../configurator";
 import { DeploymentPipeline } from "../pipeline";

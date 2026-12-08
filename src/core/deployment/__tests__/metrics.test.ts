@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { resilienceTracker } from "../../../lib/utils/resilience-tracker";
 import { MetricsCollector } from "../metrics";
 
@@ -20,6 +21,7 @@ describe("MetricsCollector", () => {
 
       expect(metrics.stageDurations.has("test-stage")).toBe(true);
       const duration = metrics.stageDurations.get("test-stage");
+
       expect(duration).toBeDefined();
       expect(duration).toBeGreaterThanOrEqual(45);
       expect(duration).toBeLessThan(200);
@@ -30,6 +32,7 @@ describe("MetricsCollector", () => {
       await collector.runStage("stage-2", async () => {});
 
       const metrics = collector.getMetrics();
+
       expect(metrics.stageDurations.size).toBe(2);
       expect(metrics.stageDurations.has("stage-1")).toBe(true);
       expect(metrics.stageDurations.has("stage-2")).toBe(true);
@@ -37,6 +40,7 @@ describe("MetricsCollector", () => {
 
     it("returns the stage callback result", async () => {
       const result = await collector.runStage("test-stage", async () => "hello");
+
       expect(result).toBe("hello");
     });
 
@@ -48,6 +52,7 @@ describe("MetricsCollector", () => {
       ).rejects.toThrow("boom");
 
       const metrics = collector.getMetrics();
+
       expect(metrics.stageDurations.has("failing-stage")).toBe(true);
     });
   });
@@ -62,6 +67,7 @@ describe("MetricsCollector", () => {
       const metrics = collector.getMetrics();
 
       const productCounts = metrics.entityCounts.get("Product");
+
       expect(productCounts).toEqual({
         created: 2,
         updated: 1,
@@ -69,6 +75,7 @@ describe("MetricsCollector", () => {
       });
 
       const categoryCounts = metrics.entityCounts.get("Category");
+
       expect(categoryCounts).toEqual({
         created: 0,
         updated: 0,
@@ -93,6 +100,7 @@ describe("MetricsCollector", () => {
   describe("completion", () => {
     it("sets end time when completed", async () => {
       const startTime = new Date();
+
       await collector.runStage("test", async () => {
         // Ensure some time passes
         await new Promise((resolve) => setTimeout(resolve, 10));
@@ -133,9 +141,11 @@ describe("MetricsCollector", () => {
 
       // Try to modify the returned map (should not affect internal state)
       const mutableMap = new Map(metrics1.entityCounts);
+
       mutableMap.clear();
 
       const metrics2 = collector.getMetrics();
+
       expect(metrics2.entityCounts.size).toBe(1);
     });
   });
@@ -176,6 +186,7 @@ describe("MetricsCollector - Resilience Integration", () => {
       const metrics = collector.getMetrics();
 
       const stageResilience = metrics.stageResilience.get("test-stage");
+
       expect(stageResilience).toBeDefined();
       expect(stageResilience?.rateLimitHits).toBe(1);
       expect(stageResilience?.retryAttempts).toBe(2);
@@ -236,6 +247,7 @@ describe("MetricsCollector - Resilience Integration", () => {
       });
 
       const metrics = collector.complete();
+
       expect(metrics.operationResilience.get("query products")).toEqual({
         rateLimitHits: 1,
         retryAttempts: 2,

@@ -1,5 +1,6 @@
 import { readdir, stat, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
+
 import { logger } from "../../lib/logger";
 import { ensureDirectory } from "../../lib/utils/file";
 
@@ -11,10 +12,12 @@ export function extractStoreIdentifier(url: string): string {
   try {
     const parsed = new URL(url);
     const hostname = parsed.hostname;
+
     // For *.saleor.cloud, extract the subdomain (e.g., "store-rzalldyg")
     if (hostname.endsWith(".saleor.cloud")) {
       return hostname.replace(".saleor.cloud", "");
     }
+
     return hostname;
   } catch {
     return "unknown";
@@ -27,18 +30,21 @@ function formatReadableTimestamp(): string {
   const hours = String(now.getHours()).padStart(2, "0");
   const minutes = String(now.getMinutes()).padStart(2, "0");
   const seconds = String(now.getSeconds()).padStart(2, "0");
+
   return `${date}_${hours}h${minutes}m${seconds}s`;
 }
 
-export function generateReportFilename(command?: string, url?: string): string {
+export function generateReportFilename(_command?: string, url?: string): string {
   const storeId = url ? extractStoreIdentifier(url) : "unknown";
   const timestamp = formatReadableTimestamp();
+
   return `${storeId}_${timestamp}${REPORT_EXTENSION}`;
 }
 
 export function generateReportPath(command: string, url: string): string {
   const dir = resolve(process.cwd(), MANAGED_DIR_NAME, command);
   const filename = generateReportFilename(command, url);
+
   return join(dir, filename);
 }
 
@@ -46,12 +52,14 @@ export function getReportsDirectory(commandSubdir?: string): string {
   if (commandSubdir) {
     return resolve(process.cwd(), MANAGED_DIR_NAME, commandSubdir);
   }
+
   return resolve(process.cwd(), MANAGED_DIR_NAME);
 }
 
 export function isInManagedDirectory(reportPath: string): boolean {
   const managedDir = getReportsDirectory();
   const resolvedPath = resolve(reportPath);
+
   return resolvedPath.startsWith(managedDir);
 }
 
@@ -65,7 +73,9 @@ export async function resolveReportPath(
   }
 
   const dir = command ? getReportsDirectory(command) : getReportsDirectory();
+
   await ensureDirectory(dir);
+
   return join(dir, generateReportFilename(command, url));
 }
 
@@ -82,6 +92,7 @@ async function listReportFiles(dir: string): Promise<readonly ReportFileEntry[]>
   const withStats = await Promise.all(
     reportNames.map(async (name) => {
       const fileStat = await stat(join(dir, name));
+
       return { name, mtimeMs: fileStat.mtimeMs };
     }),
   );

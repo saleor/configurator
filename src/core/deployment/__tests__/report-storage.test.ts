@@ -1,4 +1,16 @@
+import { readdir, stat, unlink } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ensureDirectory } from "../../../lib/utils/file";
+import {
+  generateReportFilename,
+  getReportsDirectory,
+  isInManagedDirectory,
+  pruneOldReports,
+  resolveReportPath,
+} from "../report-storage";
 
 vi.mock("node:fs/promises", () => ({
   readdir: vi.fn(),
@@ -13,17 +25,6 @@ vi.mock("../../../lib/utils/file", () => ({
 vi.mock("../../../lib/logger", () => ({
   logger: { warn: vi.fn() },
 }));
-
-import { readdir, stat, unlink } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { ensureDirectory } from "../../../lib/utils/file";
-import {
-  generateReportFilename,
-  getReportsDirectory,
-  isInManagedDirectory,
-  pruneOldReports,
-  resolveReportPath,
-} from "../report-storage";
 
 describe("report-storage", () => {
   beforeEach(() => {
@@ -40,6 +41,7 @@ describe("report-storage", () => {
       vi.setSystemTime(new Date("2025-06-15T10:30:45.123Z"));
 
       const filename = generateReportFilename("deploy", "https://store-abc.saleor.cloud/graphql/");
+
       // Local time offset may vary, so just check the pattern
       expect(filename).toMatch(/^store-abc_2025-06-15_\d{2}h\d{2}m\d{2}s\.json$/);
 
@@ -48,6 +50,7 @@ describe("report-storage", () => {
 
     it("uses 'unknown' when no URL provided", () => {
       const filename = generateReportFilename();
+
       expect(filename).toMatch(/^unknown_\d{4}-\d{2}-\d{2}_\d{2}h\d{2}m\d{2}s\.json$/);
     });
   });
@@ -55,6 +58,7 @@ describe("report-storage", () => {
   describe("getReportsDirectory", () => {
     it("resolves relative to cwd", () => {
       const dir = getReportsDirectory();
+
       expect(dir).toBe(resolve(process.cwd(), ".configurator/reports"));
     });
   });
@@ -62,6 +66,7 @@ describe("report-storage", () => {
   describe("isInManagedDirectory", () => {
     it("returns true for paths inside managed directory", () => {
       const managedPath = join(getReportsDirectory(), "deployment-report-2025-06-15_10-30-45.json");
+
       expect(isInManagedDirectory(managedPath)).toBe(true);
     });
 
@@ -77,6 +82,7 @@ describe("report-storage", () => {
   describe("resolveReportPath", () => {
     it("returns custom path as-is when provided", async () => {
       const result = await resolveReportPath("custom-report.json");
+
       expect(result).toBe("custom-report.json");
       expect(ensureDirectory).not.toHaveBeenCalled();
     });
@@ -108,6 +114,7 @@ describe("report-storage", () => {
     const makeStatMock = (entries: Record<string, number>) =>
       vi.mocked(stat).mockImplementation(async (path) => {
         const name = String(path).split("/").pop() ?? "";
+
         return { mtimeMs: entries[name] ?? 0 } as Awaited<ReturnType<typeof stat>>;
       });
 
@@ -123,6 +130,7 @@ describe("report-storage", () => {
       });
 
       const deleted = await pruneOldReports(dir, 5);
+
       expect(deleted).toEqual([]);
       expect(unlink).not.toHaveBeenCalled();
     });
@@ -165,6 +173,7 @@ describe("report-storage", () => {
       });
 
       const deleted = await pruneOldReports(dir, 5);
+
       expect(deleted).toEqual([]);
     });
 

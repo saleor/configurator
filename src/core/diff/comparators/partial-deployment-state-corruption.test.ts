@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { pageTypeComparator } from "./page-type-comparator";
 import { productTypeComparator } from "./product-type-comparator";
 
@@ -67,6 +68,7 @@ describe("Bug #3: Partial Deployment State Corruption", () => {
 
       expect(deleteResults).toHaveLength(2);
       const deleteNames = deleteResults.map((r) => r.entityName);
+
       expect(deleteNames).toContain("Old Type");
       expect(deleteNames).toContain("Default Type");
     });
@@ -142,16 +144,20 @@ describe("Bug #3: Partial Deployment State Corruption", () => {
 
   describe("Exact Name Matching (repository fixes)", () => {
     it("should document the exact matching fix", () => {
-      // This test documents the fix for the root cause:
-      // 1. Changed GraphQL queries from `first: 1` to `first: 100`
-      // 2. Added client-side exact name matching
-      // 3. This prevents duplicates from being created during deployment
+      /*
+       * This test documents the fix for the root cause:
+       * 1. Changed GraphQL queries from `first: 1` to `first: 100`
+       * 2. Added client-side exact name matching
+       * 3. This prevents duplicates from being created during deployment
+       */
 
-      // The fixes are in:
-      // - src/modules/page-type/repository.ts
-      // - src/modules/product-type/repository.ts
-      // - src/modules/category/repository.ts
-      // - src/modules/product/repository.ts
+      /*
+       * The fixes are in:
+       * - src/modules/page-type/repository.ts
+       * - src/modules/product-type/repository.ts
+       * - src/modules/category/repository.ts
+       * - src/modules/product/repository.ts
+       */
 
       expect(true).toBe(true); // This test just documents the fixes
     });

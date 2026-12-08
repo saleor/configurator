@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, type MockedFunction, vi } from "vitest";
+
 import { logger } from "../logger";
 import { ChunkedProcessor, processEachInChunks, processInChunks } from "./chunked-processor";
 
@@ -36,6 +37,7 @@ describe("ChunkedProcessor", () => {
 
     it("should handle empty arrays", () => {
       const chunks = ChunkedProcessor.splitIntoChunks([], 5);
+
       expect(chunks).toHaveLength(0);
     });
 
@@ -171,6 +173,7 @@ describe("ChunkedProcessor", () => {
         const processFn = vi.fn().mockResolvedValue([]);
 
         const promise = processInChunks(items, processFn);
+
         await vi.runAllTimersAsync();
         const result = await promise;
 
@@ -466,6 +469,7 @@ describe("ChunkedProcessor", () => {
         await promise;
 
         const result = await promise;
+
         expect(result.chunksProcessed).toBe(3);
       });
 
@@ -485,6 +489,7 @@ describe("ChunkedProcessor", () => {
         const waitingCalls = mockedLogger.debug.mock.calls.filter(
           (call) => typeof call[0] === "string" && call[0].includes("Waiting"),
         );
+
         expect(waitingCalls).toHaveLength(1);
       });
 
@@ -494,6 +499,7 @@ describe("ChunkedProcessor", () => {
 
         const processFn = vi.fn().mockImplementation(async (chunk: number[]) => {
           processingOrder.push(chunk[0]);
+
           return [];
         });
 
@@ -516,6 +522,7 @@ describe("processEachInChunks", () => {
       ["a", "b", "c"],
       async (item) => {
         if (item === "b") throw new Error("b failed");
+
         return item.toUpperCase();
       },
       { chunkSize: 3, delayMs: 0 },
@@ -536,6 +543,7 @@ describe("processEachInChunks", () => {
       [1, 2, 3, 4, 5],
       async (item) => {
         processed.push(item);
+
         return item;
       },
       { chunkSize: 2, delayMs: 0 },
@@ -555,6 +563,7 @@ describe("processEachInChunks", () => {
         ["a", "b"],
         async (item) => {
           if (item === "b") throw networkError;
+
           return item;
         },
         { chunkSize: 2, delayMs: 0 },

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 import { ConfigurationValidationError } from "../errors/configuration-errors";
 import {
@@ -60,9 +61,11 @@ describe("Duplicate preflight validation", () => {
 });
 
 describe("attribute names shared across sections", () => {
-  // Saleor enforces uniqueness on slug, not name: a store can hold a
-  // PRODUCT_TYPE and a PAGE_TYPE attribute called "Related Products", and
-  // introspect emits both. Deploying that config must work.
+  /*
+   * Saleor enforces uniqueness on slug, not name: a store can hold a
+   * PRODUCT_TYPE and a PAGE_TYPE attribute called "Related Products", and
+   * introspect emits both. Deploying that config must work.
+   */
   const sharedNameConfig = {
     productAttributes: [{ name: "Related Products", inputType: "DROPDOWN" }],
     contentAttributes: [{ name: "Related Products", inputType: "PLAIN_TEXT" }],
@@ -204,6 +207,7 @@ describe("validateAttributeReferences", () => {
       expect(error).toBeInstanceOf(ConfigurationValidationError);
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes('Did you mean "Publisher"?'))).toBe(true);
     }
   });
@@ -226,6 +230,7 @@ describe("validateAttributeReferences", () => {
     } catch (error) {
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes("Did you mean"))).toBe(false);
     }
   });
@@ -247,6 +252,7 @@ describe("validateAttributeReferences", () => {
     } catch (error) {
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes('Did you mean "Author"?'))).toBe(true);
     }
   });

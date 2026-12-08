@@ -1,10 +1,13 @@
 import Bottleneck from "bottleneck";
+
 import { logger } from "../logger";
 import { delay } from "../utils/resilience";
 
-// Saleor Cloud sandbox API limit: 120 requests/minute per environment.
-// Keep defaults sandbox-safe; production/on-prem can override with env vars.
-// See: https://docs.saleor.io/api-usage/usage-limits
+/*
+ * Saleor Cloud sandbox API limit: 120 requests/minute per environment.
+ * Keep defaults sandbox-safe; production/on-prem can override with env vars.
+ * See: https://docs.saleor.io/api-usage/usage-limits
+ */
 const DEFAULT_MAX_CONCURRENCY = 1;
 const DEFAULT_MIN_TIME_MS = 500;
 const DEFAULT_INTERVAL_CAP = 120;
@@ -15,11 +18,13 @@ const MAX_COOLDOWN_WAIT_MS = 600_000; // 10 minutes absolute maximum
 function parseBoolean(value: string | undefined, defaultValue: boolean, envName?: string): boolean {
   if (value === undefined) return defaultValue;
   const normalized = value.trim().toLowerCase();
+
   if (normalized === "1" || normalized === "true" || normalized === "yes") return true;
   if (normalized === "0" || normalized === "false" || normalized === "no") return false;
   if (envName) {
     logger.warn(`Invalid boolean value "${value}" for ${envName}, using default ${defaultValue}`);
   }
+
   return defaultValue;
 }
 
@@ -30,12 +35,14 @@ function parsePositiveInteger(
 ): number {
   if (value === undefined) return defaultValue;
   const parsed = Number.parseInt(value, 10);
+
   if (Number.isFinite(parsed) && parsed > 0) return parsed;
   if (envName) {
     logger.warn(
       `Invalid positive integer "${value}" for ${envName}, using default ${defaultValue}`,
     );
   }
+
   return defaultValue;
 }
 
@@ -46,12 +53,14 @@ function parseNonNegativeInteger(
 ): number {
   if (value === undefined) return defaultValue;
   const parsed = Number.parseInt(value, 10);
+
   if (Number.isFinite(parsed) && parsed >= 0) return parsed;
   if (envName) {
     logger.warn(
       `Invalid non-negative integer "${value}" for ${envName}, using default ${defaultValue}`,
     );
   }
+
   return defaultValue;
 }
 
@@ -127,6 +136,7 @@ export class GraphQLGovernor {
     }
 
     let started = false;
+
     this.queuedCount++;
 
     return this.limiter
@@ -159,6 +169,7 @@ export class GraphQLGovernor {
     if (normalizedCooldownMs === 0) return;
 
     const cooldownUntilMs = Date.now() + normalizedCooldownMs;
+
     if (cooldownUntilMs > this.cooldownUntilMs) {
       this.cooldownUntilMs = cooldownUntilMs;
     }
@@ -194,11 +205,13 @@ export class GraphQLGovernor {
 
     while (true) {
       const remainingMs = this.getCooldownRemainingMs();
+
       if (remainingMs <= 0) {
         return;
       }
 
       const elapsed = Date.now() - startedAt;
+
       if (elapsed > MAX_COOLDOWN_WAIT_MS) {
         throw new Error(
           `Governor cooldown exceeded maximum wait time of ${MAX_COOLDOWN_WAIT_MS}ms (elapsed: ${elapsed}ms, remaining cooldown: ${remainingMs}ms). API is persistently rate-limiting requests.`,

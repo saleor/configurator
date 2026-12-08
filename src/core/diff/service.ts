@@ -1,4 +1,5 @@
 import yaml from "yaml";
+
 import { cliConsole } from "../../cli/console";
 import { logger } from "../../lib/logger";
 import { scopeConfig, shouldIncludeSection } from "../../lib/utils/selective-options";
@@ -8,10 +9,10 @@ import { ConfigurationLoadError, RemoteConfigurationError } from "../errors/conf
 import type { ServiceContainer } from "../service-container";
 import {
   attributesComparator,
-  type ComparatorOptions,
   categoryComparator,
   channelComparator,
   collectionComparator,
+  type ComparatorOptions,
   customerTypeComparator,
   type EntityComparator,
   menuComparator,
@@ -86,6 +87,7 @@ export class DiffService {
   async compare(options?: DiffOptions): Promise<DiffSummary> {
     const startTime = Date.now();
     const selectiveOptions = this.toSelectiveOptions(options);
+
     logger.info("Starting diff comparison", {
       skipMedia: options?.skipMedia,
       includeSections: selectiveOptions.includeSections,
@@ -119,6 +121,7 @@ export class DiffService {
       const summary = this.calculateSummary(results);
 
       const duration = Date.now() - startTime;
+
       logger.info("Diff comparison completed", {
         totalChanges: summary.totalChanges,
         creates: summary.creates,
@@ -130,6 +133,7 @@ export class DiffService {
       return summary;
     } catch (error) {
       const duration = Date.now() - startTime;
+
       logger.error("Failed to compare configurations", {
         error: error instanceof Error ? error.message : String(error),
         durationMs: duration,
@@ -162,6 +166,7 @@ export class DiffService {
   async compareForIntrospect(options: DiffServiceIntrospectOptions = {}): Promise<DiffSummary> {
     const selectiveOptions = this.toSelectiveOptions(options);
     const startTime = Date.now();
+
     logger.info("Starting diff comparison for introspect");
 
     try {
@@ -179,8 +184,10 @@ export class DiffService {
         });
       }
 
-      // Perform comparisons with swapped order (remote as source, local as target)
-      // This shows what will be removed/added/updated in the local file
+      /*
+       * Perform comparisons with swapped order (remote as source, local as target)
+       * This shows what will be removed/added/updated in the local file
+       */
       const results = await this.performSelectiveComparisons(remoteConfig, localConfig, {
         includeSections: selectiveOptions.includeSections,
         excludeSections: selectiveOptions.excludeSections,
@@ -191,6 +198,7 @@ export class DiffService {
       const summary = this.calculateSummary(results);
 
       const duration = Date.now() - startTime;
+
       logger.info("Introspect diff comparison completed", {
         totalChanges: summary.totalChanges,
         creates: summary.creates,
@@ -202,6 +210,7 @@ export class DiffService {
       return summary;
     } catch (error) {
       const duration = Date.now() - startTime;
+
       logger.error("Failed to compare configurations for introspect", {
         error: error instanceof Error ? error.message : String(error),
         durationMs: duration,
@@ -231,11 +240,13 @@ export class DiffService {
   private async loadLocalConfigurationTolerant(): Promise<SaleorConfig> {
     try {
       const config = await this.services.configStorage.load();
+
       return config || {};
     } catch (error) {
       logger.warn("Local configuration invalid; proceeding as empty for introspect", {
         error: error instanceof Error ? error.message : String(error),
       });
+
       return {} as SaleorConfig;
     }
   }
@@ -347,6 +358,7 @@ export class DiffService {
   private async loadLocalConfiguration(): Promise<SaleorConfig> {
     try {
       const config = await this.services.configStorage.load();
+
       return config || {};
     } catch (error) {
       throw new ConfigurationLoadError(
@@ -366,6 +378,7 @@ export class DiffService {
     metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+
     try {
       const timeoutPromise = new Promise<never>((_, reject) => {
         timeoutHandle = setTimeout(() => {
@@ -472,6 +485,7 @@ export class DiffService {
 
     // Execute comparisons with concurrency limit
     const results = await this.collectComparisons(comparisons);
+
     return results.flat();
   }
 
@@ -495,8 +509,10 @@ export class DiffService {
   ): Promise<readonly DiffResult[]> {
     try {
       const comparator = this.comparators.get(entityType);
+
       if (!comparator) {
         logger.warn(`No comparator found for entity type: ${entityType}`);
+
         return [];
       }
 

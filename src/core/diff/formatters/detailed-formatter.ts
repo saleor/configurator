@@ -1,4 +1,5 @@
 import chalk from "chalk";
+
 import { DIFF_ICONS, DIFF_MESSAGES, FORMAT_CONFIG, OPERATION_LABELS } from "../constants";
 import { renderChanges } from "../render-change";
 import type { DiffResult, DiffSummary, EntityType } from "../types";
@@ -19,6 +20,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
     }
 
     const lines: string[] = [];
+
     this.addHeader(lines);
     this.addIntroduction(lines);
     this.addEntitySections(lines, summary);
@@ -64,6 +66,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
     results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType);
+
     lines.push(chalk.bold.white(`${icon} ${entityType}`));
     lines.push(
       chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR)),
@@ -179,6 +182,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
       if (typedEntity.attributes && typeof typedEntity.attributes === "object") {
         const attrs = typedEntity.attributes as Record<string, unknown>;
         const keys = Object.keys(attrs);
+
         if (keys.length > 0) {
           lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} attributes:`);
           for (const key of keys) {
@@ -186,6 +190,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
             const valStr = Array.isArray(val)
               ? val.map((v) => chalk.cyan(String(v))).join(", ")
               : chalk.cyan(String(val));
+
             lines.push(`      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${key}: ${valStr}`);
           }
         }
@@ -196,6 +201,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
         lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} variants:`);
         for (const v of typedEntity.variants) {
           const sku = v?.sku ?? v?.name ?? "variant";
+
           lines.push(
             `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(
               String(sku),
@@ -206,8 +212,10 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
               const ch = cl?.channel ?? "channel";
               const price =
                 cl?.price !== undefined ? chalk.cyan(String(cl.price)) : chalk.gray("n/a");
+
               return `${chalk.white(ch)}=${price}`;
             });
+
             lines.push(
               `        ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} prices: ${parts.join(", ")}`,
             );

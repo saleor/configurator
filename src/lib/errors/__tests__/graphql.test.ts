@@ -1,5 +1,6 @@
 import type { CombinedError } from "@urql/core";
 import { describe, expect, it } from "vitest";
+
 import { GraphQLError, GraphQLUnknownError } from "../graphql";
 
 describe("GraphQLError", () => {

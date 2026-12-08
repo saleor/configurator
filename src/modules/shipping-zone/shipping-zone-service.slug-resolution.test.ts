@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelOperations } from "../channel/repository";
 import type { ShippingZoneInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
@@ -222,6 +223,7 @@ describe("ShippingZoneService - Slug Resolution", () => {
   describe("update operations with slug resolution", () => {
     it("should resolve slugs when updating shipping zone", async () => {
       const mockOperations = createMockShippingZoneOperations();
+
       mockOperations.updateShippingZone.mockResolvedValue({
         id: "sz1",
         name: "Updated Zone",

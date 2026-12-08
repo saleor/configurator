@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
 import { inject } from "vitest";
 import { parse, stringify } from "yaml";
+
 import { CHECKOUT_CLI, saleorCli } from "./cli";
 import { gql } from "./saleor";
 
@@ -28,6 +30,7 @@ export const writeConfig = (file: string, config: ConfigFile) =>
 /** Reads Saleor as the app the CLI uses. */
 export const readSaleor = <T>(query: string, variables: Record<string, unknown> = {}) => {
   const { apiUrl, token } = inject("saleor");
+
   return gql<T>(apiUrl, query, variables, token);
 };
 
@@ -37,6 +40,7 @@ export const readSaleor = <T>(query: string, variables: Record<string, unknown> 
  */
 export function seedSlice(prefix: string) {
   const p = prefix;
+
   return {
     channels: [
       {
@@ -127,10 +131,13 @@ export type SeedSlice = ReturnType<typeof seedSlice>;
 /** Appends each section of the slice to the same section of an introspected config. */
 function addSlice(config: ConfigFile, slice: SeedSlice): ConfigFile {
   const merged: ConfigFile = { ...config };
+
   for (const [section, entries] of Object.entries(slice)) {
     const existing = Array.isArray(config[section]) ? (config[section] as unknown[]) : [];
+
     merged[section] = [...existing, ...entries];
   }
+
   return merged;
 }
 
@@ -144,9 +151,11 @@ export function seedStore(dir: string, prefix: string, bin = CHECKOUT_CLI) {
   const seedPath = path.join(dir, "seed.yml");
 
   const introspect = cli.introspect(basePath);
+
   if (introspect.exitCode !== 0) {
     throw new Error(`Introspecting the store failed: ${JSON.stringify(introspect)}`);
   }
   writeConfig(seedPath, addSlice(readConfig(basePath), seedSlice(prefix)));
+
   return { seedPath, firstDeploy: cli.deploy(seedPath) };
 }

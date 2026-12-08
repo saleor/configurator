@@ -60,6 +60,7 @@ export class ProductService {
       ...(this.refs || {}),
       getAttributeByNameFromCache: (name: string) => {
         const cached = cache.get("product", name);
+
         return cached ? cachedToResolverAttribute(cached) : null;
       },
     };
@@ -73,6 +74,7 @@ export class ProductService {
   primeCategoryCache(categories: Array<{ id: string; slug: string; name?: string | null }>) {
     for (const category of categories) {
       const key = (category.slug || "").toLowerCase();
+
       if (key) {
         this.categoryIdCache.set(key, category.id);
       }
@@ -99,6 +101,7 @@ export class ProductService {
     if (raw.startsWith("{") && raw.endsWith("}")) {
       try {
         JSON.parse(raw);
+
         return raw; // Valid JSON, pass through unchanged
       } catch {
         // Looks like JSON but isn't - likely user error like "{Contact us}"
@@ -130,15 +133,18 @@ export class ProductService {
       productTypeName,
       async () => {
         const cached = this.productTypeIdCache.get(productTypeName.toLowerCase());
+
         if (cached) return cached;
 
         const productType = await this.repository.getProductTypeByName(productTypeName);
+
         if (!productType) {
           throw new EntityNotFoundError(
             `Product type "${productTypeName}" not found. Make sure it exists in your productTypes configuration.`,
           );
         }
         this.productTypeIdCache.set(productTypeName.toLowerCase(), productType.id);
+
         return productType.id;
       },
       ProductError,
@@ -156,14 +162,18 @@ export class ProductService {
       categoryPath,
       async () => {
         const cached = this.categoryIdCache.get(categoryPath.toLowerCase());
+
         if (cached) return cached;
 
         const category = await this.repository.getCategoryByPath(categoryPath);
+
         if (!category) {
           const suggestions = this.buildCategorySuggestions(categoryPath);
+
           throw new EntityNotFoundError(`Category "${categoryPath}" not found. ${suggestions}`);
         }
         this.categoryIdCache.set(categoryPath.toLowerCase(), category.id);
+
         return category.id;
       },
       ProductError,
@@ -199,15 +209,18 @@ export class ProductService {
         // Prefer injected channel resolver (channel service cache)
         if (this.refs?.getChannelIdBySlug) {
           const id = await this.refs.getChannelIdBySlug(channelSlug);
+
           if (id) return id;
         }
 
         const channel = await this.repository.getChannelBySlug(channelSlug);
+
         if (!channel) {
           throw new EntityNotFoundError(
             `Channel "${channelSlug}" not found. Make sure it exists in your channels configuration.`,
           );
         }
+
         return channel.id;
       },
       ProductError,
@@ -233,6 +246,7 @@ export class ProductService {
 
     // Handle Saleor thumbnail URLs: extract the media ID (case-insensitive match)
     const saleorThumbnailMatch = normalizedUrl.match(/\/thumbnail\/([^/]+)\//i);
+
     if (saleorThumbnailMatch) {
       return `saleor:${saleorThumbnailMatch[1]}`;
     }
@@ -258,8 +272,10 @@ export class ProductService {
    */
   private resolveExistingMediaSourceUrl(media: ProductMedia): string {
     const metadataSource = extractSourceUrlFromMetadata(media.metadata);
+
     if (metadataSource) {
       const normalized = this.normalizeExternalMediaUrl(metadataSource);
+
       if (normalized.length > 0) {
         return normalized;
       }
@@ -284,15 +300,19 @@ export class ProductService {
 
     // Create fingerprint maps for comparison
     const desiredFingerprints = new Map<string, { alt?: string }>();
+
     for (const media of desired) {
       const fingerprint = this.extractMediaFingerprint(media.externalUrl);
+
       desiredFingerprints.set(fingerprint, { alt: media.alt?.trim() || undefined });
     }
 
     const existingFingerprints = new Map<string, { alt?: string }>();
+
     for (const media of existing) {
       const sourceUrl = this.resolveExistingMediaSourceUrl(media);
       const fingerprint = this.extractMediaFingerprint(sourceUrl);
+
       existingFingerprints.set(fingerprint, { alt: media.alt?.trim() || undefined });
     }
 
@@ -303,6 +323,7 @@ export class ProductService {
 
     for (const [fingerprint, desiredMeta] of desiredFingerprints) {
       const existingMeta = existingFingerprints.get(fingerprint);
+
       if (!existingMeta) {
         return false; // Missing media
       }
@@ -344,6 +365,7 @@ export class ProductService {
         return false;
       }
       processedUrls.add(media.externalUrl);
+
       return true;
     });
 
@@ -365,6 +387,7 @@ export class ProductService {
         desiredCount: uniqueMedia.length,
         existingCount: existingMedia.length,
       });
+
       return; // No changes needed
     }
 
@@ -525,6 +548,7 @@ export class ProductService {
 
     if (allFailures.length > 0) {
       const errorMessage = `Failed to bootstrap ${allFailures.length} of ${products.length} products. Re-running deploy is safe and will resume from what is still missing.`;
+
       logger.error(errorMessage, {
         created: createdProducts.length,
         updated: updatedProducts.length,
@@ -558,6 +582,7 @@ export class ProductService {
     const slugs = products.map((p) => p.slug);
 
     const existingProducts = await this.repository.getProductsBySlugs(slugs);
+
     existingProducts.forEach((product) => {
       if (product?.slug) {
         existingProductsMap.set(product.slug, product);
@@ -569,6 +594,7 @@ export class ProductService {
 
     for (const productInput of products) {
       const existing = existingProductsMap.get(productInput.slug);
+
       if (existing) {
         toUpdate.push({ existing, input: productInput });
       } else {
@@ -623,6 +649,7 @@ export class ProductService {
       );
 
       let createInputs: Awaited<ReturnType<ProductService["resolveBulkCreateInputs"]>>;
+
       try {
         createInputs = await this.resolveBulkCreateInputs(batch, options);
       } catch (error) {
@@ -820,6 +847,7 @@ export class ProductService {
         { error: initialError },
       );
       this.recordBatchFailure(batch, initialError, allFailures);
+
       return;
     }
 
@@ -829,6 +857,7 @@ export class ProductService {
     for (let i = 0; i < batch.length; i++) {
       const input = batch[i];
       const existing = foundBySlug.get(input.slug);
+
       if (existing) {
         createdProducts.push(existing);
         batchCreatedWithInput.push({ input, product: existing });
@@ -848,6 +877,7 @@ export class ProductService {
           durationMs: now() - batchStartMs,
         },
       );
+
       return;
     }
 
@@ -902,14 +932,18 @@ export class ProductService {
     const queryOnce = async (): Promise<boolean> => {
       try {
         const existing = await this.repository.getProductsBySlugs(slugs);
+
         verified = true;
         for (const product of existing) {
           if (product?.slug) {
             foundBySlug.set(product.slug, product);
           }
         }
-        // productBulkCreate commits in a single DB transaction, so once any
-        // product from this batch is visible the transaction has committed.
+
+        /*
+         * productBulkCreate commits in a single DB transaction, so once any
+         * product from this batch is visible the transaction has committed.
+         */
         return foundBySlug.size > 0;
       } catch (lookupError) {
         logger.debug("Slug check after bulk create timeout failed; will retry until deadline", {
@@ -917,6 +951,7 @@ export class ProductService {
           totalBatches,
           error: lookupError instanceof Error ? lookupError.message : String(lookupError),
         });
+
         return false;
       }
     };
@@ -927,6 +962,7 @@ export class ProductService {
 
     while (now() < deadlineAt) {
       const waitMs = Math.min(pollIntervalMs, deadlineAt - now());
+
       if (waitMs <= 0) {
         break;
       }
@@ -945,6 +981,7 @@ export class ProductService {
     allFailures: Array<{ entity: string; error: Error }>,
   ): void {
     const errorObj = error instanceof Error ? error : new Error(String(error));
+
     for (const p of batch) {
       allFailures.push({
         entity: p.name,
@@ -965,9 +1002,11 @@ export class ProductService {
   ): Promise<void> {
     for (const { input, product } of created) {
       const sourceUrls = (input.media ?? []).map((media) => media.externalUrl);
+
       if (sourceUrls.length === 0) continue;
 
       const createdMedia = product.media ?? [];
+
       if (createdMedia.length !== sourceUrls.length) {
         allFailures.push({
           entity: input.name,
@@ -1019,6 +1058,7 @@ export class ProductService {
         };
 
         const updated = await this.repository.updateProduct(existing.id, updateInput);
+
         updatedProducts.push(updated);
       } catch (error) {
         if (isTransientError(error)) {
@@ -1067,6 +1107,7 @@ export class ProductService {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
         const product = updatedProducts.find((p) => p.slug === productInput.slug);
+
         if (!product) return;
 
         if (productInput.channelListings && productInput.channelListings.length > 0) {
@@ -1074,6 +1115,7 @@ export class ProductService {
             const channelInputs = await this.resolveProductChannelListingsForBulk(
               productInput.channelListings,
             );
+
             await this.repository.updateProductChannelListings(product.id, {
               updateChannels: channelInputs,
             });
@@ -1092,6 +1134,7 @@ export class ProductService {
     const transientFailure = results.find(
       (r) => r.status === "rejected" && isTransientError(r.reason),
     );
+
     if (transientFailure && transientFailure.status === "rejected") {
       throw transientFailure.reason;
     }
@@ -1125,6 +1168,7 @@ export class ProductService {
 
     if (variantInput.channelListings && variantInput.channelListings.length > 0) {
       const existingByChannelId = new Map<string, string>();
+
       for (const cl of existingVariant.channelListings ?? []) {
         if (cl?.id && cl.channel?.id) {
           existingByChannelId.set(cl.channel.id, cl.id);
@@ -1145,6 +1189,7 @@ export class ProductService {
       for (const listing of variantInput.channelListings) {
         const channelId = await this.resolveChannelReference(listing.channel);
         const existingListingId = existingByChannelId.get(channelId);
+
         if (existingListingId) {
           toUpdate.push({
             channelListing: existingListingId,
@@ -1197,6 +1242,7 @@ export class ProductService {
 
     for (const { existing, input: productInput } of toUpdate) {
       const product = updatedProducts.find((p) => p.slug === productInput.slug);
+
       if (product?.id && productInput.variants && productInput.variants.length > 0) {
         productsWithVariants.push({
           productId: product.id,
@@ -1279,6 +1325,7 @@ export class ProductService {
             updateResult.results.forEach(({ errors }, index) => {
               if (errors && errors.length > 0) {
                 const variant = chunk[index];
+
                 allFailures.push({
                   entity: `${variant.productInput.name} - ${variant.variantInput.sku}`,
                   error: new Error(errors.map((e) => `${e.path || ""}: ${e.message}`).join(", ")),
@@ -1330,6 +1377,7 @@ export class ProductService {
             variantResult.results.forEach(({ errors }, index) => {
               if (errors && errors.length > 0) {
                 const variant = chunk[index];
+
                 allFailures.push({
                   entity: `${variant.productInput.name} - ${variant.variantInput.sku}`,
                   error: new Error(errors.map((e) => `${e.path || ""}: ${e.message}`).join(", ")),
@@ -1367,6 +1415,7 @@ export class ProductService {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
         const product = updatedProducts.find((p) => p.slug === productInput.slug);
+
         if (!product) return;
 
         if (productInput.media !== undefined) {
@@ -1385,6 +1434,7 @@ export class ProductService {
     const transientFailure = results.find(
       (r) => r.status === "rejected" && isTransientError(r.reason),
     );
+
     if (transientFailure && transientFailure.status === "rejected") {
       throw transientFailure.reason;
     }

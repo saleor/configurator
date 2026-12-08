@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { DuplicateIssue } from "../../core/validation/preflight";
 import { Console } from "../console";
 import { printDuplicateIssues } from "./duplicates";

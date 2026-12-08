@@ -85,6 +85,7 @@ export const channelComparator = entityComparator<ChannelEntity>({
     if (!channel.slug || typeof channel.slug !== "string") {
       throw new EntityValidationError("Channel entity must have a valid slug");
     }
+
     return channel.slug;
   },
 
@@ -95,12 +96,14 @@ export const channelComparator = entityComparator<ChannelEntity>({
 
     const desiredSettings = settingsOf(desired);
     const currentSettings = settingsOf(current);
+
     for (const field of CHANNEL_SETTINGS_FIELDS) {
       changes.at("settings").managedValue(field, desiredSettings[field], currentSettings[field]);
     }
 
     const desiredTax = taxConfigurationOf(desired);
     const currentTax = taxConfigurationOf(current);
+
     for (const field of TAX_CONFIGURATION_FIELDS) {
       changes.at("taxConfiguration").managedValue(field, desiredTax[field], currentTax[field]);
     }

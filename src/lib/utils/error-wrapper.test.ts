@@ -1,5 +1,6 @@
 import type { CombinedError } from "@urql/core";
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from "vitest";
+
 import { GraphQLError } from "../errors/graphql";
 import { AttributeNotFoundError } from "../errors/validation-errors";
 import { logger } from "../logger";
@@ -56,6 +57,7 @@ class MockGraphQLError extends Error {
 // Mock CombinedError from URQL
 const createMockCombinedError = (message: string): CombinedError => {
   const graphQLError: GraphQLErrorObject = { message };
+
   return {
     name: "CombinedError",
     message,
@@ -278,6 +280,7 @@ describe("ServiceErrorWrapper", () => {
 
         const mockFn = vi.fn().mockRejectedValue(validCombinedError);
         const wrappedError = new MockGraphQLError("Handled GraphQL error", "GRAPHQL_ERROR");
+
         mockedGraphQLError.fromCombinedError.mockReturnValue(wrappedError as GraphQLError);
 
         await expect(
@@ -289,6 +292,7 @@ describe("ServiceErrorWrapper", () => {
 
       it("should not treat regular errors as CombinedErrors", async () => {
         const regularError = new Error("Regular error");
+
         // Add graphQLErrors property but not as array to test type guard
         (regularError as unknown as { graphQLErrors: string }).graphQLErrors = "not an array";
 

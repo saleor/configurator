@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
 
 const editorJs = (blocks: unknown[]) => JSON.stringify({ time: 1, blocks, version: "2.24.3" });

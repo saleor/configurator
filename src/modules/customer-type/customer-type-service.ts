@@ -54,7 +54,9 @@ export class CustomerTypeService {
         input.name,
         attributeCache,
       );
+
       if (!result.valid) throw result.error;
+
       return result.attribute.id;
     });
   }
@@ -77,15 +79,18 @@ export class CustomerTypeService {
   ): Promise<CustomerType> {
     if (!existing) {
       logger.debug("Creating customer type", { slug: input.slug });
+
       return this.repository.createCustomerType(this.toUpdateInput(input));
     }
 
     if (!this.hasChanges(existing, input)) {
       logger.debug("Customer type is up to date", { slug: input.slug });
+
       return existing;
     }
 
     logger.debug("Updating customer type", { slug: input.slug, id: existing.id });
+
     return this.repository.updateCustomerType(existing.id, this.toUpdateInput(input));
   }
 
@@ -147,6 +152,7 @@ export class CustomerTypeService {
 
     if (failures.length > 0) {
       const reason = failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ");
+
       logger.error(`Failed to bootstrap ${failures.length} of ${inputs.length} customer types`, {
         failures: reason,
       });

@@ -17,6 +17,7 @@ export function installCli(dir: string, spec: string): string {
     stdio: ["ignore", "ignore", "inherit"],
     timeout: 5 * 60_000,
   });
+
   return path.join(dir, "node_modules", ...PACKAGE_NAME.split("/"), "bin", "cli.mjs");
 }
 
@@ -34,6 +35,8 @@ export function packCheckout(dir: string): string {
     timeout: 2 * 60_000,
   });
   const tarball = output.trim().split("\n").pop()?.trim();
+
   if (!tarball?.endsWith(".tgz")) throw new Error(`pnpm pack printed no tarball:\n${output}`);
+
   return path.isAbsolute(tarball) ? tarball : path.join(dir, tarball);
 }

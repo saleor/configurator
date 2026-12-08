@@ -18,6 +18,7 @@ export function pageTypeComparator(entityType: "Page Types" | "Model Types"): En
 
       const desiredAttributes = "attributes" in desired ? desired.attributes : undefined;
       const currentAttributes = "attributes" in current ? current.attributes : undefined;
+
       // Deploy leaves the attributes of a type that doesn't list any as they are.
       if (isUnmanagedField(desiredAttributes, changes.options)) return;
       compareAssignedAttributes(

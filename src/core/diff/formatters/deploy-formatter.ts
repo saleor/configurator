@@ -1,4 +1,5 @@
 import chalk from "chalk";
+
 import { DIFF_ICONS, DIFF_MESSAGES, FORMAT_CONFIG } from "../constants";
 import { countAppliedChanges, formatDeployRemovals, listDeployRemovals } from "../diff-operations";
 import { renderChanges } from "../render-change";
@@ -20,6 +21,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     }
 
     const lines: string[] = [];
+
     this.addHeader(lines);
     this.addEntitySections(lines, summary);
     this.addSummarySection(lines, summary);
@@ -47,6 +49,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType);
+
     lines.push(chalk.bold.white(`${icon} ${entityType}`));
     lines.push(
       chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR)),
@@ -113,6 +116,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
               ? chalk.green("true")
               : chalk.red("false")
             : chalk.cyan(String(e[field]));
+
         lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${field}: ${value}`);
       }
     }
@@ -135,6 +139,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     if (e?.attributes && typeof e.attributes === "object") {
       const attrs = e.attributes as Record<string, unknown>;
       const keys = Object.keys(attrs);
+
       if (keys.length > 0) {
         lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} attributes:`);
         for (const key of keys) {
@@ -142,6 +147,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
           const formatted = Array.isArray(val)
             ? val.map((v) => chalk.cyan(String(v))).join(", ")
             : chalk.cyan(String(val));
+
           lines.push(`      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${key}: ${formatted}`);
         }
       }
@@ -152,6 +158,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
       lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} variants:`);
       for (const v of e.variants) {
         const sku = v?.sku ?? v?.name ?? "variant";
+
         lines.push(
           `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(
             String(sku),
@@ -162,8 +169,10 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
             const ch = cl?.channel ?? "channel";
             const price =
               cl?.price !== undefined ? chalk.cyan(String(cl.price)) : chalk.gray("n/a");
+
             return `${chalk.white(ch)}=${price}`;
           });
+
           lines.push(`        ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} prices: ${list.join(", ")}`);
         }
       }
@@ -177,6 +186,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     );
 
     const changes: string[] = [];
+
     if (summary.creates > 0) {
       changes.push(chalk.green(`${summary.creates} to create`));
     }
@@ -184,6 +194,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
       changes.push(chalk.yellow(`${summary.updates} to update`));
     }
     const applied = countAppliedChanges(summary);
+
     lines.push(
       changes.length > 0
         ? `Total: ${applied} ${applied === 1 ? "change" : "changes"} (${changes.join(", ")})`
@@ -194,6 +205,7 @@ export class DeployDiffFormatter extends BaseDiffFormatter {
     }
 
     const removals = listDeployRemovals(summary);
+
     if (removals.length > 0) {
       lines.push("");
       lines.push(chalk.bold.red("Deploy removes from Saleor:"));

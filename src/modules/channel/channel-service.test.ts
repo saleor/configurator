@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { ChannelService } from "./channel-service";
 
 describe("ChannelService", () => {

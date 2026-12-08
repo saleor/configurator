@@ -18,6 +18,7 @@ export class MetadataService {
     current?: CurrentMetadata,
   ): Promise<void> {
     const changes = diffMetadata(desired, toMetadataInput(current));
+
     if (changes.length === 0) return;
 
     logger.debug("Updating metadata", { id, keys: changes.map((change) => change.key) });

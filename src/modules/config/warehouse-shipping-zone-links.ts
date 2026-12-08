@@ -11,10 +11,12 @@ function union(first: readonly string[] | undefined, second: readonly string[]):
  */
 export function mergeWarehouseShippingZoneLinks(config: SaleorConfig): SaleorConfig {
   const { warehouses, shippingZones } = config;
+
   if (!warehouses || !shippingZones) return config;
 
   const zonesByWarehouse = new Map<string, string[]>();
   const warehousesByZone = new Map<string, string[]>();
+
   for (const zone of shippingZones) {
     for (const slug of zone.warehouses ?? []) {
       zonesByWarehouse.set(slug, [...(zonesByWarehouse.get(slug) ?? []), zone.name]);
@@ -30,12 +32,16 @@ export function mergeWarehouseShippingZoneLinks(config: SaleorConfig): SaleorCon
     ...config,
     warehouses: warehouses.map((warehouse) => {
       const linked = zonesByWarehouse.get(warehouse.slug) ?? [];
+
       if (linked.length === 0) return warehouse;
+
       return { ...warehouse, shippingZones: union(warehouse.shippingZones, linked) };
     }),
     shippingZones: shippingZones.map((zone) => {
       const linked = warehousesByZone.get(zone.name) ?? [];
+
       if (linked.length === 0) return zone;
+
       return { ...zone, warehouses: union(zone.warehouses, linked) };
     }),
   };

@@ -16,6 +16,7 @@ export class ShopService {
         // Handle union type - if it's an empty create input, skip update
         if (Object.keys(input).length === 0) {
           logger.debug("No shop settings to update");
+
           return null; // No settings to update for create case
         }
 
@@ -29,6 +30,7 @@ export class ShopService {
         const result = await this.repository.updateShopSettings(input);
 
         logger.debug("Successfully updated shop settings");
+
         return result;
       },
       ShopSettingsUpdateError,

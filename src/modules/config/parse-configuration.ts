@@ -15,6 +15,7 @@ export function parseConfiguration(rawConfig: unknown): SaleorConfig {
     );
   }
   const result = checkConfiguration(rawConfig);
+
   if (!result.success) {
     throw ZodValidationError.fromZodError(
       result.error,
@@ -24,5 +25,6 @@ export function parseConfiguration(rawConfig: unknown): SaleorConfig {
   for (const warning of summarizeUnknownKeys(result.unknownKeys)) {
     logger.warn(warning.message);
   }
+
   return mergeWarehouseShippingZoneLinks(result.data);
 }

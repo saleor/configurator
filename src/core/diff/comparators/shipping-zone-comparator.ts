@@ -66,6 +66,7 @@ function compareShippingMethods(
     (methodChanges, desired, current) => {
       const { channelListings: desiredListings, ...desiredFields } = desired;
       const { channelListings: currentListings, ...currentFields } = current;
+
       methodChanges.fields(desiredFields, currentFields);
       methodChanges.members(
         "channelListings",
@@ -89,6 +90,7 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     if (!zone.name) {
       throw new Error("Shipping zone must have a valid name");
     }
+
     return zone.name;
   },
 
@@ -124,8 +126,10 @@ export const shippingZoneComparator = entityComparator<ShippingZoneInput>({
     changes.metadata(desired, current);
 
     const currentMethods = new Map((current.shippingMethods ?? []).map((m) => [m.name, m]));
+
     for (const method of desired.shippingMethods ?? []) {
       const currentMethod = currentMethods.get(method.name);
+
       if (currentMethod) {
         changes.at("shippingMethods", method.name).metadata(method, currentMethod);
       }

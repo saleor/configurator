@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { ConfigurationService } from "../config/config-service";
 import type { ConfigurationOperations } from "../config/repository";
 import type { CategoryInput } from "../config/schema/schema";
@@ -74,13 +75,17 @@ describe("Category Round-Trip Integrity", () => {
             ? { id: parentId, slug: deployedCategories.find((c) => c.id === parentId)?.slug ?? "" }
             : null,
         };
+
         deployedCategories.push(category);
+
         return Promise.resolve(category);
       }),
       updateCategory: vi.fn().mockImplementation((id, input) => {
         const category = deployedCategories.find((c) => c.id === id);
+
         if (!category) throw new Error(`No category ${id}`);
         category.name = input.name;
+
         return Promise.resolve(category);
       }),
       getCategoryByName: vi.fn().mockImplementation((name) => {
@@ -140,12 +145,14 @@ describe("Category Round-Trip Integrity", () => {
     const electronics = introspectedConfig.categories?.find(
       (c): c is CategoryWithSubcategories => c.slug === "electronics",
     );
+
     expect(electronics).toBeDefined();
     expect(electronics?.subcategories).toHaveLength(2);
 
     const computers = electronics?.subcategories?.find(
       (c): c is CategoryWithSubcategories => c.slug === "computers",
     );
+
     expect(computers).toBeDefined();
     expect(computers?.subcategories).toHaveLength(2);
     expect(computers?.subcategories?.map((c: CategoryWithSubcategories) => c.slug)).toContain(
@@ -158,6 +165,7 @@ describe("Category Round-Trip Integrity", () => {
     const audio = electronics?.subcategories?.find(
       (c): c is CategoryWithSubcategories => c.slug === "audio",
     );
+
     expect(audio).toBeDefined();
     expect(audio?.subcategories).toBeUndefined();
 
@@ -165,6 +173,7 @@ describe("Category Round-Trip Integrity", () => {
     const clothing = introspectedConfig.categories?.find(
       (c): c is CategoryWithSubcategories => c.slug === "clothing",
     );
+
     expect(clothing).toBeDefined();
     expect(clothing?.subcategories).toHaveLength(1);
     expect(clothing?.subcategories?.[0].slug).toBe("mens");
@@ -174,8 +183,10 @@ describe("Category Round-Trip Integrity", () => {
   });
 
   it("should handle categories deployed in random order", async () => {
-    // When categories are created out of order (child before parent)
-    // the system should still build the correct hierarchy on introspection
+    /*
+     * When categories are created out of order (child before parent)
+     * the system should still build the correct hierarchy on introspection
+     */
 
     const mockConfigRepository: ConfigurationOperations = {
       fetchConfig: vi.fn().mockResolvedValue({
@@ -233,9 +244,11 @@ describe("Category Round-Trip Integrity", () => {
     expect(config.categories?.[0].slug).toBe("electronics");
 
     const electronicsCategory = config.categories?.[0] as CategoryWithSubcategories;
+
     expect(electronicsCategory.subcategories?.[0].slug).toBe("computers");
 
     const computersCategory = electronicsCategory.subcategories?.[0] as CategoryWithSubcategories;
+
     expect(computersCategory.subcategories?.[0].slug).toBe("laptops");
   });
 });

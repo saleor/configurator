@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 
 import { readFileSync, writeFileSync } from "node:fs";
+
 import { getSupportedSaleorMinor } from "../src/lib/package-info.js";
 
 interface JsonSchemaProperty {
@@ -38,6 +39,7 @@ function generateSchemaDocs(): void {
 
     // Write to SCHEMA.md
     const outputPath = "SCHEMA.md";
+
     writeFileSync(outputPath, markdown, "utf8");
 
     console.log(`✅ Schema documentation generated successfully: ${outputPath}`);
@@ -50,6 +52,7 @@ function generateSchemaDocs(): void {
 
 function generateMarkdownFromSchema(schema: JsonSchema): string {
   let markdown = `# ${schema.title}\n\n`;
+
   markdown += `**Supported Saleor minor:** \`${getSupportedSaleorMinor()}.x\`\n\n`;
   markdown += `${schema.description}\n\n`;
   markdown += `> [!TIP]\n`;
@@ -84,6 +87,7 @@ function generatePropertySection(
 
   // Handle property name and type
   const typeInfo = getTypeInfo(property, schema);
+
   markdown += `${headerPrefix} ${name}\n\n`;
 
   // Add description from schema
@@ -108,6 +112,7 @@ function generatePropertySection(
     } else {
       // Show as list for large enums
       const chunks = [];
+
       for (let i = 0; i < property.enum.length; i += 6) {
         chunks.push(
           property.enum
@@ -130,6 +135,7 @@ function generatePropertySection(
       const propType = getTypeInfo(prop, schema);
       const isRequired = property.required?.includes(propName);
       const friendlyDescription = getFriendlyDescription(prop.description);
+
       markdown += `- **${propName}** (\`${propType.type}\`)${
         isRequired ? " *required*" : ""
       }: ${friendlyDescription}\n`;
@@ -141,15 +147,18 @@ function generatePropertySection(
   if (property.type === "array" && property.items) {
     markdown += "**Array items:**\n\n";
     const itemType = getTypeInfo(property.items, schema);
+
     markdown += `Each item is of type: \`${itemType.type}\`\n\n`;
 
     // Extract properties from array items, handling union types
     const itemProperties = extractPropertiesFromItem(property.items, schema);
+
     if (itemProperties.length > 0) {
       markdown += "**Item properties:**\n\n";
       for (const { name: propName, property: prop, required } of itemProperties) {
         const propType = getTypeInfo(prop, schema);
         const friendlyDescription = getFriendlyDescription(prop.description);
+
         markdown += `- **${propName}** (\`${propType.type}\`)${
           required ? " *required*" : ""
         }: ${friendlyDescription}\n`;
@@ -162,6 +171,7 @@ function generatePropertySection(
           } else {
             markdown += `\n`;
             const chunks = [];
+
             for (let i = 0; i < prop.enum.length; i += 6) {
               chunks.push(
                 prop.enum
@@ -209,11 +219,15 @@ function extractPropertiesFromItem(
 
     for (const variant of item.anyOf) {
       const variantProps = extractPropertiesFromItem(variant, schema);
+
       for (const { name, property, required } of variantProps) {
-        // Merge properties from different union variants
-        // If a property exists in multiple variants, combine their info
+        /*
+         * Merge properties from different union variants
+         * If a property exists in multiple variants, combine their info
+         */
         if (propertyMap.has(name)) {
           const existing = propertyMap.get(name);
+
           if (!existing) continue;
           // Keep the more detailed property definition
           if (property.description && !existing.property.description) {
@@ -238,6 +252,7 @@ function extractPropertiesFromItem(
   // Handle references
   if (item.$ref) {
     const refKey = item.$ref.split("/").pop();
+
     if (refKey && schema.$defs?.[refKey]) {
       return extractPropertiesFromItem(schema.$defs[refKey], schema);
     }
@@ -257,6 +272,7 @@ function getTypeInfo(
   if (property.$ref) {
     // Handle reference to definition
     const refKey = property.$ref.split("/").pop();
+
     if (refKey && schema.$defs?.[refKey]) {
       return getTypeInfo(schema.$defs[refKey], schema);
     }
@@ -275,6 +291,7 @@ function getTypeInfo(
     const types = property.anyOf.map((p) => getTypeInfo(p, schema).type);
     // Deduplicate identical types (like "object | object")
     const uniqueTypes = [...new Set(types)];
+
     return {
       type: uniqueTypes.join(" | "),
       required: false,
@@ -298,6 +315,7 @@ function getTypeInfo(
 
   if (property.type === "array" && property.items) {
     const itemType = getTypeInfo(property.items, schema);
+
     type = `array<${itemType.type}>`;
   }
 
@@ -324,6 +342,7 @@ function isAttributeType(property: JsonSchemaProperty): boolean {
         (subVariant) => subVariant.properties?.inputType?.type === "string",
       );
     }
+
     return variant.properties?.inputType?.type === "string";
   });
 

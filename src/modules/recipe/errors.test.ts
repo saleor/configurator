@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { BaseError } from "../../lib/errors/shared";
 import {
   ManifestLoadError,
@@ -23,6 +24,7 @@ describe("Recipe Errors", () => {
       const error = new RecipeNotFoundError("invalid", availableRecipes);
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain(
         "Available recipes: multi-region, digital-products, click-and-collect",
       );
@@ -32,6 +34,7 @@ describe("Recipe Errors", () => {
       const error = new RecipeNotFoundError("test");
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain("Use 'configurator recipe list' to see all recipes");
     });
   });
@@ -51,6 +54,7 @@ describe("Recipe Errors", () => {
       const error = new RecipeValidationError("Invalid recipe", details);
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain("name: Required");
       expect(suggestions).toContain("category: Invalid format");
     });
@@ -59,6 +63,7 @@ describe("Recipe Errors", () => {
       const error = new RecipeValidationError("Invalid recipe");
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain("Check the recipe YAML format matches the expected schema");
     });
   });
@@ -83,6 +88,7 @@ describe("Recipe Errors", () => {
       const error = new RecipeLoadError("recipes/test.yml");
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain("Ensure the file exists and is readable");
       expect(suggestions).toContain("Check the YAML syntax is valid");
     });
@@ -108,6 +114,7 @@ describe("Recipe Errors", () => {
       const error = new ManifestLoadError();
 
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain("Ensure the package is installed correctly");
       expect(suggestions).toContain("Try reinstalling @saleor/configurator");
     });

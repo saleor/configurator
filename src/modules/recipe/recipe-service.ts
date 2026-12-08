@@ -1,7 +1,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+
 import chalk from "chalk";
 import { stringify } from "yaml";
+
 import { logger } from "../../lib/logger";
 import type { SaleorConfig } from "../config/schema/schema";
 import { RecipeLoadError } from "./errors";
@@ -15,6 +17,7 @@ interface ListRecipesOptions {
 export function listRecipes(options: ListRecipesOptions = {}): RecipeManifestEntry[] {
   logger.debug("Listing recipes", { category: options.category });
   const manifest = loadManifest();
+
   return options.category
     ? manifest.recipes.filter((r) => r.category === options.category)
     : manifest.recipes;
@@ -24,6 +27,7 @@ function formatEntitySummary(entitySummary: EntitySummary): string {
   const parts = Object.entries(entitySummary)
     .filter(([, value]) => value !== undefined && value > 0)
     .map(([key, value]) => `${value} ${key}`);
+
   return parts.length > 0 ? parts.join(", ") : "No entities";
 }
 
@@ -31,8 +35,10 @@ export function formatRecipeList(recipes: RecipeManifestEntry[]): string {
   if (recipes.length === 0) return "No recipes found.";
 
   const groups = new Map<RecipeCategory, RecipeManifestEntry[]>();
+
   for (const recipe of recipes) {
     const existing = groups.get(recipe.category);
+
     if (existing) existing.push(recipe);
     else groups.set(recipe.category, [recipe]);
   }
@@ -46,8 +52,10 @@ export function formatRecipeList(recipes: RecipeManifestEntry[]): string {
   ];
 
   const lines = [chalk.bold("Available Recipes"), ""];
+
   for (const category of categoryOrder) {
     const categoryRecipes = groups.get(category);
+
     if (!categoryRecipes?.length) continue;
 
     lines.push(chalk.cyan(category.toUpperCase()));
@@ -62,6 +70,7 @@ export function formatRecipeList(recipes: RecipeManifestEntry[]): string {
   }
 
   lines.push(chalk.dim("Use 'configurator recipe show <name>' to preview a recipe"));
+
   return lines.join("\n");
 }
 
@@ -81,12 +90,15 @@ export function resolveRecipeSource(nameOrPath: string): {
   ) {
     return { type: "file", value: nameOrPath };
   }
+
   return { type: "builtin", value: nameOrPath };
 }
 
 export function loadRecipeConfig(nameOrPath: string): Recipe {
   const source = resolveRecipeSource(nameOrPath);
+
   logger.debug("Loading recipe config", source);
+
   return source.type === "file" ? loadRecipeFromFile(source.value) : loadRecipe(source.value);
 }
 
@@ -115,6 +127,7 @@ export function formatRecipeDetails(recipe: Recipe): string {
   const entityEntries = Object.entries(metadata.entitySummary)
     .filter(([, v]) => v !== undefined && v > 0)
     .map(([k, v]) => `  - ${v} ${k}`);
+
   if (entityEntries.length > 0) {
     lines.push(chalk.cyan("Entities Included"), ...entityEntries, "");
   }
@@ -144,6 +157,7 @@ export function formatRecipeDetails(recipe: Recipe): string {
           .map((l) => `  ${l}`)
           .join("\n"),
       );
+
     lines.push(
       chalk.cyan("Example: Before"),
       formatBlock(metadata.examples.before),
@@ -172,6 +186,7 @@ export function formatConfigPreview(config: SaleorConfig): string {
     .map((line) => {
       if (line.includes(":") && !line.trim().startsWith("-")) {
         const colonIndex = line.indexOf(":");
+
         return (
           chalk.cyan(line.substring(0, colonIndex)) +
           chalk.dim(":") +
@@ -179,6 +194,7 @@ export function formatConfigPreview(config: SaleorConfig): string {
         );
       }
       if (line.trim().startsWith("-")) return chalk.yellow(line);
+
       return line;
     })
     .join("\n");
@@ -193,8 +209,10 @@ export function determineOutputPath(recipeName: string, specifiedPath?: string):
     if (fs.existsSync(specifiedPath) && fs.statSync(specifiedPath).isDirectory()) {
       return path.join(specifiedPath, `${recipeName}.yml`);
     }
+
     return specifiedPath;
   }
+
   return `${recipeName}.yml`;
 }
 
@@ -215,9 +233,11 @@ export function exportRecipe(
     fs.writeFileSync(finalPath, content, "utf-8");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+
     throw new RecipeLoadError(finalPath, `Failed to write recipe file: ${message}`);
   }
 
   logger.debug("Exported recipe", { name: recipe.metadata.name, path: finalPath });
+
   return { path: finalPath, recipe };
 }

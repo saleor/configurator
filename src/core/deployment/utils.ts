@@ -13,6 +13,7 @@ export interface OperationResilienceHotspot extends OperationResilienceMetrics {
  */
 export function formatDuration(ms: number): string {
   const seconds = ms / 1000;
+
   if (seconds < 1) {
     return `${ms}ms`;
   } else if (seconds < 60) {
@@ -20,6 +21,7 @@ export function formatDuration(ms: number): string {
   } else {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
+
     return `${minutes}m ${remainingSeconds.toFixed(0)}s`;
   }
 }

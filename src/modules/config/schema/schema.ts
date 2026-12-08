@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { metadataSchema } from "../../metadata/schema";
 import {
   attributeInputSchema,
@@ -53,9 +54,12 @@ const pageTypeUpdateSchema = z.object({
     .describe("Attributes available for pages of this type (e.g., Author, Published Date, Tags)"),
 });
 
-// Union type that accepts either create or update input
-// Try update schema first (more specific) then create schema
+/*
+ * Union type that accepts either create or update input
+ * Try update schema first (more specific) then create schema
+ */
 const pageTypeSchema = pageTypeUpdateSchema.or(pageTypeCreateSchema);
+
 export type PageTypeUpdateInput = z.infer<typeof pageTypeUpdateSchema>;
 export type PageTypeInput = z.infer<typeof pageTypeSchema>;
 
@@ -464,8 +468,10 @@ export type ChannelCreateInput = z.infer<typeof channelCreateSchema>;
 export type ChannelUpdateInput = z.infer<typeof channelUpdateSchema>;
 export type ChannelInput = ChannelCreateInput | ChannelUpdateInput;
 
-// The update form accepts every create form, so an invalid nested value is
-// reported instead of falling back to the create form and dropping data.
+/*
+ * The update form accepts every create form, so an invalid nested value is
+ * reported instead of falling back to the create form and dropping data.
+ */
 const channelSchema: z.ZodType<ChannelInput> = channelUpdateSchema;
 
 const weightUnitEnum = z.enum(["KG", "LB", "OZ", "G", "TONNE"]);
@@ -557,6 +563,7 @@ type CategoryCreate = z.infer<typeof categoryCreateSchema>;
 type Category = CategoryCreate | CategoryUpdate;
 
 const categorySchema: z.ZodType<Category> = categoryUpdateSchema.or(categoryCreateSchema);
+
 export type CategoryUpdateInput = CategoryUpdate;
 export type CategoryInput = Category;
 

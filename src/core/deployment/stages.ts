@@ -37,7 +37,6 @@ import type {
 } from "../../modules/config/schema/schema";
 import type { EntityType } from "../diff/types";
 import { StageAggregateError } from "./errors";
-
 import type { DeploymentContext, DeploymentStage } from "./types";
 
 async function getDeploymentConfig(context: DeploymentContext): Promise<SaleorConfig> {
@@ -64,8 +63,10 @@ export const shopSettingsStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.shop) {
         logger.debug("No shop settings to update");
+
         return;
       }
 
@@ -89,8 +90,10 @@ export const productTypesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.productTypes?.length) {
         logger.debug("No product types to manage");
+
         return;
       }
 
@@ -152,6 +155,7 @@ function toAttributeInputType(value: string | null | undefined): AttributeInputT
   if (value && isAttributeInputType(value)) {
     return value;
   }
+
   return undefined;
 }
 
@@ -166,6 +170,7 @@ function validateAttributeInputs(
 
   for (const attr of attributes) {
     const result = fullAttributeSchema.safeParse({ ...attr, type });
+
     if (!result.success) {
       failures.push({
         entity: attr.name,
@@ -205,12 +210,14 @@ async function processAttributesSequentially(
         result = existingAttr;
       } else {
         const created = await service.bootstrapAttributes({ attributeInputs: [attr] });
+
         result = created[0];
       }
 
       if (result?.id && result?.name) {
         const resolvedInputType =
           toAttributeInputType(result.inputType) ?? toAttributeInputType(attr.inputType);
+
         return {
           id: result.id,
           name: result.name,
@@ -224,6 +231,7 @@ async function processAttributesSequentially(
             .map((e) => ({ id: e.node.id, name: e.node.name, value: e.node.value ?? "" })),
         } satisfies CachedAttribute;
       }
+
       return null;
     }),
   );
@@ -231,6 +239,7 @@ async function processAttributesSequentially(
   for (let i = 0; i < results.length; i++) {
     const attr = fullAttributes[i];
     const r = results[i];
+
     if (r.status === "fulfilled" && r.value) {
       cached.push(r.value);
     } else if (r.status === "fulfilled" && r.value === null) {
@@ -270,7 +279,9 @@ async function processAttributesBulk(
     .filter((attr) => existingMap.has(attr.name))
     .map((attr) => {
       const existing = existingMap.get(attr.name);
+
       if (!existing) throw new Error(`Expected attribute ${attr.name} in existing map`);
+
       return { input: attr, existing };
     });
 
@@ -286,6 +297,7 @@ async function processAttributesBulk(
     logger.info(`Creating ${toCreate.length} new ${sectionName} via bulk mutation`);
     try {
       const createResult = await service.bootstrapAttributesBulk(toCreate);
+
       createResult.failed.forEach(({ input, errors }) => {
         failures.push({ entity: input.name, error: new Error(errors.join(", ")) });
       });
@@ -306,6 +318,7 @@ async function processAttributesBulk(
       }
     } catch (error) {
       const bulkError = error instanceof Error ? error : new Error(String(error));
+
       for (const attr of toCreate) {
         failures.push({ entity: attr.name, error: bulkError });
       }
@@ -316,6 +329,7 @@ async function processAttributesBulk(
     logger.info(`Updating ${toUpdate.length} existing ${sectionName} via bulk mutation`);
     try {
       const updateResult = await service.updateAttributesBulk(toUpdate);
+
       updateResult.failed.forEach(({ input, errors }) => {
         failures.push({ entity: input.name, error: new Error(errors.join(", ")) });
       });
@@ -336,6 +350,7 @@ async function processAttributesBulk(
       }
     } catch (error) {
       const bulkError = error instanceof Error ? error : new Error(String(error));
+
       for (const { input } of toUpdate) {
         failures.push({ entity: input.name, error: bulkError });
       }
@@ -343,8 +358,10 @@ async function processAttributesBulk(
   }
 
   const cachedNames = new Set(successfulAttrs.map((a) => a.name));
+
   for (const attr of successfulAttrs) {
     const parsedInputType = toAttributeInputType(attr.inputType);
+
     if (parsedInputType) {
       cached.push({
         id: attr.id,
@@ -359,11 +376,14 @@ async function processAttributesBulk(
 
   const failedNames = new Set(failures.map((f) => f.entity));
   const missingNames = names.filter((n) => !cachedNames.has(n) && !failedNames.has(n));
+
   if (missingNames.length > 0) {
     logger.debug(`Fetching ${missingNames.length} attributes not returned by mutations`);
     const fetched = await service.repo.getAttributesByNames({ names: missingNames, type });
+
     for (const attr of fetched) {
       const parsedInputType = toAttributeInputType(attr.inputType);
+
       if (attr.id && attr.name && parsedInputType) {
         cached.push({
           id: attr.id,
@@ -456,6 +476,7 @@ export const attributesStage: DeploymentStage = {
           type,
           `${section} attributes`,
         );
+
         context.attributeCache.populate(section, cached);
         cachedCount += cached.length;
         allFailures.push(...failures);
@@ -463,6 +484,7 @@ export const attributesStage: DeploymentStage = {
       }
 
       const stats = context.attributeCache.getStats();
+
       logger.info(
         `Attribute cache populated: ${stats.productAttributeCount} product, ${stats.contentAttributeCount} content, ${stats.customerAttributeCount} customer`,
       );
@@ -516,6 +538,7 @@ export const attributesStage: DeploymentStage = {
       logger.debug(
         "Attributes stage: no attribute diff changes, but running anyway to populate cache for downstream stages",
       );
+
       return false;
     }
 
@@ -531,6 +554,7 @@ function getChannelTaxConfig(channel: ChannelInput): TaxConfigurationInput | und
   if (isChannelUpdate(channel)) {
     return channel.taxConfiguration;
   }
+
   return undefined;
 }
 
@@ -539,8 +563,10 @@ export const channelsStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.channels?.length) {
         logger.debug("No channels to manage");
+
         return;
       }
 
@@ -548,9 +574,11 @@ export const channelsStage: DeploymentStage = {
 
       for (const channel of config.channels) {
         const taxCfg = getChannelTaxConfig(channel);
+
         if (!taxCfg) continue;
 
         const existing = await context.configurator.services.channel.getChannelBySlug(channel.slug);
+
         if (!existing?.id) continue;
 
         await context.configurator.services.tax.updateChannelTaxConfiguration(existing.id, taxCfg);
@@ -590,6 +618,7 @@ async function bootstrapEntityTypeStage(
           if (isTransientError(error)) {
             throw error;
           }
+
           return {
             name: item.name,
             success: false as const,
@@ -623,8 +652,10 @@ const pageTypesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.pageTypes?.length) {
         logger.debug("No page types to manage");
+
         return;
       }
 
@@ -656,8 +687,10 @@ const modelTypesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.modelTypes?.length) {
         logger.debug("No model types to manage");
+
         return;
       }
 
@@ -691,8 +724,10 @@ const customerTypesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.customerTypes?.length) {
         logger.debug("No customer types to manage");
+
         return;
       }
 
@@ -724,8 +759,10 @@ const collectionsStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.collections?.length) {
         logger.debug("No collections to manage");
+
         return;
       }
 
@@ -749,8 +786,10 @@ const menusStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.menus?.length) {
         logger.debug("No menus to manage");
+
         return;
       }
 
@@ -776,8 +815,10 @@ const modelsStage: DeploymentStage = {
       context.configurator.services.model.setAttributeCache(context.attributeCache);
 
       const config = await getDeploymentConfig(context);
+
       if (!config.models?.length) {
         logger.debug("No models to manage");
+
         return;
       }
 
@@ -816,8 +857,10 @@ export const categoriesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.categories?.length) {
         logger.debug("No categories to manage");
+
         return;
       }
 
@@ -827,6 +870,7 @@ export const categoriesStage: DeploymentStage = {
             "subcategories" in cat && Array.isArray(cat.subcategories)
               ? countCategories(cat.subcategories)
               : 0;
+
           return sum + 1 + subcats;
         }, 0);
 
@@ -865,8 +909,10 @@ const warehousesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.warehouses?.length) {
         logger.debug("No warehouses to manage");
+
         return;
       }
 
@@ -890,8 +936,10 @@ const taxClassesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.taxClasses?.length) {
         logger.debug("No tax classes to manage");
+
         return;
       }
 
@@ -915,8 +963,10 @@ const shippingZonesStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.shippingZones?.length) {
         logger.debug("No shipping zones to manage");
+
         return;
       }
 
@@ -942,6 +992,7 @@ const warehouseShippingZoneLinksStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.warehouses?.length) return;
 
       await context.configurator.services.shippingZone.syncWarehouseShippingZones(
@@ -968,6 +1019,7 @@ const warehouseShippingZoneLinksStage: DeploymentStage = {
 
 async function primeCategoryCacheForProductProcessing(context: DeploymentContext): Promise<void> {
   const allCategories = await context.configurator.services.category.getAllCategories();
+
   if (allCategories && allCategories.length > 0) {
     context.configurator.services.product.primeCategoryCache(allCategories);
     logger.debug("Category cache primed", { count: allCategories.length });
@@ -979,22 +1031,27 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
   async execute(context) {
     try {
       const config = await getDeploymentConfig(context);
+
       if (!config.products || config.products.length === 0) return;
 
       const productChanges = context.summary.results.filter((r) => r.entityType === "Products");
+
       if (productChanges.length === 0) return;
 
       const changedSlugs = new Set(productChanges.map((r) => r.entityName));
       const productsToProcess = config.products.filter((p) => changedSlugs.has(p.slug));
+
       if (productsToProcess.length === 0) return;
 
       await primeCategoryCacheForProductProcessing(context);
 
       const valuesByAttr = new Map<string, Set<string>>();
+
       for (const p of productsToProcess) {
         if (!p.attributes) continue;
         for (const [name, raw] of Object.entries(p.attributes)) {
           let set = valuesByAttr.get(name);
+
           if (!set) {
             set = new Set<string>();
             valuesByAttr.set(name, set);
@@ -1010,13 +1067,16 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
         names,
         type: "PRODUCT_TYPE",
       });
+
       if (existing.length === 0) return;
 
       const choiceInputTypes = new Set(["DROPDOWN", "MULTISELECT", "SWATCH"]);
+
       for (const attr of existing) {
         if (!attr.name || !choiceInputTypes.has(String(attr.inputType))) continue;
 
         const desired = valuesByAttr.get(attr.name);
+
         if (!desired || desired.size === 0) continue;
 
         const existingChoices = new Set(
@@ -1025,6 +1085,7 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
             .map((e) => e.node.name.toLowerCase()),
         );
         const missing = Array.from(desired).filter((v) => !existingChoices.has(v.toLowerCase()));
+
         if (missing.length > 0) {
           const input: AttributeUpdateInput = {
             name: attr.name,
@@ -1033,6 +1094,7 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
               externalReference: `attr:${attr.id}:${m.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
             })),
           };
+
           await context.configurator.services.attribute.repo.updateAttribute(attr.id, input);
         }
       }
@@ -1041,11 +1103,14 @@ export const attributeChoicesPreflightStage: DeploymentStage = {
         names,
         type: "PRODUCT_TYPE",
       });
+
       if (refreshed.length > 0) {
         const refreshedCached: CachedAttribute[] = [];
+
         for (const attr of refreshed) {
           if (!attr.id || !attr.name || !attr.inputType) continue;
           const parsedInputType = toAttributeInputType(attr.inputType);
+
           if (!parsedInputType) continue;
           refreshedCached.push({
             id: attr.id,
@@ -1092,8 +1157,10 @@ const productsStage: DeploymentStage = {
       context.configurator.services.product.setAttributeCache(context.attributeCache);
 
       const config = await getDeploymentConfig(context);
+
       if (!config.products?.length) {
         logger.debug("No products to manage");
+
         return;
       }
 
@@ -1101,6 +1168,7 @@ const productsStage: DeploymentStage = {
 
       if (productChanges.length === 0) {
         logger.debug("No product changes detected in diff");
+
         return;
       }
 
@@ -1117,10 +1185,12 @@ const productsStage: DeploymentStage = {
 
       if (productsToProcess.length === 0) {
         logger.debug("No products found matching diff changes");
+
         return;
       }
 
       const productOptions = context.args.skipMedia ? { skipMedia: true } : undefined;
+
       logger.info(BulkOperationMessages.BULK_PROCESSING(productsToProcess.length, "products"));
       await context.configurator.services.product.bootstrapProductsBulk(
         productsToProcess,
@@ -1160,8 +1230,10 @@ export function getAllStages(): DeploymentStage[] {
     warehouseShippingZoneLinksStage,
     attributeChoicesPreflightStage,
     productsStage,
-    // Collections assign products and menus link to categories, collections and models,
-    // so both run after the entities they reference exist
+    /*
+     * Collections assign products and menus link to categories, collections and models,
+     * so both run after the entities they reference exist
+     */
     collectionsStage,
     menusStage,
   ];

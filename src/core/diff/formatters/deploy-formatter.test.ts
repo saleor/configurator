@@ -1,5 +1,7 @@
 import { stripVTControlCharacters as stripAnsi } from "node:util";
+
 import { describe, expect, it } from "vitest";
+
 import type { DiffSummary } from "../types";
 import { DeployDiffFormatter } from "./deploy-formatter";
 

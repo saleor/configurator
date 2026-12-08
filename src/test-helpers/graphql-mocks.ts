@@ -3,6 +3,7 @@ import type { GraphQLFetchOptions } from "./types";
 // Helper to create proper Response objects for urql compatibility
 function createMockResponse(data: unknown, status = 200): Response {
   const responseText = JSON.stringify(data);
+
   return {
     ok: status >= 200 && status < 300,
     status,

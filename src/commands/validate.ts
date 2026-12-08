@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
+
 import { parse } from "yaml";
 import { z } from "zod";
+
 import type { CommandConfig } from "../cli/command";
 import { envelopeTarget, jsonFileArg, shouldOutputJson } from "../cli/command";
 import { buildEnvelope, outputEnvelope } from "../lib/json-envelope";
@@ -69,6 +71,7 @@ function printTextErrors(errors: ValidationError[], configPath: string): void {
   console.error(`Configuration file "${configPath}" has validation errors:\n`);
   for (const err of errors) {
     const location = err.path ? `  ${err.path}: ` : "  ";
+
     console.error(`${location}${err.message}`);
   }
 }

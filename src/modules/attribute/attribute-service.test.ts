@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import {
   AttributeNotFoundError,
   WrongAttributeTypeError,
@@ -689,8 +690,10 @@ describe("AttributeService", () => {
       contentAttrs: CachedAttribute[] = [],
     ): AttributeCache {
       const cache = new AttributeCache();
+
       cache.populate("product", productAttrs);
       cache.populate("content", contentAttrs);
+
       return cache;
     }
 

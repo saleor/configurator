@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../attribute/attribute-cache";
 import { AttributeService } from "../attribute/attribute-service";
 import type { AttributeOperations } from "../attribute/repository";
@@ -502,6 +503,7 @@ describe("ProductTypeService", () => {
           if (names.includes("Author")) {
             return [existingAuthorAttribute];
           }
+
           // Return empty array for other attributes
           return [];
         }),
@@ -538,10 +540,12 @@ describe("ProductTypeService", () => {
     });
 
     it("should not throw duplicate error when attribute is defined only once in config but exists from previous deployment", async () => {
-      // This test reproduces the bug: "License Type error when only defined once in config"
-      // Scenario: User has deployed before, so attribute exists in Saleor
-      // But in current config, it's only defined once
-      // The system should NOT throw duplicate error
+      /*
+       * This test reproduces the bug: "License Type error when only defined once in config"
+       * Scenario: User has deployed before, so attribute exists in Saleor
+       * But in current config, it's only defined once
+       * The system should NOT throw duplicate error
+       */
 
       const existingProductType: ProductType = {
         id: "1",
@@ -576,6 +580,7 @@ describe("ProductTypeService", () => {
           if (names.includes("License Type")) {
             return [existingLicenseAttribute];
           }
+
           return [];
         }),
         bulkCreateAttributes: vi.fn(),
@@ -586,9 +591,11 @@ describe("ProductTypeService", () => {
 
       const service = new ProductTypeService(mockProductTypeOperations, attributeService);
 
-      // When user tries to update product type with License Type attribute
-      // This is the only place License Type is defined in the current config
-      // This should NOT throw because the attribute is only defined once in config
+      /*
+       * When user tries to update product type with License Type attribute
+       * This is the only place License Type is defined in the current config
+       * This should NOT throw because the attribute is only defined once in config
+       */
       await service.updateProductType(existingProductType, {
         name: "Digital Products",
         isShippingRequired: false,
@@ -639,8 +646,10 @@ describe("ProductTypeService", () => {
       const attributeService = new AttributeService(mockAttributeOperations);
       const service = new ProductTypeService(mockProductTypeOperations, attributeService);
 
-      // When/Then
-      // Intentionally invalid input to test runtime validation
+      /*
+       * When/Then
+       * Intentionally invalid input to test runtime validation
+       */
       const invalidProductAttributes = [
         {
           name: "Photographer reference product",
@@ -696,8 +705,10 @@ describe("ProductTypeService", () => {
       const attributeService = new AttributeService(mockAttributeOperations);
       const service = new ProductTypeService(mockProductTypeOperations, attributeService);
 
-      // When/Then
-      // Intentionally invalid input to test runtime validation
+      /*
+       * When/Then
+       * Intentionally invalid input to test runtime validation
+       */
       const invalidVariantAttributes = [
         {
           name: "Property reference variant",
@@ -781,6 +792,7 @@ describe("ProductTypeService", () => {
       });
 
       const cache = new AttributeCache();
+
       cache.populate("product", []);
 
       await expect(
@@ -1084,6 +1096,7 @@ describe("ProductTypeService", () => {
       });
 
       const cache = new AttributeCache();
+
       cache.populate("product", [
         {
           id: "plaintext-1",
@@ -1126,6 +1139,7 @@ describe("ProductTypeService", () => {
       });
 
       const cache = new AttributeCache();
+
       cache.populate("product", [
         {
           id: "dropdown-ref-1",
@@ -1160,9 +1174,11 @@ describe("ProductTypeService", () => {
     });
 
     it("should not throw validation error when variantSelection is on productAttributes", async () => {
-      // variantSelection validation only applies to variantAttributes, not productAttributes
-      // When specified on a productAttribute, it should not throw validation error
-      // (The repository layer handles filtering variantSelection for PRODUCT type)
+      /*
+       * variantSelection validation only applies to variantAttributes, not productAttributes
+       * When specified on a productAttribute, it should not throw validation error
+       * (The repository layer handles filtering variantSelection for PRODUCT type)
+       */
       const newProductType: ProductType = {
         id: "9",
         name: "Product With VariantSelection on ProductAttr",
@@ -1193,8 +1209,10 @@ describe("ProductTypeService", () => {
       const attributeService = new AttributeService(mockAttributeOperations);
       const service = new ProductTypeService(mockProductTypeOperations, attributeService);
 
-      // variantSelection on productAttribute should not throw validation error
-      // (variantSelection validation is only done for variantAttributes)
+      /*
+       * variantSelection on productAttribute should not throw validation error
+       * (variantSelection validation is only done for variantAttributes)
+       */
       await expect(
         service.bootstrapProductType({
           name: newProductType.name,
@@ -1526,6 +1544,7 @@ describe("ProductTypeService", () => {
 
       // Populate cache with product attributes
       const cache = new AttributeCache();
+
       cache.populate("product", [
         {
           id: "cached-color-id",
@@ -1548,16 +1567,20 @@ describe("ProductTypeService", () => {
         { attributeCache: cache },
       );
 
-      // Then: should NOT call getAttributesByNames for the cached attribute
-      // The mock returns [] by default; if cache is used, the API call for "Color"
-      // reference resolution should be skipped entirely
+      /*
+       * Then: should NOT call getAttributesByNames for the cached attribute
+       * The mock returns [] by default; if cache is used, the API call for "Color"
+       * reference resolution should be skipped entirely
+       */
       const getAttrCalls = (
         mockAttributeOperations.getAttributesByNames as ReturnType<typeof vi.fn>
       ).mock.calls;
       const referenceResolutionCalls = getAttrCalls.filter((call: unknown[]) => {
         const arg = call[0] as { names: string[]; type: string };
+
         return arg.names.includes("Color") && arg.type === "PRODUCT_TYPE";
       });
+
       expect(referenceResolutionCalls).toHaveLength(0);
 
       // And: should assign the cached attribute
@@ -1583,6 +1606,7 @@ describe("ProductTypeService", () => {
       });
 
       const cache = new AttributeCache();
+
       cache.populate("product", [
         {
           id: "other-attr",
@@ -1650,6 +1674,7 @@ describe("ProductTypeService", () => {
 
       // Populate cache with "Author" in content section only (not product section)
       const cache = new AttributeCache();
+
       cache.populate("content", [
         {
           id: "content-author-id",
@@ -1661,8 +1686,10 @@ describe("ProductTypeService", () => {
         },
       ]);
 
-      // When/Then: referencing a content attribute from a product type should throw a
-      // detailed wrong-section error via validateAttributeReference
+      /*
+       * When/Then: referencing a content attribute from a product type should throw a
+       * detailed wrong-section error via validateAttributeReference
+       */
       await expect(
         service.bootstrapProductType(
           {

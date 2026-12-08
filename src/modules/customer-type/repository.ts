@@ -1,10 +1,13 @@
 import type { Client, CombinedError } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
-// The selection set is repeated per operation: gql.tada infers types from string
-// literals, and this codebase does not use fragment masking anywhere else.
+/*
+ * The selection set is repeated per operation: gql.tada infers types from string
+ * literals, and this codebase does not use fragment masking anywhere else.
+ */
 const getCustomerTypesQuery = graphql(`
   query GetCustomerTypes($first: Int!, $after: String) {
     customerTypes(first: $first, after: $after) {
@@ -120,6 +123,7 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
       }
 
       const page = result.data?.customerTypes;
+
       customerTypes.push(...(page?.edges.map((edge) => edge.node) ?? []));
 
       if (!page?.pageInfo?.hasNextPage) break;
@@ -210,6 +214,7 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
     }
 
     const customerType = result.data?.customerTypeAssignAttributes?.customerType;
+
     if (!customerType) {
       throw new GraphQLError(
         `Failed to assign attributes to customer type ${customerTypeId}: No customer type returned`,

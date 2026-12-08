@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { WarehouseInput } from "../../../modules/config/schema/schema";
 import { warehouseComparator } from "./warehouse-comparator";
 
@@ -177,6 +178,7 @@ describe("WarehouseComparator", () => {
       // Should not show any changes due to case normalization
       if (results.length > 0) {
         const cityChange = results[0].changes?.find((c) => c.field === "address.city");
+
         expect(cityChange).toBeUndefined();
       }
     });
@@ -205,6 +207,7 @@ describe("WarehouseComparator", () => {
 
       expect(results).toHaveLength(1);
       const cityChange = results[0].changes?.find((c) => c.field === "address.city");
+
       expect(cityChange).toBeDefined();
       expect(cityChange?.currentValue).toBe("NEW YORK");
       expect(cityChange?.desiredValue).toBe("los angeles");
@@ -303,6 +306,7 @@ describe("WarehouseComparator", () => {
 
     it("should throw error when slug is missing", () => {
       const warehouseWithoutSlug = { ...mockLocalWarehouse, slug: "" };
+
       expect(() => comparator.compare([warehouseWithoutSlug], [])).toThrow(
         "Warehouse must have a valid slug",
       );

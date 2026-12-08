@@ -1,5 +1,7 @@
 import { writeFileSync } from "node:fs";
+
 import { z } from "zod";
+
 import type { CommandConfig } from "../cli/command";
 import { COMMAND_NAME } from "../meta";
 import { configSchema } from "../modules/config/schema/schema";
@@ -30,6 +32,7 @@ export async function schemaHandler(args: SchemaCommandArgs): Promise<void> {
   if (output) {
     writeFileSync(output, json, "utf8");
     console.error(`JSON Schema written to ${output}`);
+
     return;
   }
 

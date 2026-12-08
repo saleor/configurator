@@ -1,6 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { formatWithOptions } from "node:util";
+
 import { Logger } from "tslog";
+
 import { isCiOutputMode, isNonInteractiveEnvironment } from "./ci-mode";
 import { LOG_LEVEL } from "./env";
 import { EnvironmentVariableError } from "./errors/shared";
@@ -28,8 +30,10 @@ function createLogger() {
 
   type LogLevel = keyof typeof logLevelMap;
 
-  // --text overrides automatic/explicit JSON, but GitHub comment output must
-  // remain free of logs even with --text (the Action uses this combination).
+  /*
+   * --text overrides automatic/explicit JSON, but GitHub comment output must
+   * remain free of logs even with --text (the Action uses this combination).
+   */
   const githubCommentOutput = process.argv.some(
     (arg) => arg === "--github-comment" || arg === "--githubComment",
   );
@@ -75,6 +79,7 @@ function createLogger() {
           ...settings.prettyInspectOptions,
           colors: settings.stylePrettyLogs,
         };
+
         writeAboveSpinner(() =>
           console.log(logMetaMarkup + formatWithOptions(inspectOptions, ...logArgs) + errors),
         );
@@ -101,9 +106,11 @@ function createLogger() {
 
     logger.attachTransport((logObj) => {
       const level = levelMap[logObj._meta.logLevelId as number];
+
       if (level) {
         const message =
           logObj[0] && typeof logObj[0] === "string" ? logObj[0] : JSON.stringify(logObj);
+
         globalLogCollector.add(level, message);
       }
     });
@@ -111,11 +118,13 @@ function createLogger() {
 
   // Log the current log level on startup
   logger.debug("Logger initialized", { level: LOG_LEVEL });
+
   return logger;
 }
 
 // Lazy construction keeps importing the engine independent of CLI logging settings.
 let cliLogger: ReturnType<typeof createLogger> | undefined;
+
 export const logger = new Proxy(
   Object.create(Logger.prototype) as ReturnType<typeof createLogger>,
   {
@@ -124,6 +133,7 @@ export const logger = new Proxy(
       if (Object.hasOwn(_target, key)) return Reflect.get(_target, key);
       cliLogger ??= createLogger();
       const value = Reflect.get(cliLogger, key);
+
       return typeof value === "function" ? value.bind(cliLogger) : value;
     },
   },

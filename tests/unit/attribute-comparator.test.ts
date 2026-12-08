@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { attributesComparator } from "../../src/core/diff/comparators/attributes-comparator";
 import type { DiffResult } from "../../src/core/diff/types";
 import type { FullAttribute } from "../../src/modules/config/schema/attribute.schema";

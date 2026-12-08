@@ -34,7 +34,9 @@ export function runCli(
     env: { ...process.env, LOG_LEVEL: "info" },
     timeout: 5 * 60_000,
   });
+
   if (run.error) throw run.error;
+
   return { exitCode: run.status ?? -1, stdout: run.stdout, stderr: run.stderr };
 }
 
@@ -70,6 +72,7 @@ export function saleorCli(
         { cwd, bin },
       ),
     );
+
   return {
     deploy: (configPath: string) => run<DeployResult>("deploy", configPath),
     plan: (configPath: string) => run<PlanResult>("deploy", configPath, ["--plan"]),

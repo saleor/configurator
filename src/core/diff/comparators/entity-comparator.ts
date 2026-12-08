@@ -38,10 +38,13 @@ export function entityComparator<T>(spec: EntitySpec<T>): EntityComparator {
     compare(desiredSection, currentSection, options = {}) {
       const entitiesOf = (section: unknown): readonly T[] => {
         const list = Array.isArray(section) ? section : [];
+
         return spec.entities ? spec.entities(list) : (list as T[]);
       };
-      // Deploy compares the config (desired) with Saleor; introspect compares Saleor (desired)
-      // with the file it overwrites.
+      /*
+       * Deploy compares the config (desired) with Saleor; introspect compares Saleor (desired)
+       * with the file it overwrites.
+       */
       const deploying = (options.direction ?? "deploy") === "deploy";
       const desired = deploying
         ? rejectDuplicates(spec, entitiesOf(desiredSection))
@@ -84,6 +87,7 @@ export function entityComparator<T>(spec: EntitySpec<T>): EntityComparator {
 
       for (const entity of current) {
         const entityName = spec.identify(entity);
+
         if (!desiredIds.has(entityName)) {
           results.push({
             operation: "DELETE",
@@ -102,8 +106,10 @@ export function entityComparator<T>(spec: EntitySpec<T>): EntityComparator {
 function rejectDuplicates<T>(spec: EntitySpec<T>, entities: readonly T[]): readonly T[] {
   const seen = new Set<string>();
   const duplicates = new Set<string>();
+
   for (const entity of entities) {
     const id = spec.identify(entity);
+
     if (seen.has(id)) duplicates.add(id);
     seen.add(id);
   }
@@ -112,6 +118,7 @@ function rejectDuplicates<T>(spec: EntitySpec<T>, entities: readonly T[]): reado
       `Duplicate entity identifiers found in ${spec.entityType}: ${[...duplicates].join(", ")}`,
     );
   }
+
   return entities;
 }
 
@@ -120,13 +127,17 @@ function firstOfEach<T>(spec: EntitySpec<T>, entities: readonly T[]): readonly T
   const duplicates = new Set<string>();
   const kept = entities.filter((entity) => {
     const id = spec.identify(entity);
+
     if (seen.has(id)) {
       duplicates.add(id);
+
       return false;
     }
     seen.add(id);
+
     return true;
   });
+
   if (duplicates.size > 0) {
     logger.warn(
       `Duplicate ${spec.entityType} detected: ${[...duplicates].join(
@@ -134,5 +145,6 @@ function firstOfEach<T>(spec: EntitySpec<T>, entities: readonly T[]): readonly T
       )}. Using first occurrence only.`,
     );
   }
+
   return kept;
 }

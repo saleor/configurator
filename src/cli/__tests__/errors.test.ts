@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { BaseError } from "../../lib/errors/shared";
 import { CliArgumentError } from "../errors";
 

@@ -81,6 +81,7 @@ const isStringRecord = (value: unknown): value is MetadataInput =>
 /** Reads the config-shaped `metadata` map from an entity, if it has one. */
 export const readConfigMetadata = (entity: unknown): MetadataInput | undefined => {
   if (typeof entity !== "object" || entity === null || !("metadata" in entity)) return undefined;
+
   return isStringRecord(entity.metadata) ? entity.metadata : undefined;
 };
 

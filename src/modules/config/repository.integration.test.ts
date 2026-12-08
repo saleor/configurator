@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { describe, expect, it } from "vitest";
+
 import { ConfigurationRepository, type RawSaleorConfig } from "./repository";
 
 function makeClient(
@@ -8,6 +9,7 @@ function makeClient(
   return {
     query: (_query: unknown, variables?: Record<string, unknown>) => {
       const data = respond("", variables);
+
       return Promise.resolve({ data });
     },
   } as unknown as Client;
@@ -76,6 +78,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
             },
           };
         }
+
         return {
           products: {
             pageInfo: { endCursor: null, hasNextPage: false },
@@ -98,6 +101,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
           },
         };
       }
+
       return {};
     });
     const repo = new ConfigurationRepository(client);
@@ -110,6 +114,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
     const slugs = data.products?.edges?.map(
       (e: NonNullable<RawSaleorConfig["products"]>["edges"][number]) => e.node.slug,
     );
+
     expect(slugs).toEqual(["p2", "p3"]);
   });
 
@@ -161,6 +166,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
             },
           };
         }
+
         return {
           attributes: {
             pageInfo: { endCursor: null, hasNextPage: false },
@@ -181,6 +187,7 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
             },
           };
         }
+
         // Second page of 20
         return {
           attribute: {
@@ -188,14 +195,17 @@ describe("ConfigurationRepository – fetchConfig pagination (client stub)", () 
           },
         };
       }
+
       return {};
     });
 
     const repo = new ConfigurationRepository(client as unknown as Client);
     const data = await repo.fetchConfig();
     const attrs = data.attributes?.edges || [];
+
     expect(attrs.length).toBe(1);
     const choices = attrs[0]?.node?.choices?.edges || [];
+
     expect(choices.length).toBe(120);
   });
 });

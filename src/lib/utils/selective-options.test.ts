@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   AVAILABLE_SECTIONS,
   type ConfigurationSection,

@@ -15,10 +15,13 @@ function normalizeChannelListing(listing: NonNullable<ProductEntity["channelList
     if (value === null || value === undefined) return undefined;
     if (typeof value === "string" || typeof value === "number") {
       const d = new Date(value as string | number);
+
       if (!Number.isNaN(d.getTime())) return d.toISOString();
+
       // Fallback to trimmed string to avoid false diffs due to formatting
       return String(value).trim();
     }
+
     return undefined;
   };
 
@@ -31,8 +34,10 @@ function normalizeChannelListing(listing: NonNullable<ProductEntity["channelList
   if (typeof (listing as { availableForPurchase?: unknown }).availableForPurchase !== "undefined") {
     const afp = (listing as { availableForPurchase?: string | number | null | undefined })
       .availableForPurchase;
+
     normalized.availableForPurchase = normalizeDateTime(afp);
   }
+
   return normalized;
 }
 
@@ -40,8 +45,10 @@ function normalizeVariantChannelListing(
   listing: NonNullable<ProductVariantInput["channelListings"]>[number],
 ) {
   const normalized: Record<string, unknown> = { channel: listing.channel };
+
   if (listing.price !== undefined) normalized.price = listing.price;
   if (listing.costPrice !== undefined) normalized.costPrice = listing.costPrice;
+
   return normalized;
 }
 
@@ -50,8 +57,10 @@ function equalsAttributeValue(a: unknown, b: unknown): boolean {
     if (Array.isArray(v)) {
       return [...v].sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
     }
+
     return v;
   };
+
   return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
 }
 
@@ -59,6 +68,7 @@ function normalizeMediaArray(
   media: ProductEntity["media"] | undefined,
 ): ReadonlyArray<{ externalUrl: string; alt?: string }> {
   if (!media) return [];
+
   return media
     .map((item) => ({
       externalUrl: item.externalUrl.trim(),
@@ -72,13 +82,17 @@ function variantsBySku(variants: readonly ProductVariantInput[]): Map<string, Pr
   const pickRicher = (a: ProductVariantInput, b: ProductVariantInput) => {
     const aLen = Array.isArray(a.channelListings) ? a.channelListings.length : 0;
     const bLen = Array.isArray(b.channelListings) ? b.channelListings.length : 0;
+
     return bLen > aLen ? b : a;
   };
   const bySku = new Map<string, ProductVariantInput>();
+
   for (const variant of variants) {
     const existing = bySku.get(variant.sku);
+
     bySku.set(variant.sku, existing ? pickRicher(existing, variant) : variant);
   }
+
   return bySku;
 }
 
@@ -87,6 +101,7 @@ function compareDescription(changes: ChangeSet, desired: ProductEntity, current:
   const currentDescription = normalizeDescription(current.description);
   const desiredDescription = normalizeDescription(desired.description);
   const isTextChange = (currentDescription?.text ?? "") !== (desiredDescription?.text ?? "");
+
   changes.record(
     ["description"],
     isTextChange
@@ -135,6 +150,7 @@ function compareChannelListings(
         desiredNormalized,
         changes.options,
       );
+
       changes.at("channels", channel).fields(desiredNormalized, currentNormalized);
     }
   }
@@ -197,6 +213,7 @@ function compareVariant(
   for (const channel of new Set([...desiredListings.keys(), ...currentListings.keys()])) {
     const desiredListing = desiredListings.get(channel);
     const currentListing = currentListings.get(channel);
+
     if (desiredListing && currentListing) {
       changes
         .at("channelListings", channel)
@@ -229,6 +246,7 @@ export const productComparator = entityComparator<ProductEntity>({
     if (!product.slug) {
       throw new Error("Product must have a valid slug");
     }
+
     return product.slug;
   },
 
@@ -243,9 +261,11 @@ export const productComparator = entityComparator<ProductEntity>({
     const desiredAttributes = desired.attributes || {};
     const currentAttributes = current.attributes || {};
     const keys = new Set([...Object.keys(desiredAttributes), ...Object.keys(currentAttributes)]);
+
     for (const key of keys) {
       const desiredValue = desiredAttributes[key];
       const currentValue = currentAttributes[key];
+
       if (!equalsAttributeValue(desiredValue, currentValue)) {
         changes.record(["attributes", key], {
           current: currentValue,

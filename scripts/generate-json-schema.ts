@@ -1,7 +1,9 @@
 #!/usr/bin/env tsx
 
 import { writeFileSync } from "node:fs";
+
 import { z } from "zod";
+
 import { getSupportedSaleorMinor } from "../src/lib/package-info.js";
 import { configSchema } from "../src/modules/config/schema/schema.js";
 
@@ -51,6 +53,7 @@ function generateJsonSchema(): void {
   try {
     // Convert Zod schema to JSON Schema using Zod v4's native toJSONSchema
     const jsonSchema = z.toJSONSchema(configSchema, { io: "input" }) as JsonSchemaObject;
+
     stripRemovedFieldDiagnostics(jsonSchema);
 
     // Add additional metadata for documentation
@@ -94,6 +97,7 @@ function generateJsonSchema(): void {
 
     // Write to file
     const outputPath = "schema.json";
+
     writeFileSync(outputPath, JSON.stringify(documentationSchema, null, 2), "utf8");
 
     console.log(`✅ JSON Schema generated successfully: ${outputPath}`);

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+
 import { AttributeCache, type CachedAttribute, cachedToResolverAttribute } from "./attribute-cache";
 
 describe("AttributeCache", () => {
@@ -105,11 +106,13 @@ describe("AttributeCache", () => {
 
     it("should return undefined for non-existent product attribute", () => {
       const attr = cache.get("product", "NonExistent");
+
       expect(attr).toBeUndefined();
     });
 
     it("should return undefined for non-existent content attribute", () => {
       const attr = cache.get("content", "NonExistent");
+
       expect(attr).toBeUndefined();
     });
 
@@ -155,12 +158,16 @@ describe("AttributeCache", () => {
     });
 
     it("should return found=false when attribute is in correct section", () => {
-      // Looking for "Publisher" in wrong section (content), but it's actually in product
-      // The method should only return found=true if it's in the OTHER section
+      /*
+       * Looking for "Publisher" in wrong section (content), but it's actually in product
+       * The method should only return found=true if it's in the OTHER section
+       */
       const result = cache.findAttributeInWrongSection("Publisher", "product");
 
-      // Publisher is in product section, so when we look in content (wrong section)
-      // we should not find it
+      /*
+       * Publisher is in product section, so when we look in content (wrong section)
+       * we should not find it
+       */
       expect(result.found).toBe(false);
     });
   });
@@ -238,6 +245,7 @@ describe("cachedToResolverAttribute", () => {
       ],
     };
     const result = cachedToResolverAttribute(cached);
+
     expect(result.id).toBe("attr2");
     expect(result.name).toBe("Genre");
     expect(result.inputType).toBe("DROPDOWN");
@@ -256,6 +264,7 @@ describe("cachedToResolverAttribute", () => {
       choices: [],
     };
     const result = cachedToResolverAttribute(cached);
+
     expect(result.entityType).toBe("PRODUCT");
   });
 
@@ -269,6 +278,7 @@ describe("cachedToResolverAttribute", () => {
       choices: [],
     };
     const result = cachedToResolverAttribute(cached);
+
     expect(result.choices?.edges).toHaveLength(0);
   });
 });

@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 

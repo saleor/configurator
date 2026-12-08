@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { logger } from "../../lib/logger";
 import type { ProductInput } from "../config/schema/schema";
 import { PRODUCT_MEDIA_SOURCE_METADATA_KEY } from "./media-metadata";
@@ -282,6 +283,7 @@ describe("ProductService", () => {
 
     it("should propagate errors from replaceAllProductMedia", async () => {
       const error = new Error("Failed to replace media");
+
       vi.mocked(mockRepository.replaceAllProductMedia).mockRejectedValue(error);
       vi.mocked(mockRepository.listProductMedia).mockResolvedValue([]); // No existing media
 
@@ -519,6 +521,7 @@ describe("ProductService", () => {
 
         // Mock listProductMedia to throw an error
         const error = new Error("Failed to fetch existing media");
+
         vi.mocked(mockRepository.listProductMedia).mockRejectedValue(error);
 
         const mediaInputs = [{ externalUrl: "https://example.com/image.jpg" }];
@@ -735,6 +738,7 @@ describe("ProductService", () => {
 
       // Assert: Both products should include their variants inline
       const callArgs = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[0][0];
+
       expect(callArgs.products).toHaveLength(2);
       expect(callArgs.products[0].variants).toHaveLength(1);
       expect(callArgs.products[1].variants).toHaveLength(1);
@@ -983,6 +987,7 @@ describe("ProductService", () => {
       });
 
       const bulkCreateCall = vi.mocked(mockRepository.bulkCreateVariants).mock.calls[0][0];
+
       expect(bulkCreateCall.variants).toHaveLength(1);
       expect(bulkCreateCall.variants[0].sku).toBe("NEW-1");
       expect(bulkCreateCall.variants[0].trackInventory).toBeUndefined();
@@ -1232,6 +1237,7 @@ describe("ProductService", () => {
       ]);
 
       const callArgs = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[0][0];
+
       expect(callArgs.products[0].description).toBeUndefined();
     });
 
@@ -1254,6 +1260,7 @@ describe("ProductService", () => {
       ]);
 
       const callArgs = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[0][0];
+
       expect(callArgs.products[0].description).toBeUndefined();
     });
 
@@ -1308,6 +1315,7 @@ describe("ProductService", () => {
       ]);
 
       const callArgs = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[0][0];
+
       expect(callArgs.products[0].description).toBe(validEditorJS);
     });
 
@@ -1386,6 +1394,7 @@ describe("ProductService", () => {
         current += ms;
       });
       const now = () => current;
+
       return {
         sleep,
         now,
@@ -1398,6 +1407,7 @@ describe("ProductService", () => {
         String(message).startsWith("Failed to bootstrap"),
       );
       const meta = call?.[1] as { failures: Array<{ entity: string; error: Error }> } | undefined;
+
       return meta?.failures.map(({ entity, error }) => ({ entity, message: error.message })) ?? [];
     };
 
@@ -1425,8 +1435,10 @@ describe("ProductService", () => {
 
     it("sends new products in fixed batches of 25, in config order, ignoring failed rows", async () => {
       const slugs = Array.from({ length: 60 }, (_, i) => `p-${String(i + 1).padStart(2, "0")}`);
+
       vi.mocked(mockRepository.bulkCreateProducts).mockImplementation(async (input) => {
         const batchSlugs = (input.products as Array<{ slug: string }>).map((p) => p.slug);
+
         return {
           count: batchSlugs.length,
           results: batchSlugs.map((slug) => createdProduct(slug)),
@@ -1438,6 +1450,7 @@ describe("ProductService", () => {
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(3);
       const batchCalls = vi.mocked(mockRepository.bulkCreateProducts).mock.calls;
+
       expect(batchCalls.map(([req]) => (req.products as Array<{ slug: string }>).length)).toEqual([
         25, 25, 10,
       ]);
@@ -1447,6 +1460,7 @@ describe("ProductService", () => {
       const sentSlugs = batchCalls.flatMap(([req]) =>
         (req.products as Array<{ slug: string }>).map((p) => p.slug),
       );
+
       expect(sentSlugs).toEqual(slugs);
     });
 
@@ -1454,6 +1468,7 @@ describe("ProductService", () => {
       vi.stubEnv("SALEOR_PRODUCT_BATCH_SIZE", "2");
       vi.mocked(mockRepository.bulkCreateProducts).mockImplementation(async (input) => {
         const batchSlugs = (input.products as Array<{ slug: string }>).map((p) => p.slug);
+
         return {
           count: batchSlugs.length,
           results: batchSlugs.map((slug) => createdProduct(slug)),
@@ -1492,6 +1507,7 @@ describe("ProductService", () => {
       await service.bootstrapProductsBulk([existingProductInput, newProduct("a")]);
 
       const [request] = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[0];
+
       expect((request.products as Array<{ slug: string }>).map((p) => p.slug)).toEqual(["a"]);
       expect(mockRepository.updateProduct).toHaveBeenCalledWith("id-existing", expect.anything());
     });
@@ -1540,6 +1556,7 @@ describe("ProductService", () => {
 
     it("polls slugs after a 504 and does not resend when Saleor commits in the background", async () => {
       const { batching, sleep } = makeFakeClock(1_000, 5_000);
+
       vi.mocked(mockRepository.bulkCreateProducts).mockRejectedValueOnce(gatewayTimeout);
       vi.mocked(mockRepository.getProductsBySlugs)
         .mockResolvedValueOnce([]) // initial partition
@@ -1568,6 +1585,7 @@ describe("ProductService", () => {
 
     it("resends only missing slugs once when a timed-out batch partially committed", async () => {
       const { batching } = makeFakeClock(1_000, 3_000);
+
       vi.mocked(mockRepository.bulkCreateProducts)
         .mockRejectedValueOnce(gatewayTimeout)
         .mockResolvedValueOnce({
@@ -1596,6 +1614,7 @@ describe("ProductService", () => {
 
       expect(mockRepository.bulkCreateProducts).toHaveBeenCalledTimes(2);
       const [resendRequest] = vi.mocked(mockRepository.bulkCreateProducts).mock.calls[1];
+
       expect((resendRequest.products as Array<{ slug: string }>).map((p) => p.slug)).toEqual(["b"]);
       expect(loggedFailures(errorSpy)).toEqual([
         { entity: "Product b", message: "slug: Invalid slug." },
@@ -1604,6 +1623,7 @@ describe("ProductService", () => {
 
     it("polls until deadline, resends once when none appear, and reports failure with safe-to-rerun hint if resend also fails", async () => {
       const { batching, sleep } = makeFakeClock(1_000, 2_000);
+
       vi.mocked(mockRepository.bulkCreateProducts).mockRejectedValue(gatewayTimeout);
 
       await expect(
@@ -1630,6 +1650,7 @@ describe("ProductService", () => {
 
     it("skips resending when slug verification itself fails after a 504, to avoid duplicates", async () => {
       const { batching } = makeFakeClock(1_000, 1_000);
+
       vi.mocked(mockRepository.bulkCreateProducts).mockRejectedValueOnce(gatewayTimeout);
       vi.mocked(mockRepository.getProductsBySlugs)
         .mockResolvedValueOnce([]) // initial partition
@@ -1687,6 +1708,7 @@ describe("ProductService", () => {
 
     it("still updates existing products after a create batch times out", async () => {
       const { batching } = makeFakeClock(1_000, 1_000);
+
       vi.mocked(mockRepository.getProductsBySlugs)
         .mockResolvedValueOnce([existingProduct])
         .mockResolvedValue([]);

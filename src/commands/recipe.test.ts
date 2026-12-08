@@ -1,5 +1,7 @@
 import * as fs from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { createConfigurator } from "../core/configurator";
 import { loadRecipeConfig } from "../modules/recipe/recipe-service";
 import { createRecipeCommand } from "./recipe";
@@ -52,6 +54,7 @@ describe("recipe apply credentials", () => {
   it.each(["SALEOR_URL", "SALEOR_TOKEN"])("still requires missing %s", async (variable) => {
     vi.stubEnv(variable, undefined);
     const command = createRecipeCommand().exitOverride();
+
     for (const subcommand of command.commands) {
       subcommand.exitOverride().configureOutput({ writeErr: () => {} });
     }
@@ -68,6 +71,7 @@ describe("recipe apply deployment", () => {
     const actual = await vi.importActual<typeof import("../modules/recipe/recipe-service")>(
       "../modules/recipe/recipe-service",
     );
+
     return actual.loadRecipeConfig(name);
   };
 
@@ -86,6 +90,7 @@ describe("recipe apply deployment", () => {
     flags: string[] = [],
   ) {
     const recipe = await realRecipe(recipeName);
+
     vi.mocked(loadRecipeConfig).mockReturnValue(recipe);
     vi.mocked(createConfigurator).mockReturnValue({
       diff: vi.fn().mockResolvedValue({ summary: summaryOf(results), output: "" }),
@@ -94,8 +99,10 @@ describe("recipe apply deployment", () => {
 
     let exitCode: number | undefined;
     const stdout: string[] = [];
+
     vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
       stdout.push(String(chunk));
+
       return true;
     });
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -112,6 +119,7 @@ describe("recipe apply deployment", () => {
       });
 
     const json = stdout.join("").trim();
+
     return { exitCode, output: json ? JSON.parse(json) : undefined };
   }
 
@@ -176,9 +184,11 @@ describe("recipe apply deployment", () => {
   it("removes the temporary config before exiting", async () => {
     let tempConfigPath = "";
     let tempFileAtExit: boolean | undefined;
+
     vi.mocked(loadRecipeConfig).mockReturnValue(await realRecipe("click-and-collect"));
     vi.mocked(createConfigurator).mockImplementation(((args: { config: string }) => {
       tempConfigPath = args.config;
+
       return { diff: vi.fn().mockResolvedValue({ summary: summaryOf(clickAndCollectChanges) }) };
     }) as never);
     vi.spyOn(process.stdout, "write").mockReturnValue(true);

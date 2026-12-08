@@ -26,6 +26,7 @@ export class TaxService {
       undefined,
       async () => {
         logger.info("Fetching all tax classes");
+
         return await this.repository.getAllTaxClasses();
       },
       TaxClassValidationError,
@@ -39,6 +40,7 @@ export class TaxService {
       name,
       async () => {
         const taxClasses = await this.getAllTaxClasses();
+
         return taxClasses.find((taxClass) => taxClass.name === name);
       },
       TaxClassValidationError,
@@ -56,6 +58,7 @@ export class TaxService {
         this.validateTaxClass(input);
 
         const existing = await this.getExistingTaxClass(input.name);
+
         if (existing) {
           throw new DuplicateTaxClassError(input.name);
         }
@@ -108,10 +111,12 @@ export class TaxService {
 
     if (existing) {
       logger.info(`Tax class '${input.name}' already exists`);
+
       return { ...existing, ...input };
     }
 
     const created = await this.createTaxClass(input);
+
     return { ...created, ...input };
   }
 
@@ -127,6 +132,7 @@ export class TaxService {
 
     if (batchResults.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${batchResults.failures.length} of ${taxClasses.length} tax classes`;
+
       logger.error(errorMessage, {
         failures: batchResults.failures.map((f) => ({
           taxClass: f.item.name,
@@ -149,6 +155,7 @@ export class TaxService {
     if (!existing) {
       logger.info(`Creating new tax class: ${input.name}`);
       const created = await this.createTaxClass(input);
+
       return { ...created, ...input };
     }
 
@@ -158,10 +165,12 @@ export class TaxService {
 
     if (needsUpdate) {
       const updated = await this.updateTaxClass(existing.id, input);
+
       return { ...updated, ...input };
     }
 
     logger.info(`Tax class '${input.name}' is up to date`);
+
     return { ...existing, ...input };
   }
 
@@ -172,6 +181,7 @@ export class TaxService {
       undefined,
       async () => {
         logger.info("Fetching all tax configurations");
+
         return await this.repository.getAllTaxConfigurations();
       },
       TaxClassValidationError,
@@ -268,6 +278,7 @@ export class TaxService {
 
     for (const inputRate of input.countryRates) {
       const existingRate = existingRatesMap.get(inputRate.countryCode);
+
       if (existingRate === undefined || existingRate !== inputRate.rate) {
         return true;
       }

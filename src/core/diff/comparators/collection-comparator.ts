@@ -25,6 +25,7 @@ export const collectionComparator = entityComparator<CollectionInput>({
     if (!collection.slug) {
       throw new Error("Collection must have a valid slug");
     }
+
     return collection.slug;
   },
 
@@ -33,6 +34,7 @@ export const collectionComparator = entityComparator<CollectionInput>({
 
     const description = (entity: CollectionInput) =>
       typeof entity.description === "string" ? entity.description : undefined;
+
     changes.value("description", description(desired), description(current));
 
     // isPublished is handled via channelListings, not as a top-level field.

@@ -63,6 +63,7 @@ export class ModelService {
   private async resolvePageTypeId(typeName: string): Promise<string> {
     try {
       const pageType = await this.pageTypeService.getPageTypeByName(typeName);
+
       if (!pageType) {
         throw new ModelTypeError(
           `Model type "${typeName}" not found. Please ensure it exists before creating models.`,
@@ -70,6 +71,7 @@ export class ModelService {
           typeName,
         );
       }
+
       return pageType.id;
     } catch (error) {
       if (error instanceof ModelTypeError) {
@@ -93,6 +95,7 @@ export class ModelService {
       publishedAt: input.publishedAt,
       attributes: [], // Attributes will be set after creation
     });
+
     // Ensure required fields are always present
     return { ...result, pageType: pageTypeId } as PageCreateInput;
   }
@@ -110,7 +113,7 @@ export class ModelService {
 
   private async mapInputToUpdateInputWithAttributes(
     input: ModelInputConfig,
-    pageTypeId: string,
+    _pageTypeId: string,
   ): Promise<PageInput> {
     const baseInput = this.mapInputToUpdateInput(input);
 
@@ -118,6 +121,7 @@ export class ModelService {
     if (input.attributes && Object.keys(input.attributes).length > 0) {
       const attrResolver = new ModelAttributeResolver(this.attributeCache);
       const attributeValues = await attrResolver.resolveAttributes(input.attributes);
+
       return { ...baseInput, attributes: attributeValues };
     }
 
@@ -144,6 +148,7 @@ export class ModelService {
         title: page.title,
         slug: page.slug,
       });
+
       return page;
     });
   }
@@ -164,6 +169,7 @@ export class ModelService {
         title: page.title,
         slug: page.slug,
       });
+
       return page;
     });
   }
@@ -180,6 +186,7 @@ export class ModelService {
         title: input.title,
         slug: input.slug,
       });
+
       return this.updateModel(existingModel.id, input);
     }
 
@@ -215,6 +222,7 @@ export class ModelService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} models`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           model: f.item.slug,
@@ -231,6 +239,7 @@ export class ModelService {
     logger.debug("Successfully bootstrapped all models", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 
@@ -271,6 +280,7 @@ export class ModelService {
       try {
         logger.debug(`Processing model ${i + 1}/${inputs.length}: ${input.slug}`);
         const page = await this.getOrCreateModel(input);
+
         results.push(page);
 
         // Add delay between operations to avoid rate limiting (except for the last one)
@@ -288,6 +298,7 @@ export class ModelService {
 
     if (failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${failures.length} of ${inputs.length} models`;
+
       logger.error(errorMessage, { failures });
       throw new ModelOperationError(
         "bootstrap",
@@ -299,6 +310,7 @@ export class ModelService {
     logger.info("Successfully bootstrapped all models sequentially", {
       count: results.length,
     });
+
     return results;
   }
 
@@ -314,8 +326,10 @@ export class ModelService {
 
     // Get page type to understand available attributes
     const pageType = await this.pageTypeService.getPageType(pageTypeId);
+
     if (!pageType || !pageType.attributes) {
       logger.warn("Page type has no attributes defined", { pageTypeId });
+
       return;
     }
 
@@ -336,7 +350,9 @@ export class ModelService {
     return ServiceErrorWrapper.wrapServiceCall("fetch all models", "models", "all", async () => {
       logger.debug("Fetching all models/pages");
       const pages = await this.repository.getPages();
+
       logger.debug(`Fetched ${pages.length} models/pages`);
+
       return pages;
     });
   }

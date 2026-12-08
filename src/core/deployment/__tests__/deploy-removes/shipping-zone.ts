@@ -54,7 +54,9 @@ class FakeZone {
 
   private method(id: string): FakeMethod {
     const method = this.methods.find((candidate) => candidate.id === id);
+
     if (!method) throw new Error(`No shipping method ${id}`);
+
     return method;
   }
 
@@ -68,6 +70,7 @@ class FakeZone {
       if (input.countries) this.countries = [...input.countries];
       const without = (list: string[], ids?: readonly string[] | null) =>
         list.filter((id) => !ids?.includes(id));
+
       this.warehouses = [
         ...without(this.warehouses, input.removeWarehouses),
         ...(input.addWarehouses ?? []),
@@ -76,11 +79,14 @@ class FakeZone {
         ...without(this.channels, input.removeChannels),
         ...(input.addChannels ?? []),
       ];
+
       return this.read();
     },
     createShippingMethod: async (input) => {
       const method = { id: `m-${this.nextId++}`, name: input.name ?? "", channels: [] };
+
       this.methods.push(method);
+
       return { id: method.id, name: method.name } as ShippingMethod;
     },
     updateShippingMethod: async (id) => ({ id }) as ShippingMethod,
@@ -91,9 +97,11 @@ class FakeZone {
       const method = this.method(id);
       const removed = input.removeChannels ?? [];
       const added = (input.addChannels ?? []).map((listing) => listing.channelId);
+
       method.channels = [
         ...new Set([...method.channels.filter((slug) => !removed.includes(slug)), ...added]),
       ];
+
       return { id } as ShippingMethod;
     },
   };
@@ -138,13 +146,16 @@ async function deploy(change: (zone: ShippingZoneInput) => ShippingZoneInput) {
       { name: "Express", type: "PRICE" },
     ],
   } as ShippingZoneInput;
+
   await service.bootstrapShippingZones([change(config)]);
+
   return zone;
 }
 
 export const shippingZoneScenarios = {
   "shippingZone.countries": async () => {
     const zone = await deploy((config) => ({ ...config, countries: ["DE", "SE"] }));
+
     return {
       droppedSurvived: zone.countries.includes("PL"),
       controlLanded: zone.countries.includes("SE"),
@@ -152,6 +163,7 @@ export const shippingZoneScenarios = {
   },
   "shippingZone.warehouses": async () => {
     const zone = await deploy((config) => ({ ...config, warehouses: ["main", "new"] }));
+
     return {
       droppedSurvived: zone.warehouses.includes("backup"),
       controlLanded: zone.warehouses.includes("new"),
@@ -159,6 +171,7 @@ export const shippingZoneScenarios = {
   },
   "shippingZone.channels": async () => {
     const zone = await deploy((config) => ({ ...config, channels: ["eu", "us"] }));
+
     return {
       droppedSurvived: zone.channels.includes("uk"),
       controlLanded: zone.channels.includes("us"),
@@ -172,6 +185,7 @@ export const shippingZoneScenarios = {
         { name: "Pickup", type: "PRICE" },
       ] as ShippingZoneInput["shippingMethods"],
     }));
+
     return {
       droppedSurvived: zone.methodChannels("Express") !== undefined,
       controlLanded: zone.methodChannels("Pickup") !== undefined,
@@ -193,6 +207,7 @@ export const shippingZoneScenarios = {
       ] as ShippingZoneInput["shippingMethods"],
     }));
     const standard = zone.methodChannels("Standard") ?? [];
+
     return { droppedSurvived: standard.includes("uk"), controlLanded: standard.includes("us") };
   },
 } satisfies Record<string, Scenario>;

@@ -1,5 +1,7 @@
 import { stripVTControlCharacters as stripAnsi } from "node:util";
+
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
 import type { ServiceContainer } from "../../service-container";
 import {
@@ -18,6 +20,7 @@ function diffServiceFor(config: unknown, store: unknown): DiffService {
     configStorage: { load: async () => structuredClone(config) as SaleorConfig },
     configuration: { retrieveWithoutSaving: async () => structuredClone(store) as SaleorConfig },
   } as unknown as ServiceContainer;
+
   return new DiffService(services);
 }
 
@@ -25,13 +28,16 @@ function diffServiceFor(config: unknown, store: unknown): DiffService {
 function describeSummary(summary: DiffSummary): string {
   const { results, ...counts } = summary;
   const lines = [JSON.stringify(counts)];
+
   for (const result of results) {
     lines.push(`${result.operation} ${result.entityType} "${result.entityName}"`);
     for (const change of result.changes ?? []) {
       const { field, currentValue, desiredValue, description } = change;
+
       lines.push(`  ${JSON.stringify({ field, currentValue, desiredValue, description })}`);
     }
   }
+
   return lines.join("\n");
 }
 
@@ -67,11 +73,13 @@ describe("diff invariants", () => {
   for (const scenario of DIFF_SCENARIOS) {
     it(`${scenario.name}: a config compared with itself has no changes`, async () => {
       const summary = await diffServiceFor(scenario.config, scenario.config).compare();
+
       expect(summary.results).toEqual([]);
     });
 
     it(`${scenario.name}: a store compared with itself has no changes`, async () => {
       const summary = await diffServiceFor(scenario.store, scenario.store).compare();
+
       expect(summary.results).toEqual([]);
     });
   }

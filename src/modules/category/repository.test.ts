@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { describe, expect, it, vi } from "vitest";
+
 import { CategoryRepository } from "./repository";
 
 const createMockClient = (): Client =>
@@ -15,6 +16,7 @@ describe("CategoryRepository", () => {
     const repository = new CategoryRepository(client);
 
     const queryMock = vi.mocked(client.query);
+
     queryMock
       .mockResolvedValueOnce({
         data: {

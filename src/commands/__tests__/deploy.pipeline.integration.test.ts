@@ -1,6 +1,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ConfigFileBuilder } from "../../test-helpers/config-file-builder";
 import type { TempDirectory } from "../../test-helpers/filesystem";
 import { createTempDirectory } from "../../test-helpers/filesystem";
@@ -190,6 +192,7 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
   describe("report generation", () => {
     it("generates deployment report with metrics", async () => {
       const reportPath = path.join(tempDir.path, "deploy-report.json");
+
       args.reportPath = reportPath;
 
       const config = new ConfigFileBuilder()
@@ -213,9 +216,11 @@ describe.skip("Deploy Command with Pipeline Integration", () => {
         .access(reportPath)
         .then(() => true)
         .catch(() => false);
+
       expect(reportExists).toBe(true);
 
       const report = JSON.parse(await fs.readFile(reportPath, "utf-8"));
+
       expect(report).toHaveProperty("timestamp");
       expect(report).toHaveProperty("duration");
       expect(report).toHaveProperty("stages");

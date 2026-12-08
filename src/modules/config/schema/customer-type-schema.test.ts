@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { configSchema } from "./schema";
 
 const parse = (customerTypes: unknown) => configSchema.safeParse({ customerTypes });

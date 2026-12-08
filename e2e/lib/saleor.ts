@@ -20,17 +20,21 @@ export async function gql<T>(
     body: JSON.stringify({ query, variables }),
   });
   const body = (await response.json()) as { data?: T; errors?: { message: string }[] };
+
   if (!response.ok || body.errors?.length || !body.data) {
     throw new Error(`Saleor request failed (${response.status}): ${JSON.stringify(body.errors)}`);
   }
   const payloadErrors = Object.entries(body.data as Record<string, unknown>).flatMap(
     ([name, payload]) => {
       const errors = (payload as { errors?: PayloadError[] } | null)?.errors ?? [];
+
       return errors.map((error) => `${name}: ${error.field ?? ""} ${error.message ?? ""}`);
     },
   );
+
   if (payloadErrors.length > 0) {
     throw new Error(`Saleor mutation failed: ${payloadErrors.join("; ")}`);
   }
+
   return body.data;
 }

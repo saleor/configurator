@@ -14,6 +14,7 @@ export function isRetryableTransportStatus(status: number): boolean {
 
 export function isIdempotentMutation(operationName: string | null | undefined): boolean {
   if (!operationName) return false;
+
   return IDEMPOTENT_MUTATION_KEYWORDS.some((keyword) => operationName.includes(keyword));
 }
 

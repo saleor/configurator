@@ -22,6 +22,7 @@ export class InlineAttributeError extends BaseError {
     public readonly expectedSection: AttributeSectionName,
   ) {
     const attrList = inlineAttributeNames.join(", ");
+
     super(
       `${entityType} "${entityName}" contains inline attribute definitions: ${attrList}. ` +
         `Inline attribute definitions are no longer supported.`,
@@ -58,6 +59,7 @@ export class AttributeNotFoundError extends BaseError {
 
     if (this.similarNames && this.similarNames.length > 0) {
       const similar = this.similarNames.slice(0, 3).join("', '");
+
       suggestions.push(`Did you mean: '${similar}'?`);
     }
 

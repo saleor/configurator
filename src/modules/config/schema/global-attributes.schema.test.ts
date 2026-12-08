@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { contentAttributeSchema, productAttributeSchema } from "./global-attributes.schema";
 
 describe("global-attributes.schema", () => {

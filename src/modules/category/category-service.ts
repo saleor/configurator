@@ -11,8 +11,8 @@ import {
 } from "./errors";
 import type {
   Category,
-  CategoryOperations,
   CategoryInput as RepositoryCategoryInput,
+  CategoryOperations,
 } from "./repository";
 
 type CategoryInputWithSubcategories = CategoryInput & { subcategories: CategoryInput[] };
@@ -50,11 +50,13 @@ export class CategoryService {
       slug,
       async () => {
         const category = await this.repository.getCategoryBySlug(slug);
+
         if (category) {
           return category;
         }
 
         const categories = await this.repository.getAllCategories();
+
         return categories.find((c) => c.slug === slug) || null;
       },
       CategoryFetchError,
@@ -68,10 +70,12 @@ export class CategoryService {
       categoryInput.slug,
       async () => {
         const existingBySlug = await this.repository.getCategoryBySlug(categoryInput.slug);
+
         if (existingBySlug) return existingBySlug;
 
         // Slug lookup returned null; search by name as fallback
         const all = await this.repository.getAllCategories();
+
         return all.find((c) => c.name === categoryInput.name) || null;
       },
       CategoryFetchError,
@@ -119,6 +123,7 @@ export class CategoryService {
           from: existing.name,
           to: input.name,
         });
+
         return this.repository.updateCategory(existing.id, { name: input.name });
       },
       CategoryUpdateError,
@@ -145,6 +150,7 @@ export class CategoryService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} categories`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           category: f.item.name,
@@ -190,6 +196,7 @@ export class CategoryService {
 
           // Track for child lookups
           categoryIdBySlug.set(item.input.slug, category.id);
+
           return category;
         },
         {
@@ -200,6 +207,7 @@ export class CategoryService {
 
       if (results.failures.length > 0) {
         const errorMessage = `Failed to bootstrap ${results.failures.length} categories at level ${level}`;
+
         logger.error(errorMessage, {
           failures: results.failures.map((f) => ({
             category: f.item.input.name,
@@ -247,6 +255,7 @@ export class CategoryService {
     };
 
     traverse(categories, 0);
+
     return levels;
   }
 
@@ -257,6 +266,7 @@ export class CategoryService {
     try {
       const existingCategory = await this.getExistingCategory(categoryInput);
       let category: Category;
+
       if (!existingCategory) {
         category = await this.createCategory(categoryInput, parentId);
       } else if (existingCategory.name !== categoryInput.name) {

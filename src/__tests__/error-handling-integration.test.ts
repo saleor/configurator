@@ -7,6 +7,7 @@
 
 import type { CombinedError } from "@urql/core";
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from "vitest";
+
 import { StageAggregateError } from "../core/deployment/errors";
 import { GraphQLError } from "../lib/errors/graphql";
 import { ErrorRecoveryGuide } from "../lib/errors/recovery-guide";
@@ -99,6 +100,7 @@ class MockProductService {
           const mockGraphQLError = new Error(
             'Variable "$input" of type ProductCreateInput! was provided invalid value',
           ) as MockGraphQLError;
+
           mockGraphQLError.toJSON = () => ({ message: mockGraphQLError.message });
           mockGraphQLError[Symbol.toStringTag] = "GraphQLError";
           mockGraphQLError.name = "GraphQLError";
@@ -110,6 +112,7 @@ class MockProductService {
             networkError: undefined,
             response: {},
           } as CombinedError;
+
           throw combinedError;
         }
 
@@ -173,6 +176,7 @@ class MockDeploymentOrchestrator {
       (product) => product.name,
       async (product) => {
         const result = await this.productService.createProduct(product);
+
         return result.id;
       },
     );
@@ -195,6 +199,7 @@ class MockDeploymentOrchestrator {
       (pt) => pt.name,
       async (productType) => {
         const result = await this.productTypeService.createProductType(productType);
+
         return result.id;
       },
     );
@@ -217,6 +222,7 @@ class MockDeploymentOrchestrator {
       (category) => category.name,
       async (category) => {
         const result = await this.categoryService.createCategory(category);
+
         return result.id;
       },
     );
@@ -244,8 +250,10 @@ describe("Error Handling Integration", () => {
     mockedGraphQLError.fromCombinedError.mockImplementation(
       (message: string, _error: CombinedError) => {
         const mockError = new Error(`GraphQL Error: ${message}`) as MockServiceError;
+
         mockError.code = "GRAPHQL_ERROR";
         mockError.getRecoverySuggestions = () => ["Check your GraphQL query"];
+
         return mockError;
       },
     );
@@ -265,6 +273,7 @@ describe("Error Handling Integration", () => {
         expect(error).toBeInstanceOf(StageAggregateError);
 
         const stageError = error as StageAggregateError;
+
         expect(stageError.successes).toEqual(["Valid Product"]);
         expect(stageError.failures).toHaveLength(1);
         expect(stageError.failures[0].entity).toBe("Invalid Product");
@@ -377,8 +386,10 @@ describe("Error Handling Integration", () => {
         { name: "NetworkError", slug: "network-error", productType: "Clothing" },
       ];
 
-      // Transient errors (ECONNREFUSED) now propagate for retry instead of being
-      // collected as soft failures in StageAggregateError
+      /*
+       * Transient errors (ECONNREFUSED) now propagate for retry instead of being
+       * collected as soft failures in StageAggregateError
+       */
       await expect(orchestrator.deployProducts(productsWithNetworkErrors)).rejects.toThrow(
         "connect ECONNREFUSED 127.0.0.1:8000",
       );
@@ -409,8 +420,10 @@ describe("Error Handling Integration", () => {
 
   describe("Complex Multi-Entity Scenarios", () => {
     it("should handle mixed error types with comprehensive recovery suggestions", async () => {
-      // Note: NetworkError (ECONNREFUSED) is excluded because transient errors
-      // now propagate for retry instead of being collected as soft failures
+      /*
+       * Note: NetworkError (ECONNREFUSED) is excluded because transient errors
+       * now propagate for retry instead of being collected as soft failures
+       */
       const mixedErrorProducts: Product[] = [
         { name: "Success 1", slug: "success-1", productType: "Clothing" },
         { name: "Success 2", slug: "success-2", productType: "Electronics" },
@@ -536,9 +549,11 @@ describe("Error Handling Integration", () => {
 
   describe("Real-World Deployment Scenario", () => {
     it("should demonstrate complete error handling flow for e-commerce catalog setup", async () => {
-      // Simulate a realistic e-commerce catalog deployment with multiple error types
-      // Note: NetworkError (ECONNREFUSED) is excluded because transient errors
-      // now propagate for retry instead of being collected as soft failures
+      /*
+       * Simulate a realistic e-commerce catalog deployment with multiple error types
+       * Note: NetworkError (ECONNREFUSED) is excluded because transient errors
+       * now propagate for retry instead of being collected as soft failures
+       */
       const realisticProductCatalog: Product[] = [
         // Successful products
         { name: "Basic T-Shirt", slug: "basic-tshirt", productType: "Clothing" },
@@ -575,6 +590,7 @@ describe("Error Handling Integration", () => {
         expect(error).toBeInstanceOf(StageAggregateError);
 
         const stageError = error as StageAggregateError;
+
         expect(stageError.successes).toHaveLength(2);
         expect(stageError.failures).toHaveLength(7);
 
@@ -666,6 +682,7 @@ describe("Error Handling Integration", () => {
         const hasSpecificSuggestion = suggestions.some(
           (s) => s.fix !== "Review the error message for details",
         );
+
         expect(hasSpecificSuggestion).toBe(true);
       });
     });
@@ -709,12 +726,14 @@ describe("Error Handling Integration", () => {
       console.log("\n=== ENHANCED ERROR MESSAGE ===");
       console.log(enhancedError.getUserMessage());
 
-      // The enhanced error provides:
-      // 1. Clear success/failure breakdown
-      // 2. Specific error details for each failed entity
-      // 3. Actionable recovery suggestions
-      // 4. Commands to run for diagnosis
-      // 5. Context about what succeeded vs failed
+      /*
+       * The enhanced error provides:
+       * 1. Clear success/failure breakdown
+       * 2. Specific error details for each failed entity
+       * 3. Actionable recovery suggestions
+       * 4. Commands to run for diagnosis
+       * 5. Context about what succeeded vs failed
+       */
 
       expect(enhancedError.getUserMessage()).toContain("✅ Successful:");
       expect(enhancedError.getUserMessage()).toContain("❌ Failed:");

@@ -1,5 +1,6 @@
 import type { AnyVariables, Client } from "@urql/core";
 import { graphql, type ResultOf, type TadaDocumentNode, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
@@ -328,13 +329,16 @@ export class MenuRepository implements MenuOperations {
     logger.debug("Fetching menus from Saleor");
     const data = await this.query(GetMenus, { first: 100 });
     const menus = data.menus?.edges?.map((edge) => edge.node) ?? [];
+
     logger.debug(`Fetched ${menus.length} menus`);
+
     return menus as Menu[];
   }
 
   async getMenuBySlug(slug: string): Promise<Menu | null> {
     logger.debug("Fetching menu by slug", { slug });
     const data = await this.query(GetMenuBySlug, { slug });
+
     return data.menu as Menu | null;
   }
 
@@ -344,6 +348,7 @@ export class MenuRepository implements MenuOperations {
 
     if (data.menuCreate?.errors && data.menuCreate.errors.length > 0) {
       const error = data.menuCreate.errors[0];
+
       throw new GraphQLError(`Failed to create menu: ${error.message}`);
     }
 
@@ -365,6 +370,7 @@ export class MenuRepository implements MenuOperations {
 
     if (data.menuUpdate?.errors && data.menuUpdate.errors.length > 0) {
       const error = data.menuUpdate.errors[0];
+
       throw new GraphQLError(`Failed to update menu: ${error.message}`);
     }
 
@@ -386,6 +392,7 @@ export class MenuRepository implements MenuOperations {
 
     if (data.menuItemCreate?.errors && data.menuItemCreate.errors.length > 0) {
       const error = data.menuItemCreate.errors[0];
+
       throw new GraphQLError(`Failed to create menu item: ${error.message}`);
     }
 
@@ -407,6 +414,7 @@ export class MenuRepository implements MenuOperations {
 
     if (data.menuItemUpdate?.errors && data.menuItemUpdate.errors.length > 0) {
       const error = data.menuItemUpdate.errors[0];
+
       throw new GraphQLError(`Failed to update menu item: ${error.message}`);
     }
 
@@ -428,6 +436,7 @@ export class MenuRepository implements MenuOperations {
 
     if (data.menuItemDelete?.errors && data.menuItemDelete.errors.length > 0) {
       const error = data.menuItemDelete.errors[0];
+
       throw new GraphQLError(`Failed to delete menu item: ${error.message}`);
     }
 

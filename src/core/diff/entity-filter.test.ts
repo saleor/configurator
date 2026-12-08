@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { filterDiffResults } from "./entity-filter";
 import type { DiffSummary } from "./types";
 
@@ -40,6 +41,7 @@ const mockSummary: DiffSummary = {
 describe("filterDiffResults", () => {
   it("filters by entity type", () => {
     const filtered = filterDiffResults(mockSummary, { entityType: "Categories" });
+
     expect(filtered.results).toHaveLength(2);
     expect(filtered.totalChanges).toBe(2);
     expect(filtered.creates).toBe(1);
@@ -67,17 +69,20 @@ describe("filterDiffResults", () => {
 
   it("filters by specific entity (Type/name)", () => {
     const filtered = filterDiffResults(mockSummary, { entity: "Categories/electronics" });
+
     expect(filtered.results).toHaveLength(1);
     expect(filtered.results[0].entityName).toBe("electronics");
   });
 
   it("returns full summary when no filter", () => {
     const filtered = filterDiffResults(mockSummary, {});
+
     expect(filtered.totalChanges).toBe(3);
   });
 
   it("returns empty summary for non-matching filter", () => {
     const filtered = filterDiffResults(mockSummary, { entityType: "Warehouses" });
+
     expect(filtered.totalChanges).toBe(0);
     expect(filtered.results).toHaveLength(0);
   });

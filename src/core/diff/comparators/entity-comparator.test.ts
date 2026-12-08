@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { entityComparator } from "./entity-comparator";
 
 type Thing = { slug: string; name: string; parts?: { id: string; size: number }[] };
@@ -9,6 +10,7 @@ const comparator = entityComparator<Thing>({
   compareFields(changes, desired, current) {
     changes.value("name", desired.name, current.name);
     const currentParts = new Map((current.parts ?? []).map((part) => [part.id, part]));
+
     for (const part of desired.parts ?? []) {
       changes.at("parts", part.id).value("size", part.size, currentParts.get(part.id)?.size);
     }

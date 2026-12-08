@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelOperations } from "../channel/repository";
 import type { ShippingMethodInput, ShippingZoneInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
@@ -293,7 +294,9 @@ describe("ShippingZoneService", () => {
         createMockChannelOperations(),
         new MetadataService({ updateMetadata: vi.fn() }),
       );
+
       await service.getOrCreateShippingZone(input);
+
       return mockOperations.updateShippingZone.mock.calls[0][1];
     };
 

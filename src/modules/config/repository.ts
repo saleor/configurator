@@ -1,5 +1,6 @@
 import type { Client, CombinedError } from "@urql/core";
 import { graphql, type ResultOf, type TadaDocumentNode } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import {
   type ConnectionPage,
@@ -8,7 +9,7 @@ import {
 } from "../../lib/graphql/fetch-all-pages";
 import { logger } from "../../lib/logger";
 
-// @ts-ignore - Large query type can exceed TS instantiation limits; runtime types remain intact
+// @ts-expect-error - Large query type can exceed TS instantiation limits; runtime types remain intact
 const getConfigQuery = graphql(`
   query GetConfig {
     shop {
@@ -1068,12 +1069,16 @@ export class ConfigurationRepository implements ConfigurationOperations {
       throw new GraphQLError("Failed to fetch config: No data returned from GraphQL query");
     }
 
-    // Outside the fallback below: a failure here must stop introspect rather than
-    // produce a config that silently misses entities.
+    /*
+     * Outside the fallback below: a failure here must stop introspect rather than
+     * produce a config that silently misses entities.
+     */
     const config = await this.completeLists(result.data as RawSaleorConfig);
 
-    // Fetch all products with pagination to avoid first: N truncation
-    // Fetch sequentially with delays to avoid rate limiting
+    /*
+     * Fetch all products with pagination to avoid first: N truncation
+     * Fetch sequentially with delays to avoid rate limiting
+     */
     try {
       // Add a small delay between major queries to avoid rate limiting
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -1097,6 +1102,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
         attributes: fullAttributes,
         customerTypes,
       } as RawSaleorConfig;
+
       return data;
     } catch (error) {
       logger.warn(
@@ -1107,6 +1113,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
             "Attributes limited to first 100, products limited to first 100. Run introspect again if data appears incomplete.",
         },
       );
+
       return config;
     }
   }
@@ -1172,15 +1179,18 @@ export class ConfigurationRepository implements ConfigurationOperations {
     field: keyof TData & string,
   ): Promise<RawListPage<TEdge> | null | undefined> {
     const pageInfo = firstPage?.pageInfo;
+
     if (!firstPage || !pageInfo?.hasNextPage || !pageInfo.endCursor) {
       return firstPage;
     }
 
     const remaining = await fetchAllPages(async (after) => {
       const result = await this.client.query(document, { first: MAX_PAGE_SIZE, after });
+
       if (result.error) {
         throw GraphQLError.fromCombinedError(`Failed to fetch ${field}`, result.error);
       }
+
       // The page query selects the same fields as the main query, so edges share a shape.
       return result.data?.[field] as ConnectionPage<TEdge> | null | undefined;
     }, pageInfo.endCursor);
@@ -1193,14 +1203,17 @@ export class ConfigurationRepository implements ConfigurationOperations {
     collections: RawCollectionEdge[],
   ): Promise<RawCollectionEdge[]> {
     const complete: RawCollectionEdge[] = [];
+
     for (const edge of collections) {
       const products = edge.node?.products;
       const pageInfo = products?.pageInfo;
+
       if (!edge.node || !products || !pageInfo?.hasNextPage || !pageInfo.endCursor) {
         complete.push(edge);
         continue;
       }
       const remaining = await this.fetchCollectionProducts(edge.node.id, pageInfo.endCursor);
+
       complete.push({
         ...edge,
         node: {
@@ -1209,6 +1222,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
         },
       });
     }
+
     return complete;
   }
 
@@ -1222,9 +1236,11 @@ export class ConfigurationRepository implements ConfigurationOperations {
         first: MAX_PAGE_SIZE,
         after: cursor,
       });
+
       if (result.error) {
         throw GraphQLError.fromCombinedError("Failed to fetch collection products", result.error);
       }
+
       return result.data?.collection?.products;
     }, after);
   }
@@ -1249,12 +1265,14 @@ export class ConfigurationRepository implements ConfigurationOperations {
             "Skipping customer types: the token lacks MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES",
             { error: result.error.message },
           );
+
           return undefined;
         }
         throw GraphQLError.fromCombinedError("Failed to fetch customer types", result.error);
       }
 
       const page = result.data?.customerTypes;
+
       edges.push(...(page?.edges ?? []));
 
       if (!page?.pageInfo?.hasNextPage) break;
@@ -1270,8 +1288,10 @@ export class ConfigurationRepository implements ConfigurationOperations {
     type ProductsEdges = NonNullable<RawSaleorConfig["products"]>["edges"];
     const edges: ProductsEdges = [] as unknown as ProductsEdges;
     let after: string | null = null;
-    // Use page size 100 (Saleor default max) and paginate
-    // Define the page query inline to share product node selection with main query
+    /*
+     * Use page size 100 (Saleor default max) and paginate
+     * Define the page query inline to share product node selection with main query
+     */
     const pageQuery = graphql(`
       query GetProductsPage($first: Int!, $after: String) {
         products(first: $first, after: $after) {
@@ -1391,12 +1411,15 @@ export class ConfigurationRepository implements ConfigurationOperations {
     };
     for (;;) {
       const res: ProductsPageResult = await this.client.query(pageQuery, { first: 100, after });
+
       if (res.error) {
         throw GraphQLError.fromCombinedError("Failed to fetch products page", res.error);
       }
       const page = res.data?.products;
+
       if (!page) break;
       const pageEdges = (page.edges || []) as unknown as ProductsEdges;
+
       edges.push(...(pageEdges || []));
       if (!page.pageInfo?.hasNextPage) break;
       after = page.pageInfo.endCursor || null;
@@ -1451,6 +1474,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
         first: 100,
         after,
       });
+
       if (res.error) {
         throw GraphQLError.fromCombinedError("Failed to fetch attributes page", res.error);
       }
@@ -1473,6 +1497,7 @@ export class ConfigurationRepository implements ConfigurationOperations {
             },
           },
         } as RawAttributeEdge;
+
         edges.push(normalizedEdge);
       }
       if (!page?.pageInfo?.hasNextPage) break;
@@ -1500,8 +1525,10 @@ export class ConfigurationRepository implements ConfigurationOperations {
       const { index, node } = attributeNodes[i];
       const choices = await this.fetchAllChoicesForAttribute(node.id);
       const currentEdge = edges[index];
+
       if (!currentEdge?.node) continue;
       const existingChoices = currentEdge.node.choices ?? ({} as RawAttributeChoiceConnection);
+
       edges[index] = {
         ...currentEdge,
         node: {
@@ -1568,11 +1595,13 @@ export class ConfigurationRepository implements ConfigurationOperations {
         first: 100,
         after,
       });
+
       if (res.error) {
         throw GraphQLError.fromCombinedError("Failed to fetch attribute choices", res.error);
       }
       const page = res.data?.attribute?.choices;
       const pageEdges = page?.edges ?? [];
+
       choices.push(...pageEdges);
       if (!page?.pageInfo?.hasNextPage) break;
       after = page.pageInfo?.endCursor ?? null;

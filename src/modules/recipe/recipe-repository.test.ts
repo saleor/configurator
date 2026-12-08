@@ -1,19 +1,15 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   ManifestLoadError,
   RecipeLoadError,
   RecipeNotFoundError,
   RecipeValidationError,
 } from "./errors";
-
-vi.mock("node:fs", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("node:fs")>()),
-  readFileSync: vi.fn(),
-}));
-
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import {
   findRecipesDir,
   getRecipesDir,
@@ -22,6 +18,11 @@ import {
   loadRecipeFromFile,
   parseRecipeYaml,
 } from "./recipe-repository";
+
+vi.mock("node:fs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:fs")>()),
+  readFileSync: vi.fn(),
+}));
 
 describe("Recipe Repository", () => {
   beforeEach(() => {
@@ -37,10 +38,12 @@ describe("Recipe Repository", () => {
   describe("findRecipesDir", () => {
     const createPackage = (files: string[]) => {
       const root = mkdtempSync(path.join(tmpdir(), "configurator-recipes-"));
+
       for (const file of files) {
         mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
         writeFileSync(path.join(root, file), "{}");
       }
+
       return root;
     };
     let root: string | undefined;
@@ -107,6 +110,7 @@ channels:
     defaultCountry: US
 `;
       const result = parseRecipeYaml(yaml, "test.yml");
+
       expect(result.metadata).toBeDefined();
       expect(result.config).toBeDefined();
       expect((result.metadata as { name: string }).name).toBe("test-recipe");
@@ -117,6 +121,7 @@ channels:
       const yaml = `---
 name: test-recipe
 `;
+
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(RecipeLoadError);
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(/Expected 2 YAML documents.*found 1/);
     });
@@ -129,6 +134,7 @@ doc2: true
 ---
 doc3: true
 `;
+
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(RecipeLoadError);
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(/Expected 2 YAML documents.*found 3/);
     });
@@ -139,6 +145,7 @@ name: [invalid
 ---
 config: {}
 `;
+
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(RecipeLoadError);
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(/Invalid metadata YAML/);
     });
@@ -149,6 +156,7 @@ name: valid
 ---
 config: [invalid
 `;
+
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(RecipeLoadError);
       expect(() => parseRecipeYaml(yaml, "test.yml")).toThrow(/Invalid config YAML/);
     });
@@ -159,6 +167,7 @@ name: test
 ---
 `;
       const result = parseRecipeYaml(yaml, "test.yml");
+
       expect(result.metadata).toEqual({ name: "test" });
       expect(result.config).toBeNull();
     });
@@ -204,14 +213,17 @@ warehouses:
       country: US
 `;
       const result = parseRecipeYaml(yaml, "complex.yml");
+
       expect(result.metadata).toBeDefined();
       const metadata = result.metadata as Record<string, unknown>;
+
       expect(metadata.name).toBe("complex-recipe");
       expect(metadata.prerequisites).toHaveLength(2);
       expect(metadata.entitySummary).toEqual({ channels: 3, warehouses: 2 });
 
       expect(result.config).toBeDefined();
       const config = result.config as { channels: unknown[]; warehouses: unknown[] };
+
       expect(config.channels).toHaveLength(1);
       expect(config.warehouses).toHaveLength(1);
     });
@@ -232,9 +244,11 @@ warehouses:
           },
         ],
       };
+
       vi.mocked(readFileSync).mockReturnValue(JSON.stringify(validManifest));
 
       const result = loadManifest();
+
       expect(result.recipes).toHaveLength(1);
       expect(result.recipes[0].name).toBe("multi-region");
     });
@@ -300,6 +314,7 @@ channels:
         .mockReturnValueOnce(validRecipeYaml);
 
       const result = loadRecipe("multi-region");
+
       expect(result.metadata.name).toBe("multi-region");
       expect(result.config.channels).toHaveLength(1);
     });
@@ -316,6 +331,7 @@ name: invalid
 ---
 channels: []
 `;
+
       vi.mocked(readFileSync)
         .mockReturnValueOnce(JSON.stringify(validManifest))
         .mockReturnValueOnce(invalidYaml)
@@ -341,6 +357,7 @@ entitySummary:
 ---
 channels: []
 `;
+
       vi.mocked(readFileSync)
         .mockReturnValueOnce(JSON.stringify(validManifest))
         .mockReturnValueOnce(wrongNameYaml)
@@ -371,6 +388,7 @@ channels: []
       vi.mocked(readFileSync).mockReturnValue(validRecipeYaml);
 
       const result = loadRecipeFromFile("/custom/path/recipe.yml");
+
       expect(result.metadata.name).toBe("custom-recipe");
     });
 

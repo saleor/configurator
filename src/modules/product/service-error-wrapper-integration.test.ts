@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ProductError } from "./errors";
 import { ProductRepository } from "./repository";
 
@@ -18,6 +19,7 @@ describe("ServiceErrorWrapper Integration - ProductService", () => {
   describe("Repository Error Handling (Raw Errors)", () => {
     it("should throw raw GraphQL errors from repository methods", async () => {
       const graphqlError = new Error("GraphQL network error");
+
       mockClient.query.mockResolvedValue({
         error: graphqlError,
         data: null,
@@ -30,6 +32,7 @@ describe("ServiceErrorWrapper Integration - ProductService", () => {
 
     it("should not wrap errors in repository layer", async () => {
       const rawError = new Error("Raw repository error");
+
       mockClient.mutation.mockResolvedValue({
         error: rawError,
         data: null,

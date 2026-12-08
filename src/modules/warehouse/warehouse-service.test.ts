@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { WarehouseInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
 import { WarehouseValidationError } from "./errors";
@@ -107,6 +108,7 @@ describe("WarehouseService", () => {
       );
 
       const result = await service.createWarehouse(inputWithoutEmail);
+
       expect(result).toBeDefined();
       expect(mockOperations.createWarehouse).toHaveBeenCalled();
     });
@@ -128,6 +130,7 @@ describe("WarehouseService", () => {
       );
 
       const result = await service.createWarehouse(inputWithEmptyEmail);
+
       expect(result).toBeDefined();
       expect(mockOperations.createWarehouse).toHaveBeenCalled();
     });
@@ -161,11 +164,13 @@ describe("WarehouseService", () => {
         operations,
         new MetadataService({ updateMetadata: vi.fn() }),
       ).getOrCreateWarehouse(input);
+
       if (exists) expect(await result).toEqual(mockWarehouse);
       else await expect(result).rejects.toThrow(WarehouseValidationError);
       expect(operations.createWarehouse).not.toHaveBeenCalled();
       if (exists) {
         const { address: _address, shippingZones: _zones, ...expected } = input;
+
         expect(operations.updateWarehouse).toHaveBeenCalledWith(mockWarehouse.id, expected);
       } else {
         expect(operations.updateWarehouse).not.toHaveBeenCalled();
@@ -181,6 +186,7 @@ describe("WarehouseService", () => {
         assignShippingZones: vi.fn(),
         unassignShippingZones: vi.fn(),
       };
+
       await expect(
         new WarehouseService(
           operations,

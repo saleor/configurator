@@ -4,6 +4,7 @@ export function getSaleorMinor(version: string | null | undefined): string | und
   if (!version) return undefined;
 
   const match = version.match(SALEOR_MINOR_PATTERN);
+
   if (!match) return undefined;
 
   return `${match[1]}.${match[2]}`;

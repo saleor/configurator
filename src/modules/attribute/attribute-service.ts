@@ -98,6 +98,7 @@ function processBulkMutationResults(
     results.forEach(({ attribute, errors }, index) => {
       if (errors && errors.length > 0) {
         const failedInput = resolveInput(index, attribute);
+
         if (failedInput) {
           failed.push({
             input: failedInput,
@@ -109,6 +110,7 @@ function processBulkMutationResults(
         successful.push(attribute);
       } else {
         const input = resolveInput(index, null);
+
         if (input) {
           failed.push({
             input,
@@ -148,7 +150,9 @@ export class AttributeService {
     const createdAttributes = await Promise.all(
       attributeInputs.map((attribute) => {
         const attributeInput = createAttributeInput(attribute);
+
         logger.debug("Creating attribute", { name: attributeInput.name });
+
         return this.repository.createAttribute(attributeInput);
       }),
     );
@@ -165,6 +169,7 @@ export class AttributeService {
     const updateInput = createAttributeUpdateInput(attributeInput, existingAttribute);
 
     const hasChanges = Object.keys(updateInput).length > 1;
+
     if (hasChanges) {
       return this.repository.updateAttribute(existingAttribute.id, updateInput);
     }
@@ -172,6 +177,7 @@ export class AttributeService {
     logger.debug("No changes detected for attribute", {
       name: attributeInput.name,
     });
+
     return existingAttribute;
   }
 
@@ -194,6 +200,7 @@ export class AttributeService {
         if (attribute?.name) {
           return attributes.find((a) => a.name === attribute.name) ?? attributes[index];
         }
+
         return attributes[index];
       },
       "create",
@@ -221,6 +228,7 @@ export class AttributeService {
 
     if (actualUpdates.length === 0) {
       logger.info("No attributes require updates");
+
       return { successful: updates.map((u) => u.existing), failed: [] };
     }
 
@@ -235,9 +243,12 @@ export class AttributeService {
       result.errors,
       (index) => {
         const actualUpdate = actualUpdates[index];
+
         if (!actualUpdate) return undefined;
         const originalIndex = idToIndex.get(actualUpdate.id);
+
         if (originalIndex === undefined) return undefined;
+
         return updates[originalIndex]?.input;
       },
       "update",
@@ -278,8 +289,10 @@ export function validateAttributeReference(
   }
 
   const wrongSectionResult = cache.findAttributeInWrongSection(attributeName, expectedSection);
+
   if (wrongSectionResult.found) {
     const foundInSectionLabel = toSectionLabel(wrongSectionResult.actualSection);
+
     return {
       valid: false,
       error: new WrongAttributeTypeError(

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { StageAggregateError } from "./errors";
 import {
   DeploymentResultCollector,
@@ -446,6 +447,7 @@ describe("extractEntityResults", () => {
 
     // Check successful entities
     const successResults = results.filter((r) => r.success);
+
     expect(successResults).toHaveLength(2);
     expect(successResults[0]).toEqual({
       name: "Product 3",
@@ -460,6 +462,7 @@ describe("extractEntityResults", () => {
 
     // Check failed entities
     const failedResults = results.filter((r) => !r.success);
+
     expect(failedResults).toHaveLength(2);
     expect(failedResults[0]).toEqual({
       name: "Product 1",
@@ -484,11 +487,13 @@ describe("extractEntityResults", () => {
   it("should return empty array for non-StageAggregateError", () => {
     const regularError = new Error("Regular error");
     const results = extractEntityResults(regularError);
+
     expect(results).toEqual([]);
   });
 
   it("should return empty array for undefined error", () => {
     const results = extractEntityResults(undefined);
+
     expect(results).toEqual([]);
   });
 
@@ -500,6 +505,7 @@ describe("extractEntityResults", () => {
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the category exists in your categories configuration",
       "Check category slug spelling and ensure it matches exactly",
@@ -515,6 +521,7 @@ describe("extractEntityResults", () => {
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the product type exists in your productTypes configuration",
       "Check product type name spelling and ensure it matches exactly",
@@ -529,6 +536,7 @@ describe("extractEntityResults", () => {
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the channel exists in your channels configuration",
       "Check channel slug spelling and ensure it matches exactly",

@@ -105,6 +105,7 @@ export class CollectionService {
       ...missingProducts.map((slug) => `product "${slug}"`),
       ...missingChannels.map((slug) => `channel "${slug}"`),
     ];
+
     if (missing.length > 0) {
       throw new EntityNotFoundError(`Referenced entities not found: ${missing.join(", ")}`);
     }
@@ -127,6 +128,7 @@ export class CollectionService {
         collection.id,
         input.channelListings,
       );
+
       this.assertReferencesResolved(missingProducts, missingChannels);
 
       logger.debug("Successfully created collection", {
@@ -134,6 +136,7 @@ export class CollectionService {
         name: collection.name,
         slug: collection.slug,
       });
+
       return collection;
     } catch (error) {
       if (isTransientError(error)) {
@@ -155,6 +158,7 @@ export class CollectionService {
       const collection = await this.repository.updateCollection(id, updateInput);
 
       let missingProducts: string[] = [];
+
       if (input.products !== undefined) {
         const existingCollection = await this.repository.getCollectionBySlug(input.slug);
         const currentProductSlugs =
@@ -169,6 +173,7 @@ export class CollectionService {
         );
       }
       const missingChannels = await this.updateChannelListings(id, input.channelListings);
+
       this.assertReferencesResolved(missingProducts, missingChannels);
 
       logger.debug("Successfully updated collection", {
@@ -176,6 +181,7 @@ export class CollectionService {
         name: collection.name,
         slug: collection.slug,
       });
+
       return collection;
     } catch (error) {
       if (isTransientError(error)) {
@@ -201,6 +207,7 @@ export class CollectionService {
         name: input.name,
         slug: input.slug,
       });
+
       return this.updateCollection(existingCollection.id, input);
     }
 
@@ -244,6 +251,7 @@ export class CollectionService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} collections`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           collection: f.item.slug,
@@ -260,6 +268,7 @@ export class CollectionService {
     logger.debug("Successfully bootstrapped all collections", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 
@@ -283,8 +292,10 @@ export class CollectionService {
 
       // Resolve product slugs to IDs
       const productIds: string[] = [];
+
       for (const slug of toAdd) {
         const product = await this.productService.getProductBySlug(slug);
+
         if (product) {
           productIds.push(product.id);
         } else {
@@ -305,9 +316,11 @@ export class CollectionService {
 
       // Resolve product slugs to IDs
       const productIds: string[] = [];
+
       for (const slug of toRemove) {
         try {
           const product = await this.productService.getProductBySlug(slug);
+
           if (product) {
             productIds.push(product.id);
           }
@@ -345,6 +358,7 @@ export class CollectionService {
 
     for (const listing of channelListings) {
       const channel = await this.channelService.getChannelBySlug(listing.channelSlug);
+
       if (channel) {
         addChannels.push({
           channelId: channel.id,
@@ -361,6 +375,7 @@ export class CollectionService {
         addChannels,
         removeChannels: [], // We don't remove channels, only add/update
       };
+
       await this.repository.updateChannelListings(collectionId, input);
     }
 
@@ -371,7 +386,9 @@ export class CollectionService {
     try {
       logger.debug("Fetching all collections");
       const collections = await this.repository.getCollections();
+
       logger.debug(`Fetched ${collections.length} collections`);
+
       return collections;
     } catch (error) {
       if (isTransientError(error)) {

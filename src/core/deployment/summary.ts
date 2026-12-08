@@ -20,6 +20,7 @@ export class DeploymentSummaryReport {
    */
   display(): void {
     const lines = this.buildSummaryLines();
+
     cliConsole.box(lines, "📊 Deployment Summary");
   }
 
@@ -27,6 +28,7 @@ export class DeploymentSummaryReport {
     if (line.length <= this.maxLineWidth) {
       return line;
     }
+
     return `${line.substring(0, this.maxLineWidth - 3)}...`;
   }
 
@@ -44,6 +46,7 @@ export class DeploymentSummaryReport {
       lines.push("Stage Timing:");
       for (const [stage, duration] of this.metrics.stageDurations) {
         const line = `• ${stage}: ${formatDuration(duration)}`;
+
         lines.push(this.truncateLine(line));
       }
       lines.push("");
@@ -80,10 +83,12 @@ export class DeploymentSummaryReport {
       }
 
       const topHotspots = getTopOperationResilienceHotspots(this.metrics.operationResilience, 3);
+
       if (topHotspots.length > 0) {
         lines.push("Top Throttle Hotspots:");
         for (const hotspot of topHotspots) {
           const details = [];
+
           if (hotspot.rateLimitHits > 0) {
             details.push(`${hotspot.rateLimitHits} rate limits`);
           }
@@ -93,6 +98,7 @@ export class DeploymentSummaryReport {
 
           if (details.length > 0) {
             const line = `• ${hotspot.operation}: ${details.join(", ")}`;
+
             lines.push(this.truncateLine(line));
           }
         }
@@ -105,12 +111,14 @@ export class DeploymentSummaryReport {
       lines.push("By Entity Type:");
       for (const [type, counts] of this.metrics.entityCounts) {
         const parts: string[] = [];
+
         if (counts.created > 0) parts.push(`${counts.created} created`);
         if (counts.updated > 0) parts.push(`${counts.updated} updated`);
         if (counts.deleted > 0) parts.push(`${counts.deleted} only in Saleor`);
 
         if (parts.length > 0) {
           const line = `• ${type}: ${parts.join(", ")}`;
+
           lines.push(this.truncateLine(line));
         }
       }

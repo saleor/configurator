@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../attribute/attribute-cache";
 import { AttributeService } from "../attribute/attribute-service";
 import type { AttributeInput } from "../config/schema/attribute.schema";
@@ -84,6 +85,7 @@ describe("PageTypeService", () => {
       const service = new PageTypeService(mockPageTypeOperations, attributeService);
 
       const cache = new AttributeCache();
+
       cache.populate("content", [
         {
           id: "attr-1",
@@ -272,6 +274,7 @@ describe("PageTypeService", () => {
       const service = new PageTypeService(mockPageTypeOperations, attributeService);
 
       const cache = new AttributeCache();
+
       cache.populate("content", [
         {
           id: "cached-attr-1",
@@ -322,6 +325,7 @@ describe("PageTypeService", () => {
       const service = new PageTypeService(mockPageTypeOperations, attributeService);
 
       const cache = new AttributeCache();
+
       cache.populate("content", [
         {
           id: "other-attr",

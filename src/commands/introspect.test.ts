@@ -1,6 +1,8 @@
 import { readFileSync, unlinkSync } from "node:fs";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as yaml from "yaml";
+
 import { ConfigurationService } from "../modules/config/config-service";
 import type { RawSaleorConfig } from "../modules/config/repository";
 import { YamlConfigurationManager } from "../modules/config/yaml-manager";
@@ -96,6 +98,7 @@ describe("introspect command", () => {
           ...validArgs,
           format,
         });
+
         expect(result.success).toBe(true);
       }
 
@@ -103,6 +106,7 @@ describe("introspect command", () => {
         ...validArgs,
         format: invalidFormat,
       });
+
       expect(invalidResult.success).toBe(false);
     });
 

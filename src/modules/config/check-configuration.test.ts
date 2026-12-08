@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { checkConfiguration, summarizeUnknownKeys } from "./check-configuration";
 import { configSchema } from "./schema/schema";
 
@@ -13,9 +14,11 @@ const warehouse = {
 
 function unknownKeysOf(config: unknown) {
   const result = checkConfiguration(config);
+
   if (!result.success) {
     throw new Error(`Expected a valid config: ${result.error.message}`);
   }
+
   return result.unknownKeys;
 }
 

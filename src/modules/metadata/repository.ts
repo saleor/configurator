@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import type { MetadataItem } from "./schema";
 
@@ -31,6 +32,7 @@ export class MetadataRepository implements MetadataOperations {
     }
 
     const errors = result.data?.updateMetadata?.errors ?? [];
+
     if (errors.length > 0) {
       throw GraphQLError.fromDataErrors(`Failed to update metadata for ${id}`, errors);
     }

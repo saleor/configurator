@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 import { isRateLimitError } from "../../lib/utils/error-classification";
@@ -242,6 +243,7 @@ export class CategoryRepository implements CategoryOperations {
     }
 
     const updatedCategory = mutationResult?.category;
+
     if (!updatedCategory) {
       throw new GraphQLError(`Failed to update category ${input.name}: empty response`);
     }
@@ -267,20 +269,26 @@ export class CategoryRepository implements CategoryOperations {
     if (exactMatch?.node) return exactMatch.node;
 
     const all = await this.getAllCategories();
+
     return all.find((c) => c.name === name);
   }
 
   async getCategoryBySlug(slug: string): Promise<Category | null | undefined> {
     const cached = this.categoryBySlugCache.get(slug);
+
     if (cached) {
       logger.debug("Category found in cache", { slug });
+
       return cached;
     }
 
-    // If cache is primed with all categories, the item definitely doesn't exist
-    // No need to make an API call - this is the key optimization
+    /*
+     * If cache is primed with all categories, the item definitely doesn't exist
+     * No need to make an API call - this is the key optimization
+     */
     if (this.allCategoriesCacheComplete) {
       logger.debug("Category not found in primed cache", { slug });
+
       return null;
     }
 
@@ -294,12 +302,15 @@ export class CategoryRepository implements CategoryOperations {
     }
 
     const direct = result.data?.category ?? null;
+
     if (direct) {
       this.categoryBySlugCache.set(slug, direct);
+
       return direct;
     }
 
     const all = await this.getAllCategories();
+
     return all.find((c) => c.slug === slug);
   }
 
@@ -308,6 +319,7 @@ export class CategoryRepository implements CategoryOperations {
       logger.debug("Returning cached categories", {
         count: this.allCategoriesCache.length,
       });
+
       return this.allCategoriesCache;
     }
 
@@ -336,6 +348,7 @@ export class CategoryRepository implements CategoryOperations {
       categories.push(...pageCategories);
 
       const pageInfo = data?.categories?.pageInfo;
+
       if (!pageInfo?.hasNextPage || !pageInfo.endCursor) {
         break;
       }

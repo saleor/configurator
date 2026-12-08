@@ -1,5 +1,6 @@
 import type { Client, TypedDocumentNode } from "@urql/core";
 import { describe, expect, it } from "vitest";
+
 import { AttributeRepository } from "./repository";
 
 type MockQueryHandler = (operationName: string, variables: Record<string, unknown>) => unknown;
@@ -19,6 +20,7 @@ function createMockClient(handlers: {
         (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
+
       return handlers.query?.(name, variables) ?? { data: {} };
     },
     mutation: async (document: TypedDocumentNode, variables: Record<string, unknown>) => {
@@ -27,6 +29,7 @@ function createMockClient(handlers: {
         (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
+
       return handlers.mutation?.(name, variables) ?? { data: {} };
     },
     subscribe: () => {
@@ -74,7 +77,9 @@ describe("AttributeRepository", () => {
       const client = createMockClient({
         query: (_opName, variables) => {
           const after = variables.after as string | null;
+
           if (!after) return makePage(page1, true, "cursor-100");
+
           return makePage(page2, false, null);
         },
       });
@@ -99,6 +104,7 @@ describe("AttributeRepository", () => {
       const client = createMockClient({
         query: () => {
           queryCount++;
+
           return makePage(attrs, false, null);
         },
       });
@@ -129,9 +135,11 @@ describe("AttributeRepository", () => {
       const client = createMockClient({
         query: (_opName, variables) => {
           const after = (variables.after as string | null) ?? null;
+
           requestedCursors.push(after);
           if (!after) return makePage(page1, true, "cursor-100");
           if (after === "cursor-100") return makePage(page2, true, "cursor-200");
+
           return makePage(page3, false, null);
         },
       });
@@ -155,14 +163,17 @@ describe("AttributeRepository", () => {
         query: (_opName, variables) => {
           capturedVariables.push({ ...variables });
           const after = variables.after as string | null;
+
           if (!after) {
             return makePage([makeAttributeNode("attr-0", "First")], true, "page-2-cursor");
           }
+
           return makePage([makeAttributeNode("attr-1", "Second")], false, null);
         },
       });
 
       const repo = new AttributeRepository(client);
+
       await repo.getAttributesByNames({ names: ["First", "Second"], type: "PRODUCT_TYPE" });
 
       expect(capturedVariables).toHaveLength(2);
@@ -175,6 +186,7 @@ describe("AttributeRepository", () => {
       const client = createMockClient({
         query: () => {
           queryCount++;
+
           return makePage([makeAttributeNode("attr-1", "Brand")], false, null);
         },
       });
@@ -214,6 +226,7 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await expect(
         repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Failed to fetch attributes by names/);
@@ -227,6 +240,7 @@ describe("AttributeRepository", () => {
           if (callCount === 1) {
             return makePage([makeAttributeNode("attr-0", "First")], true, "cursor-1");
           }
+
           return {
             error: {
               graphQLErrors: [{ message: "Rate limited" }],
@@ -236,6 +250,7 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await expect(
         repo.getAttributesByNames({ names: ["First", "Second"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Failed to fetch attributes by names/);
@@ -251,6 +266,7 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await expect(
         repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" }),
       ).rejects.toThrow(/Network error while fetching attributes by names/);
@@ -258,9 +274,11 @@ describe("AttributeRepository", () => {
   });
 
   describe("choices(first) limit compliance", () => {
-    // Saleor enforces max first: 100 on the choices connection.
-    // Exceeding it causes "Requesting N records exceeds the first limit of 100" errors.
-    // These tests verify the actual GraphQL documents sent to the client at runtime.
+    /*
+     * Saleor enforces max first: 100 on the choices connection.
+     * Exceeding it causes "Requesting N records exceeds the first limit of 100" errors.
+     * These tests verify the actual GraphQL documents sent to the client at runtime.
+     */
 
     type ASTNode = {
       kind: string;
@@ -275,8 +293,10 @@ describe("AttributeRepository", () => {
 
     function findChoicesFirstValues(node: ASTNode): number[] {
       const values: number[] = [];
+
       if (node.kind === "Field" && node.name?.value === "choices") {
         const firstArg = node.arguments?.find((a) => a.name.value === "first");
+
         if (firstArg?.value.kind === "IntValue") {
           values.push(parseInt(firstArg.value.value, 10));
         }
@@ -291,6 +311,7 @@ describe("AttributeRepository", () => {
           values.push(...findChoicesFirstValues(def));
         }
       }
+
       return values;
     }
 
@@ -300,10 +321,12 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await repo.getAttributesByNames({ names: ["Brand"], type: "PRODUCT_TYPE" });
 
       expect(client.capturedDocuments).toHaveLength(1);
       const limits = findChoicesFirstValues(client.capturedDocuments[0] as unknown as ASTNode);
+
       expect(limits.length).toBeGreaterThan(0);
       for (const limit of limits) {
         expect(limit).toBeLessThanOrEqual(100);
@@ -323,10 +346,12 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await repo.createAttribute({ name: "Brand", type: "PRODUCT_TYPE" });
 
       expect(client.capturedDocuments).toHaveLength(1);
       const limits = findChoicesFirstValues(client.capturedDocuments[0] as unknown as ASTNode);
+
       expect(limits.length).toBeGreaterThan(0);
       for (const limit of limits) {
         expect(limit).toBeLessThanOrEqual(100);
@@ -346,10 +371,12 @@ describe("AttributeRepository", () => {
       });
 
       const repo = new AttributeRepository(client);
+
       await repo.updateAttribute("attr-1", { name: "Brand" });
 
       expect(client.capturedDocuments).toHaveLength(1);
       const limits = findChoicesFirstValues(client.capturedDocuments[0] as unknown as ASTNode);
+
       expect(limits.length).toBeGreaterThan(0);
       for (const limit of limits) {
         expect(limit).toBeLessThanOrEqual(100);

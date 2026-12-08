@@ -67,10 +67,13 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
   ) => {
     if (!Array.isArray(arr) || arr.length === 0) return;
     const seen = new Map<string, number>();
+
     for (const item of arr) {
       const id = getId(item);
+
       if (!id) continue;
       const count = seen.get(id) ?? 0;
+
       seen.set(id, count + 1);
     }
     for (const [id, count] of seen) {
@@ -141,6 +144,7 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
 
 export function validateNoDuplicateIdentifiers(config: SaleorConfig, filePath: string): void {
   const issues = scanForDuplicateIdentifiers(config);
+
   if (issues.length === 0) return;
   throw new ConfigurationValidationError(
     "Duplicate entity identifiers found in configuration",
@@ -154,6 +158,7 @@ export function validateNoDuplicateIdentifiers(config: SaleorConfig, filePath: s
 
 function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: string): void {
   const errors = validateNoInlineDefinitions(config);
+
   if (errors.length === 0) return;
 
   throw new ConfigurationValidationError(
@@ -166,12 +171,14 @@ function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: st
   );
 }
 
-// Note: an attribute name may appear in both productAttributes and
-// contentAttributes. Saleor enforces uniqueness on slug, not name, so a store
-// can legitimately hold a PRODUCT_TYPE and a PAGE_TYPE attribute with the same
-// name — and introspect emits both. Resolution stays unambiguous because every
-// lookup is scoped by attribute type. When creating attributes, Configurator
-// leaves the slug unset so Saleor can generate a globally unique value.
+/*
+ * Note: an attribute name may appear in both productAttributes and
+ * contentAttributes. Saleor enforces uniqueness on slug, not name, so a store
+ * can legitimately hold a PRODUCT_TYPE and a PAGE_TYPE attribute with the same
+ * name — and introspect emits both. Resolution stays unambiguous because every
+ * lookup is scoped by attribute type. When creating attributes, Configurator
+ * leaves the slug unset so Saleor can generate a globally unique value.
+ */
 
 /**
  * Saleor allows exactly one default customer type: setting `isDefault` on one
@@ -179,6 +186,7 @@ function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: st
  */
 export function validateSingleDefaultCustomerType(config: SaleorConfig, filePath: string): void {
   const defaults = (config.customerTypes ?? []).filter((t) => t.isDefault);
+
   if (defaults.length <= 1) return;
 
   throw new ConfigurationValidationError(
@@ -198,9 +206,11 @@ function buildUnresolvedMessage(
 ): string {
   const base = `References attribute "${refName}" which does not exist in ${sectionLabel}`;
   const similar = findSimilarNames(refName, [...availableNames]);
+
   if (similar.length > 0) {
     return `${base}. Did you mean "${similar[0]}"?`;
   }
+
   return base;
 }
 
@@ -288,6 +298,7 @@ export function runPreflightValidation(config: SaleorConfig, filePath: string): 
 
   if (errors.length === 0) {
     logger.debug("Preflight validation passed");
+
     return;
   }
 
@@ -296,6 +307,7 @@ export function runPreflightValidation(config: SaleorConfig, filePath: string): 
   }
 
   const allValidationErrors = errors.flatMap((e) => e.validationErrors);
+
   throw new ConfigurationValidationError(
     `Multiple validation errors found (${errors.length} checks failed)`,
     filePath,

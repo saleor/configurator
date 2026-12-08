@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 import type { ServiceContainer } from "../service-container";
 import { DiffService } from "./service";
@@ -115,6 +116,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).not.toContain("Channels");
       expect(entityTypes).not.toContain("Product Types");
@@ -134,6 +136,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).not.toContain("Shop Settings");
       expect(entityTypes).not.toContain("Product Types");
@@ -153,6 +156,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).not.toContain("Product Types");
@@ -172,6 +176,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Product Types");
       expect(entityTypes).not.toContain("Shop Settings");
       expect(entityTypes).not.toContain("Channels");
@@ -191,6 +196,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Page Types");
       expect(entityTypes).not.toContain("Shop Settings");
       expect(entityTypes).not.toContain("Channels");
@@ -212,6 +218,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).not.toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).toContain("Product Types");
@@ -231,6 +238,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).not.toContain("Channels");
       expect(entityTypes).toContain("Product Types");
@@ -250,6 +258,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).not.toContain("Product Types");
@@ -259,8 +268,10 @@ describe("DiffService - Selective Options", () => {
 
   describe("Combined include and exclude", () => {
     it("should handle include taking precedence over exclude", async () => {
-      // Arrange - Include shop and channels, but exclude shop
-      // Include should take precedence
+      /*
+       * Arrange - Include shop and channels, but exclude shop
+       * Include should take precedence
+       */
       const options: DiffServiceIntrospectOptions = {
         includeSections: ["shop", "channels"],
         excludeSections: ["shop"],
@@ -272,8 +283,11 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
-      // Based on shouldIncludeSection logic, when includeSections is not empty,
-      // it should only include those sections regardless of exclude
+
+      /*
+       * Based on shouldIncludeSection logic, when includeSections is not empty,
+       * it should only include those sections regardless of exclude
+       */
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).not.toContain("Product Types");
@@ -293,6 +307,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).not.toContain("Product Types");
@@ -311,6 +326,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).toContain("Product Types");
@@ -330,6 +346,7 @@ describe("DiffService - Selective Options", () => {
       // Assert
       expect(result.results).toBeDefined();
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).toContain("Product Types");
@@ -339,9 +356,11 @@ describe("DiffService - Selective Options", () => {
 
   describe("Performance benefits", () => {
     it("should not call configuration service methods for excluded sections", async () => {
-      // This test verifies that we're not fetching/processing data for excluded sections
-      // Note: In a real implementation, we would mock the individual comparators
-      // and verify they're not called for excluded sections
+      /*
+       * This test verifies that we're not fetching/processing data for excluded sections
+       * Note: In a real implementation, we would mock the individual comparators
+       * and verify they're not called for excluded sections
+       */
 
       // Arrange
       const options: DiffServiceIntrospectOptions = {
@@ -352,9 +371,11 @@ describe("DiffService - Selective Options", () => {
       // Act
       await diffService.compareForIntrospect(options);
 
-      // Assert
-      // We should have fetched the configurations (since we need them for comparison)
-      // but only compared the shop section
+      /*
+       * Assert
+       * We should have fetched the configurations (since we need them for comparison)
+       * but only compared the shop section
+       */
       expect(mockServices.configStorage?.load).toHaveBeenCalled();
       expect(mockServices.configuration?.retrieveWithoutSaving).toHaveBeenCalled();
     });
@@ -377,6 +398,7 @@ describe("DiffService - Selective Options", () => {
 
       // All results should be from Shop Settings only
       const entityTypes = result.results.map((r) => r.entityType);
+
       expect(entityTypes.every((type) => type === "Shop Settings")).toBe(true);
     });
   });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { getSaleorMinor, isSaleorMinorMismatch } from "./saleor-version";
 
 describe("Saleor version helpers", () => {

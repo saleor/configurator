@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import { configSchema, type SaleorConfig } from "./schema/schema";
 
 /** A key the schema doesn't define. Parsing drops it from the configuration. */
@@ -18,9 +19,11 @@ type ConfigurationCheck =
  */
 export function checkConfiguration(rawConfig: unknown): ConfigurationCheck {
   const result = configSchema.safeParse(rawConfig);
+
   if (!result.success) {
     return { success: false, error: result.error };
   }
+
   return {
     success: true,
     data: result.data,
@@ -40,16 +43,20 @@ export function summarizeUnknownKeys(
   unknownKeys: readonly UnknownConfigKey[],
 ): UnknownKeyWarning[] {
   const groups = new Map<string, string[]>();
+
   for (const { path, key } of unknownKeys) {
     const location = path ? `${path}.${key}` : key;
     const pattern = location.replace(/\.\d+(?=\.|$)/g, "[]");
     const locations = groups.get(pattern) ?? [];
+
     locations.push(location);
     groups.set(pattern, locations);
   }
+
   return [...groups].map(([pattern, locations]) => {
     const location = locations.length === 1 ? locations[0]! : pattern;
     const repeated = locations.length > 1 ? ` (${locations.length} occurrences)` : "";
+
     return {
       location,
       occurrences: locations.length,
@@ -69,6 +76,7 @@ function collectDroppedKeys(
   if (!isPlainObject(raw) || !isPlainObject(parsed)) {
     return [];
   }
+
   return Object.entries(raw).flatMap(([key, value]) =>
     key in parsed
       ? collectDroppedKeys(value, parsed[key], [...path, key])

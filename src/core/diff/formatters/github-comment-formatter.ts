@@ -66,6 +66,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     // Collapsible details per entity type
     if (this.options.includeDetails && summary.totalChanges > 0) {
       const grouped = this.groupByEntityType(summary.results);
+
       for (const [entityType, results] of grouped) {
         lines.push(this.formatEntitySection(entityType, results));
         lines.push("");
@@ -85,6 +86,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const status = this.getOverallStatus(summary);
 
     let badge: string;
+
     switch (status) {
       case "critical":
         badge = ":x: **Breaking changes detected**";
@@ -144,6 +146,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
 
     // List the entities being deleted
     const toShow = deleteResults.slice(0, FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST);
+
     lines.push(...toShow.map((result) => `> - ${result.entityType}: \`${result.entityName}\``));
 
     if (deleteResults.length > FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST) {
@@ -174,6 +177,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     }
 
     lines.push("");
+
     return lines;
   }
 
@@ -232,6 +236,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = [`- :pencil2: \`${result.entityName}\``];
 
     const rendered = renderChanges(changes, "deploy");
+
     for (const { label, summary } of rendered.slice(0, FORMATTER_LIMITS.MAX_FIELD_CHANGES)) {
       lines.push(`  - \`${label}\`: ${this.truncate(summary)}`);
     }
@@ -248,6 +253,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
   /** Keeps long values from flooding the comment. */
   private truncate(text: string): string {
     const max = FORMATTER_LIMITS.MAX_VALUE_LENGTH * 2;
+
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   }
 
@@ -258,6 +264,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = ["---"];
 
     const metadata: string[] = [];
+
     if (this.options.configFile) {
       metadata.push(`Config: \`${this.options.configFile}\``);
     }
@@ -265,6 +272,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
       // Extract just the hostname for cleaner display
       try {
         const url = new URL(this.options.saleorUrl);
+
         metadata.push(`Saleor: \`${url.hostname}\``);
       } catch {
         metadata.push(`Saleor: \`${this.options.saleorUrl}\``);

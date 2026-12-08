@@ -1,4 +1,5 @@
 import type { Client } from "@urql/core";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { graphql } from "../../lib/graphql/index";
 import type { CountryCode } from "../config/schema/schema";
@@ -263,10 +264,12 @@ export class TaxRepository {
 
     if (result.data?.taxClassCreate?.errors?.length) {
       const error = result.data.taxClassCreate.errors[0];
+
       throw new Error(`Failed to create tax class: ${error.message}`);
     }
 
     const taxClass = result.data?.taxClassCreate?.taxClass;
+
     if (!taxClass) {
       throw new Error("Failed to create tax class: No data returned");
     }
@@ -291,10 +294,12 @@ export class TaxRepository {
 
     if (result.data?.taxClassUpdate?.errors?.length) {
       const error = result.data.taxClassUpdate.errors[0];
+
       throw new Error(`Failed to update tax class: ${error.message}`);
     }
 
     const taxClass = result.data?.taxClassUpdate?.taxClass;
+
     if (!taxClass) {
       throw new Error("Failed to update tax class: No data returned");
     }
@@ -319,6 +324,7 @@ export class TaxRepository {
 
     if (result.data?.taxClassDelete?.errors?.length) {
       const error = result.data.taxClassDelete.errors[0];
+
       throw new Error(`Failed to delete tax class: ${error.message}`);
     }
   }
@@ -357,10 +363,12 @@ export class TaxRepository {
 
     if (result.data?.taxConfigurationUpdate?.errors?.length) {
       const error = result.data.taxConfigurationUpdate.errors[0];
+
       throw new Error(`Failed to update tax configuration: ${error.message}`);
     }
 
     const config = result.data?.taxConfigurationUpdate?.taxConfiguration;
+
     if (!config) {
       throw new Error("Failed to update tax configuration: No data returned");
     }
@@ -396,6 +404,7 @@ export class TaxRepository {
 
     if (result.data?.taxCountryConfigurationUpdate?.errors?.length) {
       const error = result.data.taxCountryConfigurationUpdate.errors[0];
+
       throw new Error(`Failed to update tax country configuration: ${error.message}`);
     }
   }

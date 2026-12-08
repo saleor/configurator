@@ -87,6 +87,7 @@ export class DeploymentResultCollector {
     const skippedStages = this.stages.filter((s) => s.status === "skipped").length;
 
     let overallStatus: "success" | "partial" | "failed";
+
     if (failedStages > 0 && successStages === 0) {
       overallStatus = "failed";
     } else if (failedStages > 0 || partialStages > 0) {
@@ -150,6 +151,7 @@ export class DeploymentResultFormatter {
 
     // Stage details
     const processedStages = result.stages.filter((s) => s.status !== "skipped");
+
     if (processedStages.length > 0) {
       lines.push("📋 Stage Results:");
 
@@ -193,6 +195,7 @@ export class DeploymentResultFormatter {
 
     // Skipped stages summary
     const skippedStages = result.stages.filter((s) => s.status === "skipped");
+
     if (skippedStages.length > 0) {
       lines.push("⏭️  Skipped Stages (no changes detected):");
       skippedStages.forEach((stage) => {

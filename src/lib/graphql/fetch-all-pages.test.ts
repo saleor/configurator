@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { fetchAllPages } from "./fetch-all-pages";
 
 describe("fetchAllPages", () => {
@@ -10,6 +11,7 @@ describe("fetchAllPages", () => {
       if (after === "c1") {
         return { pageInfo: { endCursor: "c2", hasNextPage: true }, edges: [3] };
       }
+
       return { pageInfo: { endCursor: null, hasNextPage: false }, edges: [4] };
     });
 

@@ -8,6 +8,7 @@
 
 import { CombinedError } from "@urql/core";
 import { stringify, YAMLParseError } from "yaml";
+
 import { SilentProgressReporter } from "./cli/progress";
 import type { DeployCommandArgs } from "./commands/deploy";
 import type { DeploymentResult, DiffSummary, SaleorConfig } from "./configurator-types";
@@ -73,6 +74,7 @@ export class ConfiguratorError extends Error implements ConfiguratorFailure {
 
   constructor(error: unknown) {
     const details = classifyError(error);
+
     super(details.message, { cause: error });
     this.name = "ConfiguratorError";
     this.code = details.code;
@@ -99,7 +101,9 @@ async function loadConfiguration(input: ConfigurationInput): Promise<InternalSal
     typeof input === "string"
       ? await new YamlConfigurationManager(input).load()
       : parseConfiguration(structuredClone(input));
+
   runPreflightValidation(config, typeof input === "string" ? input : "<memory>");
+
   return config;
 }
 
@@ -131,6 +135,7 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
     diff: (input: ConfigurationInput): Promise<DiffSummary> =>
       operation(async () => {
         const config = await loadConfiguration(input);
+
         return (await configurator(
           new MemoryConfigurationStorage(config),
         ).services.diffService.compare()) as unknown as DiffSummary;
@@ -170,7 +175,9 @@ export function createConfigurator({ url, token }: ConfiguratorOptions) {
           },
           new ProgressIndicator(new SilentProgressReporter()),
         );
+
         if (abortError !== undefined) throw abortError;
+
         return { exitCode, result };
       });
     },
@@ -208,6 +215,7 @@ export function classifyError(error: unknown): ConfiguratorFailure {
         String(each.extensions?.code),
       ),
     );
+
     if (auth || error.networkError)
       return {
         code: auth ? "STORE_AUTH_INVALID" : "NETWORK_ERROR",
@@ -223,6 +231,7 @@ export function classifyError(error: unknown): ConfiguratorFailure {
     [EXIT_CODES.VALIDATION]: "CONFIG_INVALID",
     [EXIT_CODES.PARTIAL_FAILURE]: "DEPLOY_PARTIAL",
   };
+
   return {
     code: codes[deployment.getExitCode()] ?? "ENGINE_ERROR",
     issues: [],

@@ -1,5 +1,5 @@
-/** biome-ignore-all lint/style/noNonNullAssertion: <tests> */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { ProductService } from "../modules/product/product-service";
 import { SaleorConfigurator } from "./configurator";
 import type { ServiceContainer } from "./service-container";
@@ -79,6 +79,7 @@ describe("SaleorConfigurator enhanced functionality", () => {
     it("should handle service composition errors", async () => {
       // Arrange
       const error = new Error("GraphQL composition failed");
+
       mockServices.configuration!.retrieve = vi.fn().mockRejectedValue(error);
 
       // Act & Assert
@@ -88,6 +89,7 @@ describe("SaleorConfigurator enhanced functionality", () => {
     it("should introspect with empty configuration", async () => {
       // Arrange
       const emptyConfig = {};
+
       mockServices.configuration!.retrieve = vi.fn().mockResolvedValue(emptyConfig);
 
       // Act
@@ -157,6 +159,7 @@ describe("SaleorConfigurator enhanced functionality", () => {
     it("should handle network errors gracefully", async () => {
       // Arrange
       const networkError = new Error("Network request failed");
+
       mockServices.configuration!.retrieve = vi.fn().mockRejectedValue(networkError);
 
       // Act & Assert
@@ -166,6 +169,7 @@ describe("SaleorConfigurator enhanced functionality", () => {
     it("should handle authentication errors", async () => {
       // Arrange
       const authError = new Error("GraphQL Error: Unauthorized (401)");
+
       mockServices.configuration!.retrieve = vi.fn().mockRejectedValue(authError);
 
       // Act & Assert

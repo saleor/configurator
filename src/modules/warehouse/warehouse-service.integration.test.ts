@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { WarehouseInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
 import type { WarehouseOperations } from "./repository";
@@ -57,11 +58,13 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     // Verify create was called without isPrivate/clickAndCollectOption
     const createCall = vi.mocked(mockRepository.createWarehouse).mock.calls[0][0];
+
     expect(createCall).not.toHaveProperty("isPrivate");
     expect(createCall).not.toHaveProperty("clickAndCollectOption");
 
     // Verify update was called with these fields
     const updateCall = vi.mocked(mockRepository.updateWarehouse).mock.calls[0][1];
+
     expect(updateCall.isPrivate).toBe(true);
     expect(updateCall.clickAndCollectOption).toBe("LOCAL");
   });

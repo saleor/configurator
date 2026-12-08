@@ -24,6 +24,7 @@ export class EnhancedDeploymentPipeline {
 
   addStage(stage: DeploymentStage): this {
     this.stages.push(stage);
+
     return this;
   }
 
@@ -54,8 +55,10 @@ export class EnhancedDeploymentPipeline {
       try {
         await this.executeStageWithResultCollection(stage, context);
       } catch (error) {
-        // Transient errors stop the pipeline; keep what was collected so the caller can
-        // still show the summary and save the report before failing.
+        /*
+         * Transient errors stop the pipeline; keep what was collected so the caller can
+         * still show the summary and save the report before failing.
+         */
         abortError = error;
       }
     }
@@ -75,6 +78,7 @@ export class EnhancedDeploymentPipeline {
       undefined,
       reason,
     );
+
     this.resultCollector.addStageResult(stageResult);
   }
 
@@ -90,10 +94,12 @@ export class EnhancedDeploymentPipeline {
 
       // Stage completed successfully
       const endTime = new Date();
+
       stopSpinner();
 
       const duration = this.metrics.getMetrics().stageDurations.get(stage.name);
       const durationStr = duration ? ` (${(duration / 1000).toFixed(1)}s)` : "";
+
       this.progress.complete(`${stage.name}${durationStr}`);
 
       // Record successful stage result
@@ -103,12 +109,15 @@ export class EnhancedDeploymentPipeline {
         startTime,
         endTime,
       );
+
       this.resultCollector.addStageResult(stageResult);
 
       logger.debug(`Stage completed: ${stage.name}`, { duration });
     } catch (error) {
-      // Transient errors (rate limit, network) persisted through client retries: record the
-      // stage as failed and stop the pipeline (see execute)
+      /*
+       * Transient errors (rate limit, network) persisted through client retries: record the
+       * stage as failed and stop the pipeline (see execute)
+       */
       if (isTransientError(error)) {
         stopSpinner();
         this.progress.fail(`${stage.name} - Failed`);
@@ -128,6 +137,7 @@ export class EnhancedDeploymentPipeline {
 
       // Stage failed - collect information and continue
       const endTime = new Date();
+
       stopSpinner();
 
       const isPartialFailure = this.isPartialFailure(error);
@@ -152,6 +162,7 @@ export class EnhancedDeploymentPipeline {
         entityResults,
         error instanceof Error ? error.message : String(error),
       );
+
       this.resultCollector.addStageResult(stageResult);
 
       logger.error(`Stage ${status}: ${stage.name}`, {
@@ -160,8 +171,10 @@ export class EnhancedDeploymentPipeline {
         failureCount: stageResult.failureCount,
       });
 
-      // Continue to next stage instead of throwing
-      // This allows other stages to complete successfully
+      /*
+       * Continue to next stage instead of throwing
+       * This allows other stages to complete successfully
+       */
     }
   }
 
@@ -189,6 +202,7 @@ export async function executeEnhancedDeployment(
   resilienceTracker.reset();
 
   const pipeline = new EnhancedDeploymentPipeline(progress);
+
   stages.forEach((stage) => pipeline.addStage(stage));
 
   const { metrics, result, abortError } = await pipeline.execute(context);

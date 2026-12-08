@@ -68,6 +68,7 @@ function validateVariantSelectionInputTypes(
 ): void {
   for (const attrName of variantSelectionNames) {
     const attr = attributesByName.get(attrName);
+
     if (!attr) {
       logger.warn(
         'Attribute "%s" referenced with variantSelection not found in resolved attributes for product type "%s"',
@@ -125,6 +126,7 @@ export class ProductTypeService {
             id: existingProductType.id,
             name: existingProductType.name,
           });
+
           return existingProductType;
         }
 
@@ -228,6 +230,7 @@ export class ProductTypeService {
 
     for (const name of namesToResolve) {
       const cached = attributeCache.get("product", name);
+
       if (cached) {
         resolvedAttributes.push({
           id: cached.id,
@@ -264,6 +267,7 @@ export class ProductTypeService {
           productType.name ?? "unknown",
           attributeCache,
         );
+
         if (!result.valid) {
           throw result.error;
         }
@@ -286,6 +290,7 @@ export class ProductTypeService {
     );
 
     const variantSelectionByName = buildVariantSelectionMap(inputAttributes, isReferencedAttribute);
+
     validateVariantSelectionInputTypes(
       [...variantSelectionByName.keys()],
       attributesByName,
@@ -334,6 +339,7 @@ export class ProductTypeService {
           productTypeName: productType.name,
         });
       }
+
       return {
         id: a.id,
         variantSelection: a.name ? variantSelectionByName.get(a.name) : undefined,
@@ -363,10 +369,12 @@ export class ProductTypeService {
   ): Promise<void> {
     if (!this.repository.updateAttributeAssignments) {
       logger.debug("Repository does not support updateAttributeAssignments, skipping");
+
       return;
     }
 
     const existingVariantAttrs = productType.variantAttributes ?? [];
+
     if (existingVariantAttrs.length === 0) {
       return;
     }
@@ -379,6 +387,7 @@ export class ProductTypeService {
       if (!existingAttr.name) continue;
 
       const desiredValue = desiredVariantSelection.get(existingAttr.name);
+
       if (desiredValue === undefined) continue;
 
       attributesToUpdate.push({
@@ -389,6 +398,7 @@ export class ProductTypeService {
 
     if (attributesToUpdate.length === 0) {
       logger.debug("No existing attribute assignments need variantSelection updates");
+
       return;
     }
 
@@ -431,13 +441,16 @@ export class ProductTypeService {
     });
 
     const updatedAttributes: Attribute[] = [];
+
     for (const inputAttr of attributesToUpdate) {
       const existingAttr = existingAttributes.find((attr) => attr.name === inputAttr.name);
+
       if (existingAttr) {
         const updated = await this.attributeService.updateAttribute(
           { ...inputAttr, type: "PRODUCT_TYPE" },
           existingAttr,
         );
+
         updatedAttributes.push(updated);
       }
     }
@@ -477,6 +490,7 @@ export class ProductTypeService {
 
     for (const attributeInput of attributesToProcess) {
       const existing = existingMap.get(attributeInput.name);
+
       if (existing) {
         logger.debug("Reusing existing global attribute", {
           attributeName: attributeInput.name,
@@ -490,6 +504,7 @@ export class ProductTypeService {
       const createdAttributes = await this.attributeService.bootstrapAttributes({
         attributeInputs: [{ ...attributeInput, type: "PRODUCT_TYPE" }],
       });
+
       if (createdAttributes[0]) {
         newAttributes.push(createdAttributes[0]);
       } else {
@@ -511,6 +526,7 @@ export class ProductTypeService {
     });
 
     const allAttributes = [...(input.productAttributes || []), ...(input.variantAttributes || [])];
+
     for (const attr of allAttributes) {
       if (!isReferencedAttribute(attr) && "inputType" in attr && attr.inputType === "REFERENCE") {
         if (!("entityType" in attr) || !attr.entityType) {

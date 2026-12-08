@@ -183,10 +183,12 @@ class ChunkedOperationProcessor<T, R> {
   ): Promise<ChunkedProcessorResult<T, R>> {
     if (items.length === 0) {
       logger.debug(BulkOperationMessages.NO_ITEMS);
+
       return this.createEmptyResult();
     }
 
     const chunks = this.splitter.split(items);
+
     this.logProcessingStart(items.length, chunks.length);
 
     const successes: Array<{ item: T; result: R }> = [];
@@ -223,6 +225,7 @@ class ChunkedOperationProcessor<T, R> {
       this.logChunkStart(chunkNumber, totalChunks, chunk.length);
       const result = await processFn(chunk);
       const chunkSuccesses = this.resultMapper.mapToSuccesses(chunk, result);
+
       successes.push(...chunkSuccesses);
       this.logChunkSuccess(chunkNumber, totalChunks, chunk.length);
     } catch (error) {
@@ -231,6 +234,7 @@ class ChunkedOperationProcessor<T, R> {
       }
       const errorObj = this.normalizeError(error);
       const chunkFailures = this.resultMapper.mapToFailures(chunk, errorObj);
+
       failures.push(...chunkFailures);
       this.logChunkFailure(chunkNumber, totalChunks, chunk.length, errorObj);
     }
@@ -246,10 +250,12 @@ class ChunkedOperationProcessor<T, R> {
   ): Promise<ChunkedProcessorResult<T, R>> {
     if (items.length === 0) {
       logger.debug(BulkOperationMessages.NO_ITEMS);
+
       return this.createEmptyResult();
     }
 
     const chunks = this.splitter.split(items);
+
     this.logProcessingStart(items.length, chunks.length);
 
     const successes: Array<{ item: T; result: R }> = [];
@@ -258,6 +264,7 @@ class ChunkedOperationProcessor<T, R> {
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
       const chunkNumber = i + 1;
+
       this.logChunkStart(chunkNumber, chunks.length, chunk.length);
 
       const settled = await Promise.allSettled(chunk.map((item) => processItem(item)));
@@ -267,6 +274,7 @@ class ChunkedOperationProcessor<T, R> {
         (outcome): outcome is PromiseRejectedResult =>
           outcome.status === "rejected" && isTransientError(outcome.reason),
       );
+
       if (transient) throw transient.reason;
 
       const chunkFailures = settled.flatMap((outcome, index) =>
@@ -274,6 +282,7 @@ class ChunkedOperationProcessor<T, R> {
           ? [{ item: chunk[index], error: this.normalizeError(outcome.reason) }]
           : [],
       );
+
       successes.push(
         ...settled.flatMap((outcome, index) =>
           outcome.status === "fulfilled" ? [{ item: chunk[index], result: outcome.value }] : [],
@@ -324,6 +333,7 @@ class ChunkedOperationProcessor<T, R> {
     chunksProcessed: number,
   ): ChunkedProcessorResult<T, R> {
     this.logFinalResults(successes.length, failures.length, chunksProcessed);
+
     return { successes, failures, chunksProcessed };
   }
 
@@ -447,6 +457,7 @@ export async function processInChunks<T, R>(
   };
 
   const processor = new ChunkedOperationProcessor<T, R>(defaultedOptions);
+
   return processor.process(items, processFn);
 }
 
@@ -468,6 +479,7 @@ export async function processEachInChunks<T, R>(
   };
 
   const processor = new ChunkedOperationProcessor<T, R>(defaultedOptions);
+
   return processor.processEach(items, processItem);
 }
 
@@ -481,6 +493,7 @@ export async function processEachInChunks<T, R>(
  */
 function splitIntoChunks<T>(items: T[], chunkSize: number): T[][] {
   const splitter = new ChunkSplitter<T>({ chunkSize });
+
   return splitter.split(items);
 }
 

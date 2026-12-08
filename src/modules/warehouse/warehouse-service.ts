@@ -92,8 +92,10 @@ export class WarehouseService {
         companyName: input.address.companyName,
         phone: input.address.phone,
       },
-      // Note: isPrivate and clickAndCollectOption are not supported in warehouse creation
-      // These fields can only be updated after creation or are set via other mutations
+      /*
+       * Note: isPrivate and clickAndCollectOption are not supported in warehouse creation
+       * These fields can only be updated after creation or are set via other mutations
+       */
     }) as WarehouseCreateInput;
   }
 
@@ -148,6 +150,7 @@ export class WarehouseService {
           });
 
           const updateInput = this.mapInputToUpdateInput(input);
+
           warehouse = await this.repository.updateWarehouse(warehouse.id, updateInput);
         }
 
@@ -158,6 +161,7 @@ export class WarehouseService {
           name: warehouse.name,
           slug: warehouse.slug,
         });
+
         return warehouse;
       },
       class extends Error {
@@ -181,6 +185,7 @@ export class WarehouseService {
         logger.debug("Updating warehouse", { id, name: input.name, slug: input.slug });
 
         const updateInput = this.mapInputToUpdateInput(input);
+
         logger.debug("Warehouse update input", {
           id,
           updateInput: JSON.stringify(updateInput, null, 2),
@@ -188,6 +193,7 @@ export class WarehouseService {
         });
 
         const warehouse = await this.repository.updateWarehouse(id, updateInput);
+
         await this.metadataService.syncMetadata(warehouse.id, input.metadata, warehouse.metadata);
 
         logger.debug("Successfully updated warehouse", {
@@ -197,6 +203,7 @@ export class WarehouseService {
           returnedCity: warehouse.address?.city,
           inputCity: input.address?.city,
         });
+
         return warehouse;
       },
       class extends Error {
@@ -213,8 +220,10 @@ export class WarehouseService {
 
     const existingWarehouse = await this.getExistingWarehouse(input.slug);
 
-    // Saleor cannot save an addressless warehouse's address. Preserve it only
-    // when unchanged, while still applying updates to the warehouse itself.
+    /*
+     * Saleor cannot save an addressless warehouse's address. Preserve it only
+     * when unchanged, while still applying updates to the warehouse itself.
+     */
     if (existingWarehouse && !input.address?.streetAddress1?.trim()) {
       const currentAddress = {
         ...existingWarehouse.address,
@@ -224,6 +233,7 @@ export class WarehouseService {
         ([key, value]) =>
           (value ?? "") !== (currentAddress[key as keyof typeof currentAddress] ?? ""),
       );
+
       if (addressChanged) {
         throw new WarehouseValidationError(
           "Cannot change a warehouse address without a street address",
@@ -232,6 +242,7 @@ export class WarehouseService {
       }
       this.validateWarehouseInput(input, true);
       const { address: _address, ...update } = input;
+
       return this.updateWarehouse(existingWarehouse.id, update);
     }
 
@@ -243,6 +254,7 @@ export class WarehouseService {
         name: input.name,
         slug: input.slug,
       });
+
       return this.updateWarehouse(existingWarehouse.id, input);
     }
 
@@ -286,6 +298,7 @@ export class WarehouseService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} warehouses`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           warehouse: f.item.slug,
@@ -302,6 +315,7 @@ export class WarehouseService {
     logger.debug("Successfully bootstrapped all warehouses", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 }

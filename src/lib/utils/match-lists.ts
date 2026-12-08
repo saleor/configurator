@@ -38,5 +38,6 @@ export function matchLists<D, C>(
     current: currentByKey.get(desiredKey(item)),
   }));
   const removed = current.filter((item) => !desiredKeys.has(currentKey(item)));
+
   return { desired: matched, removed };
 }

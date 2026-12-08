@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { CategoryInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
 import { CategoryService } from "./category-service";
@@ -319,8 +320,10 @@ describe("CategoryService - Optimized Processing", () => {
 
       // Track creation order
       const creationOrder: string[] = [];
+
       mockCreateCategory.mockImplementation(async (input) => {
         creationOrder.push(input.slug);
+
         return {
           id: `${input.slug}-id`,
           name: input.name,
@@ -354,6 +357,7 @@ describe("CategoryService - Optimized Processing", () => {
       const childCalls = mockCreateCategory.mock.calls.filter(
         (call) => call[0].slug === "child1" || call[0].slug === "child2",
       );
+
       childCalls.forEach((call) => {
         expect(call[1]).toBe("root-id");
       });
@@ -372,9 +376,11 @@ describe("CategoryService - Optimized Processing", () => {
         level: 0,
         parent: null,
       };
+
       mockGetAllCategories.mockResolvedValue([existingCategory]);
       mockGetCategoryBySlug.mockImplementation(async (slug) => {
         if (slug === "existing") return existingCategory;
+
         return null;
       });
 
@@ -445,6 +451,7 @@ describe("CategoryService - metadata", () => {
   it("writes changed metadata keys on an existing category and keeps unlisted keys", async () => {
     const updateMetadata = vi.fn().mockResolvedValue(undefined);
     const service = new CategoryService(mockRepository, new MetadataService({ updateMetadata }));
+
     (mockRepository.getAllCategories as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (mockRepository.getCategoryBySlug as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "cat-1",
@@ -467,6 +474,7 @@ describe("CategoryService - metadata", () => {
   it("writes metadata on a newly created category", async () => {
     const updateMetadata = vi.fn().mockResolvedValue(undefined);
     const service = new CategoryService(mockRepository, new MetadataService({ updateMetadata }));
+
     (mockRepository.getAllCategories as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (mockRepository.getCategoryBySlug as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     (mockRepository.createCategory as ReturnType<typeof vi.fn>).mockResolvedValue({

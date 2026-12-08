@@ -19,8 +19,10 @@ export function analyzeDeploymentCleanup(
   // 1) Duplicate variant SKUs within a product
   for (const product of config.products || []) {
     const skuCounts = new Map<string, number>();
+
     for (const v of product.variants || []) {
       const count = skuCounts.get(v.sku) || 0;
+
       skuCounts.set(v.sku, count + 1);
     }
     for (const [sku, count] of skuCounts.entries()) {
@@ -38,6 +40,7 @@ export function analyzeDeploymentCleanup(
     (r) =>
       r.entityType === "Channels" && r.operation === "DELETE" && r.entityName === "default-channel",
   );
+
   if (defaultChannelDelete) {
     suggestions.push({
       type: "default-channel-delete",

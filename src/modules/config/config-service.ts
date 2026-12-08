@@ -1,4 +1,5 @@
 import invariant from "tiny-invariant";
+
 import type { ParsedSelectiveOptions } from "../../core/diff/types";
 import { isCiOutputMode } from "../../lib/ci-mode";
 import { globalLogCollector } from "../../lib/json-log-collector";
@@ -20,8 +21,8 @@ import {
 } from "./schema/attribute.schema";
 import {
   type ContentAttribute,
-  type CustomerAttribute,
   contentAttributeSchema,
+  type CustomerAttribute,
   customerAttributeSchema,
   type ProductAttribute,
   productAttributeSchema,
@@ -44,6 +45,7 @@ import type {
   TaxClassInput,
   WarehouseInput,
 } from "./schema/schema";
+import type { ConfigurationStorage } from "./yaml-manager";
 
 interface TaxClassType {
   node: {
@@ -92,8 +94,6 @@ type GlobalAttributesByType = {
   CUSTOMER_TYPE: CustomerAttribute[];
 };
 
-import type { ConfigurationStorage } from "./yaml-manager";
-
 export class ConfigurationService {
   constructor(
     private repository: ConfigurationOperations,
@@ -105,7 +105,9 @@ export class ConfigurationService {
     metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     const config = await this.buildConfig(selectiveOptions, metadataKeyFilter);
+
     await this.storage.save(config);
+
     return config;
   }
 
@@ -121,6 +123,7 @@ export class ConfigurationService {
     metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     const rawConfig = await this.repository.fetchConfig();
+
     this.warnOnSaleorVersionMismatch(rawConfig.shop?.schemaVersion);
 
     const config = this.mapConfig(rawConfig, selectiveOptions, metadataKeyFilter);
@@ -132,8 +135,10 @@ export class ConfigurationService {
 
     if (includedAttributeTypes.length > 0) {
       const bySection = this.mapGlobalAttributeSections(rawConfig, includedAttributeTypes);
+
       for (const type of includedAttributeTypes) {
         const { section } = GLOBAL_ATTRIBUTE_BUCKETS[type];
+
         config[section] = bySection[type];
       }
     }
@@ -144,11 +149,13 @@ export class ConfigurationService {
 
   private warnOnSaleorVersionMismatch(actualVersion: string | null | undefined): void {
     const supportedMinor = getSupportedSaleorMinor();
+
     if (!isSaleorMinorMismatch(actualVersion, supportedMinor)) {
       return;
     }
 
     const message = `Saleor version mismatch: configurator targets Saleor ${supportedMinor}.x, connected instance reports ${actualVersion}. Configuration may still work, but this Saleor minor is outside the supported parity target.`;
+
     logger.warn(message);
 
     if (isCiOutputMode()) {
@@ -195,6 +202,7 @@ export class ConfigurationService {
 
   private mapChannels(rawChannels: RawSaleorConfig["channels"]): SaleorConfig["channels"] {
     type ChannelNode = NonNullable<RawSaleorConfig["channels"]>[number];
+
     return (
       rawChannels?.map((channel: ChannelNode) => ({
         name: channel.name,
@@ -260,6 +268,7 @@ export class ConfigurationService {
 
     if (this.isMultipleChoiceAttribute(attribute.inputType)) {
       invariant(attribute.choices?.edges, "Unable to retrieve attribute choices");
+
       return {
         name: attribute.name,
         inputType: attribute.inputType,
@@ -315,6 +324,7 @@ export class ConfigurationService {
 
     for (const edge of edges) {
       const name = edge.node.name;
+
       if (seen.has(name)) {
         logger.warn(`Skipping duplicate product type "${name}" during introspect`);
         continue;
@@ -352,10 +362,12 @@ export class ConfigurationService {
 
     return assignedVariantAttributes.map((assigned: AssignedVariantAttribute) => {
       const baseAttribute = this.mapAttribute(assigned.attribute, attributeType);
+
       // Only include variantSelection when true (omit when false for cleaner YAML)
       if (assigned.variantSelection) {
         return { ...baseAttribute, variantSelection: true };
       }
+
       return baseAttribute;
     });
   }
@@ -386,9 +398,11 @@ export class ConfigurationService {
 
     for (const edge of edges) {
       const node = edge?.node;
+
       if (!node?.name || !node?.inputType) continue;
 
       const rawType: unknown = node.type;
+
       if (!isSaleorAttributeType(rawType)) {
         logger.warn(
           `Attribute "${node.name}" has unexpected type "${String(
@@ -413,6 +427,7 @@ export class ConfigurationService {
 
         seenNames[type].add(node.name);
         const parsed = schema.safeParse(attrWithoutType);
+
         if (parsed.success) {
           collected[type].push(parsed.data);
         } else {
@@ -449,6 +464,7 @@ export class ConfigurationService {
 
     for (const edge of edges) {
       const name = edge.node.name;
+
       if (seen.has(name)) {
         logger.warn(`Skipping duplicate page type "${name}" during introspect`);
         continue;
@@ -471,6 +487,7 @@ export class ConfigurationService {
 
     for (const edge of rawCustomerTypes ?? []) {
       const { name, slug, isDefault } = edge.node;
+
       if (seen.has(slug)) {
         logger.warn(`Skipping duplicate customer type "${slug}" during introspect`);
         continue;
@@ -489,6 +506,7 @@ export class ConfigurationService {
 
   private mapShopSettings(rawConfig: RawSaleorConfig): SaleorConfig["shop"] {
     const settings = rawConfig.shop;
+
     if (!settings) return undefined;
 
     return object.filterUndefinedValues({
@@ -532,6 +550,7 @@ export class ConfigurationService {
     // Initialize all categories in the map
     categories.forEach((category: NonNullable<CategoryEdge["node"]>) => {
       const metadata = toMetadataInput(category.metadata, metadataKeyFilter);
+
       categoryMap[category.slug] = {
         name: category.name,
         slug: category.slug,
@@ -541,6 +560,7 @@ export class ConfigurationService {
 
     // Build the tree structure
     const tree: SaleorConfig["categories"] = [];
+
     categories.forEach((category: NonNullable<CategoryEdge["node"]>) => {
       if (!category.parent) {
         // Top-level category
@@ -548,6 +568,7 @@ export class ConfigurationService {
       } else {
         // Subcategory
         const parentSlug = category.parent.slug;
+
         if (parentSlug && categoryMap[parentSlug]) {
           if (
             "subcategories" in categoryMap[parentSlug] &&
@@ -575,6 +596,7 @@ export class ConfigurationService {
     }
 
     type WarehouseEdge = NonNullable<RawSaleorConfig["warehouses"]>["edges"][number];
+
     return rawWarehouses.edges
       .map((edge: WarehouseEdge) => edge.node)
       .filter(
@@ -633,6 +655,7 @@ export class ConfigurationService {
     }
 
     type ShippingZoneEdge = NonNullable<RawSaleorConfig["shippingZones"]>["edges"][number];
+
     return rawShippingZones.edges
       .map((edge: ShippingZoneEdge) => edge.node)
       .filter(
@@ -727,6 +750,7 @@ export class ConfigurationService {
       })),
       pageTypes: config.pageTypes?.map((pageType) => {
         if (!("attributes" in pageType)) return pageType;
+
         return {
           ...pageType,
           attributes: this.convertAllToReferences(pageType.attributes),
@@ -745,9 +769,11 @@ export class ConfigurationService {
         return attr;
       }
       const ref: AttributeInput = { attribute: attr.name };
+
       if (attr.variantSelection === true) {
         return { ...ref, variantSelection: true };
       }
+
       return ref;
     });
   }
@@ -829,8 +855,10 @@ export class ConfigurationService {
     edges: NonNullable<RawSaleorConfig["collections"]>["edges"],
   ): CollectionInput[] {
     type CollectionEdge = NonNullable<RawSaleorConfig["collections"]>["edges"][number];
+
     return edges.map((edge: CollectionEdge) => {
       const node = edge.node;
+
       return {
         name: node.name,
         slug: node.slug,
@@ -858,6 +886,7 @@ export class ConfigurationService {
 
   private mapMenus(edges: NonNullable<RawSaleorConfig["menus"]>["edges"]): MenuInput[] {
     type MenuEdge = NonNullable<RawSaleorConfig["menus"]>["edges"][number];
+
     return edges.map((edge: MenuEdge) => ({
       name: edge.node.name,
       slug: edge.node.slug,
@@ -906,8 +935,10 @@ export class ConfigurationService {
 
   private mapModels(edges: NonNullable<RawSaleorConfig["pages"]>["edges"]): ModelInput[] {
     type PageEdge = NonNullable<RawSaleorConfig["pages"]>["edges"][number];
+
     return edges.map((edge: PageEdge) => {
       const node = edge.node;
+
       return {
         title: node.title,
         slug: node.slug,
@@ -929,6 +960,7 @@ export class ConfigurationService {
 
     for (const attr of attributes) {
       const slug = attr.attribute?.slug;
+
       if (slug) {
         if (attr.values && attr.values.length > 0) {
           // Multi-value attribute
@@ -952,6 +984,7 @@ export class ConfigurationService {
     edges: NonNullable<RawSaleorConfig["pageTypes"]>["edges"],
   ): ModelTypeInput[] {
     type PageTypeEdge = NonNullable<RawSaleorConfig["pageTypes"]>["edges"][number];
+
     return edges.map((edge: PageTypeEdge) => ({
       name: edge.node.name,
       attributes:
@@ -963,6 +996,7 @@ export class ConfigurationService {
 
   private mapProducts(edges: NonNullable<RawSaleorConfig["products"]>["edges"]): ProductInput[] {
     type ProductEdge = NonNullable<RawSaleorConfig["products"]>["edges"][number];
+
     return edges.map((edge: ProductEdge) => {
       const node = edge.node;
       const product: ProductInput = {
@@ -1032,6 +1066,7 @@ export class ConfigurationService {
       };
 
       const media = this.mapProductMedia(node.media || []);
+
       if (media.length > 0) {
         product.media = media;
       }
@@ -1051,14 +1086,17 @@ export class ConfigurationService {
       .map((item) => {
         const metadataUrl = extractSourceUrlFromMetadata(item.metadata ?? undefined);
         const resolvedUrl = metadataUrl ?? item.url?.trim();
+
         if (!resolvedUrl) return null;
         const alt = item.alt?.trim();
         const mediaInput: ProductMediaInput = {
           externalUrl: resolvedUrl,
         };
+
         if (alt) {
           mediaInput.alt = alt;
         }
+
         return mediaInput;
       })
       .filter((value): value is ProductMediaInput => value !== null);
@@ -1084,6 +1122,7 @@ export class ConfigurationService {
             ? value.name
             : // Plain text answers `value: ""` with the text as its name.
               value.value || value.name;
+
           return selectedValue?.trim();
         })
         .filter((value): value is string => Boolean(value));

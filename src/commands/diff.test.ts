@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { EXIT_CODES } from "../core/deployment/errors";
 import type { DiffCommandArgs } from "./diff";
 import { diffCommandConfig, diffCommandSchema, handleDiff } from "./diff";
@@ -248,6 +249,7 @@ describe("diff command", () => {
 
     it("should handle errors from configurator.diff()", async () => {
       const error = new Error("Diff failed");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
@@ -301,6 +303,7 @@ describe("diff command", () => {
 
     it("should handle configuration loading errors", async () => {
       const error = new Error("Configuration file not found");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
@@ -313,6 +316,7 @@ describe("diff command", () => {
 
     it("should handle network errors", async () => {
       const error = new Error("Network error");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
@@ -323,6 +327,7 @@ describe("diff command", () => {
 
     it("should handle authentication errors", async () => {
       const error = new Error("Unauthorized");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff({ ...baseArgs, token: "invalid-token" })).rejects.toThrow(
@@ -444,6 +449,7 @@ describe("diff command", () => {
         deletes: 0,
         results: [{ operation: "CREATE", entityType: "Categories", entityName: "electronics" }],
       };
+
       mockConfigurator.diff.mockResolvedValueOnce({
         summary: noDeletions,
         output: "Diff output",

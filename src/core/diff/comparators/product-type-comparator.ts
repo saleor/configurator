@@ -59,6 +59,7 @@ function compareAttributes(
 
   for (const [name, desiredAttribute] of desiredByName) {
     const currentAttribute = currentByName.get(name);
+
     if (!currentAttribute) {
       changes.record([name], {
         kind: "added",
@@ -70,6 +71,7 @@ function compareAttributes(
 
     const desiredSelection = getVariantSelection(desiredAttribute);
     const currentSelection = getVariantSelection(currentAttribute);
+
     if (desiredSelection !== currentSelection) {
       changes.record([name, "variantSelection"], {
         current: currentSelection,

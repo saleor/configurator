@@ -52,11 +52,13 @@ export const shopComparator: EntityComparator = {
     if (!current) return [{ operation: "CREATE", ...ENTITY, desired }];
 
     const changes = ChangeSet.create(options);
+
     for (const field of SHOP_SETTINGS_FIELDS) {
       changes.managedValue(field, desired[field], current[field], {});
     }
 
     if (changes.changes().length === 0) return [];
+
     return [{ operation: "UPDATE", ...ENTITY, current, desired, changes: changes.changes() }];
   },
 };

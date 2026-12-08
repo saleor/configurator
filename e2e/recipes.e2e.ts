@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { beforeAll, describe, expect, it } from "vitest";
+
 import { type CliRun, runCli } from "./lib/cli";
 import { installCli, packCheckout } from "./lib/package";
 import { workspace } from "./lib/store";
@@ -32,6 +34,7 @@ describe("recipes in the published package", () => {
     const list = parseJson<{ recipes: { name: string }[] }>(
       runCli(["recipe", "list", "--json"], { cwd: dir, bin }),
     );
+
     expect(list.recipes.map((recipe) => recipe.name)).toEqual(
       manifest.recipes.map((recipe) => recipe.name),
     );
@@ -42,6 +45,7 @@ describe("recipes in the published package", () => {
     const show = parseJson<{ metadata: { name: string }; config: Record<string, unknown> }>(
       runCli(["recipe", "show", first.name, "--json"], { cwd: dir, bin }),
     );
+
     expect(show.metadata.name).toBe(first.name);
     expect(Object.keys(show.config).length).toBeGreaterThan(0);
   });

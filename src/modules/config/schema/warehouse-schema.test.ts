@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { configSchema } from "./schema";
 
 describe("Warehouse Schema Validation", () => {
@@ -23,6 +24,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(config);
+
     expect(result.success).toBe(true);
   });
 
@@ -47,6 +49,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(config);
+
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toContain(">=0");
   });
@@ -68,6 +71,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(invalidConfig);
+
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toContain("Invalid email");
   });
@@ -94,6 +98,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(config);
+
     expect(result.success).toBe(true);
   });
 
@@ -114,6 +119,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(config);
+
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.warehouses?.[0].email).toBe("");
@@ -136,6 +142,7 @@ describe("Warehouse Schema Validation", () => {
     };
 
     const result = configSchema.safeParse(config);
+
     expect(result.success).toBe(true);
   });
 });

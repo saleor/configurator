@@ -1,5 +1,6 @@
 import { type Client, CombinedError, type TypedDocumentNode } from "@urql/core";
 import { describe, expect, it, vi } from "vitest";
+
 import { ConfigurationRepository } from "./repository";
 
 const removedShopSettingsFields = [
@@ -17,6 +18,7 @@ function createMockClient(queryHandler: MockQueryHandler): Client {
         (d: { kind: string }) => d.kind === "OperationDefinition",
       ) as { name?: { value: string } } | undefined;
       const name = opDef?.name?.value ?? "unknown";
+
       return queryHandler(name, variables);
     },
     mutation: async () => {
@@ -87,8 +89,10 @@ describe("ConfigurationRepository", () => {
       throw new Error("Skip pagination for this query shape assertion");
     });
     const originalQuery = client.query;
+
     client.query = ((document: TypedDocumentNode, variables: Record<string, unknown>) => {
       capturedDocuments.push(document);
+
       return originalQuery(document, variables);
     }) as Client["query"];
 
@@ -98,6 +102,7 @@ describe("ConfigurationRepository", () => {
 
     const getConfigDocument = capturedDocuments[0];
     const serializedDocument = JSON.stringify(getConfigDocument);
+
     expect(serializedDocument).toContain('"value":"schemaVersion"');
     expect(serializedDocument).toContain('"value":"useLegacyShippingZoneStockAvailability"');
 
@@ -112,6 +117,7 @@ describe("ConfigurationRepository", () => {
     const mockClient: Client = {
       query: async (document: TypedDocumentNode) => {
         capturedDocuments.push(document);
+
         return {
           data: {
             products: {
@@ -136,6 +142,7 @@ describe("ConfigurationRepository", () => {
     const queryDocument = capturedDocuments[0];
 
     const operation = queryDocument.definitions[0];
+
     if (operation.kind !== "OperationDefinition" || !operation.selectionSet) {
       throw new Error("Expected operation definition");
     }
@@ -144,6 +151,7 @@ describe("ConfigurationRepository", () => {
       (selection: { kind: string; name?: { value: string } }) =>
         selection.kind === "Field" && selection.name?.value === "products",
     );
+
     expect(productsField).toBeDefined();
 
     type FieldSelection = {
@@ -154,9 +162,11 @@ describe("ConfigurationRepository", () => {
     const edgesField = (productsField as FieldSelection)?.selectionSet?.selections.find(
       (selection) => selection.kind === "Field" && selection.name?.value === "edges",
     );
+
     expect(edgesField).toBeDefined();
 
     const edgeSelections = (edgesField as FieldSelection)?.selectionSet?.selections ?? [];
+
     expect(edgeSelections).toHaveLength(1);
     expect(edgeSelections[0].kind).toBe("Field");
     expect(edgeSelections[0].name?.value).toBe("node");
@@ -165,11 +175,13 @@ describe("ConfigurationRepository", () => {
     const variantField = nodeSelections.find(
       (selection) => selection.kind === "Field" && selection.name?.value === "variants",
     );
+
     expect(variantField).toBeDefined();
 
     const productLevelChannelListings = nodeSelections.find(
       (selection) => selection.kind === "Field" && selection.name?.value === "channelListings",
     );
+
     expect(productLevelChannelListings).toBeDefined();
   });
 
@@ -185,6 +197,7 @@ describe("ConfigurationRepository", () => {
       const client = createMockClient((opName, variables) => {
         if (opName === "GetAttributesPage") {
           const after = variables.after as string | null;
+
           if (!after) {
             return {
               data: {
@@ -195,6 +208,7 @@ describe("ConfigurationRepository", () => {
               },
             };
           }
+
           return {
             data: {
               attributes: {
@@ -207,6 +221,7 @@ describe("ConfigurationRepository", () => {
         if (opName === "GetAttributeChoices") {
           return makeEmptyChoices();
         }
+
         return { data: {} };
       });
 
@@ -241,6 +256,7 @@ describe("ConfigurationRepository", () => {
         }
         if (opName === "GetAttributeChoices") {
           const after = variables.after as string | null;
+
           if (!after) {
             return {
               data: {
@@ -253,6 +269,7 @@ describe("ConfigurationRepository", () => {
               },
             };
           }
+
           return {
             data: {
               attribute: {
@@ -264,6 +281,7 @@ describe("ConfigurationRepository", () => {
             },
           };
         }
+
         return { data: {} };
       });
 
@@ -286,6 +304,7 @@ describe("ConfigurationRepository", () => {
             data: { attributes: makeEmptyPage() },
           };
         }
+
         return { data: {} };
       });
 
@@ -357,6 +376,7 @@ describe("ConfigurationRepository", () => {
         if (opName === "GetAttributeChoices") {
           return makeEmptyChoices();
         }
+
         return { data: {} };
       });
 
@@ -418,6 +438,7 @@ describe("ConfigurationRepository", () => {
       if (opName === "GetProductsPage") return { data: { products: makeEmptyPage() } };
       if (opName === "GetAttributesPage") return { data: { attributes: makeEmptyPage() } };
       if (opName === "GetConfigCustomerTypes") return { data: { customerTypes: makeEmptyPage() } };
+
       return undefined;
     }
 
@@ -437,6 +458,7 @@ describe("ConfigurationRepository", () => {
         }
         if (opName === "GetConfigCategoriesPage") {
           pageRequests.push(variables);
+
           return {
             data: {
               categories: {
@@ -446,6 +468,7 @@ describe("ConfigurationRepository", () => {
             },
           };
         }
+
         return answerStandardPages(opName) ?? { data: {} };
       });
 
@@ -471,6 +494,7 @@ describe("ConfigurationRepository", () => {
             },
           };
         }
+
         return answerStandardPages(opName) ?? { data: {} };
       });
 
@@ -502,6 +526,7 @@ describe("ConfigurationRepository", () => {
         }
         if (opName === "GetConfigCollectionProductsPage") {
           expect(variables).toEqual({ id: "col-1", first: 100, after: "products-100" });
+
           return {
             data: {
               collection: {
@@ -513,12 +538,14 @@ describe("ConfigurationRepository", () => {
             },
           };
         }
+
         return answerStandardPages(opName) ?? { data: {} };
       });
 
       const result = await new ConfigurationRepository(client).fetchConfig();
 
       const products = result.collections?.edges[0]?.node.products?.edges ?? [];
+
       expect(products).toHaveLength(105);
       expect(products[104]?.node.slug).toBe("product-104");
     });
@@ -539,6 +566,7 @@ describe("ConfigurationRepository", () => {
         if (opName === "GetConfigCategoriesPage") {
           return { error: new CombinedError({ networkError: new Error("Connection reset") }) };
         }
+
         return answerStandardPages(opName) ?? { data: {} };
       });
 
@@ -557,22 +585,29 @@ describe("ConfigurationRepository", () => {
               { pageInfo: { endCursor: "next", hasNextPage: true }, edges: [] },
             ]),
           );
+
           return { data: { ...makeEmptyConfigData(), ...firstPages } };
         }
+
         return answerStandardPages(opName) ?? { data: {} };
       });
       const originalQuery = client.query;
+
       client.query = ((document: TypedDocumentNode, variables: Record<string, unknown>) => {
         const operation = document.definitions[0] as { name?: { value: string } };
+
         documents.set(operation.name?.value ?? "unknown", document);
+
         return originalQuery(document, variables);
       }) as Client["query"];
 
       await new ConfigurationRepository(client).fetchConfig();
 
       const mainQuery = documents.get("GetConfig");
+
       for (const [field, opName] of Object.entries(paginatedLists)) {
         const pageQuery = documents.get(opName);
+
         expect(pageQuery, `${opName} was not requested`).toBeDefined();
         expect(listSelection(pageQuery, field), field).toEqual(listSelection(mainQuery, field));
       }
@@ -586,6 +621,7 @@ function listSelection(document: TypedDocumentNode | undefined, field: string): 
     | { selectionSet: { selections: Array<{ name?: { value: string }; selectionSet?: unknown }> } }
     | undefined;
   const listField = operation?.selectionSet.selections.find((s) => s.name?.value === field);
+
   return JSON.stringify(listField?.selectionSet, (key, value) =>
     key === "loc" ? undefined : value,
   );

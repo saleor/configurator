@@ -42,6 +42,7 @@ class FakeProduct {
 
   private variant(sku: string, channels: string[]): FakeVariant {
     const listings = new Map(channels.map((channel) => [`listing-${this.nextId++}`, channel]));
+
     return { id: `variant-${sku}`, sku, listings };
   }
 
@@ -70,7 +71,9 @@ class FakeProduct {
 
   private findVariant(id: string): FakeVariant {
     const variant = this.variants.find((candidate) => candidate.id === id);
+
     if (!variant) throw new Error(`No variant ${id}`);
+
     return variant;
   }
 
@@ -84,6 +87,7 @@ class FakeProduct {
         throw new Error(`The product update path should not call ${name}`);
       },
     ]);
+
     return Object.fromEntries(methods) as Pick<ProductOperations, Name>;
   }
 
@@ -108,16 +112,20 @@ class FakeProduct {
     updateProductChannelListings: async (_id, input) => {
       const removed = input.removeChannels ?? [];
       const updated = (input.updateChannels ?? []).map((listing) => listing.channelId);
+
       this.channels = [
         ...new Set([...this.channels.filter((id) => !removed.includes(id)), ...updated]),
       ];
+
       return this.read();
     },
     bulkUpdateVariants: async (input) => {
       const variants = Array.isArray(input.variants) ? input.variants : [input.variants];
+
       for (const update of variants) {
         const variant = this.findVariant(update.id);
         const listings = update.channelListings;
+
         for (const id of listings?.remove ?? []) variant.listings.delete(id);
         for (const { channelListing } of listings?.update ?? []) {
           if (!variant.listings.has(channelListing))
@@ -127,20 +135,25 @@ class FakeProduct {
           variant.listings.set(`listing-${this.nextId++}`, channelId);
         }
       }
+
       return succeeded(variants.length);
     },
     bulkCreateVariants: async (input) => {
       const variants = Array.isArray(input.variants) ? input.variants : [input.variants];
+
       for (const created of variants) {
         const channels = (created.channelListings ?? []).map((listing) => listing.channelId);
+
         this.variants.push(this.variant(created.sku ?? "", channels));
       }
+
       return succeeded(variants.length);
     },
     listProductMedia: async () => this.listMedia(),
     // Like the real repository: deletes every media item, then creates the given ones.
     replaceAllProductMedia: async (_productId, inputs) => {
       this.media = inputs.map((input) => input.mediaUrl ?? "");
+
       return this.listMedia();
     },
   };
@@ -150,6 +163,7 @@ class FakeProduct {
     const ids = sku
       ? [...(this.variants.find((variant) => variant.sku === sku)?.listings.values() ?? [])]
       : this.channels;
+
     return ids.map((id) => id.replace("Channel:", ""));
   }
 
@@ -170,6 +184,7 @@ async function deploy(change: (product: ProductInput) => ProductInput) {
   const service = new ProductService(product.repository, {
     getChannelIdBySlug: async (slug) => (CHANNELS.includes(slug) ? channelId(slug) : null),
   });
+
   service.setAttributeCache(new AttributeCache());
 
   const config: ProductInput = {
@@ -181,11 +196,13 @@ async function deploy(change: (product: ProductInput) => ProductInput) {
     media: [{ externalUrl: image("front") }, { externalUrl: image("back") }],
     variants: [variantConfig("s-1", ["eu", "uk"]), variantConfig("s-2", ["eu"])],
   } as ProductInput;
+
   await service.bootstrapProductsBulk([change(config)], undefined);
 
   if (product.unexpectedCalls.length > 0) {
     throw new Error(`Unexpected repository calls: ${product.unexpectedCalls.join(", ")}`);
   }
+
   return product;
 }
 
@@ -195,6 +212,7 @@ export const productScenarios = {
       ...config,
       media: [{ externalUrl: image("front") }, { externalUrl: image("side") }],
     }));
+
     return {
       droppedSurvived: product.media.includes(image("back")),
       controlLanded: product.media.includes(image("side")),
@@ -206,6 +224,7 @@ export const productScenarios = {
       channelListings: [{ channel: "eu" }, { channel: "us" }] as ProductInput["channelListings"],
     }));
     const channels = product.listedChannels();
+
     return { droppedSurvived: channels.includes("uk"), controlLanded: channels.includes("us") };
   },
   "product.variants": async () => {
@@ -213,6 +232,7 @@ export const productScenarios = {
       ...config,
       variants: [variantConfig("s-1", ["eu", "uk"]), variantConfig("s-3", ["eu"])],
     }));
+
     return { droppedSurvived: product.hasVariant("s-2"), controlLanded: product.hasVariant("s-3") };
   },
   "variant.channelListings": async () => {
@@ -221,6 +241,7 @@ export const productScenarios = {
       variants: [variantConfig("s-1", ["eu", "us"]), variantConfig("s-2", ["eu"])],
     }));
     const channels = product.listedChannels("s-1");
+
     return { droppedSurvived: channels.includes("uk"), controlLanded: channels.includes("us") };
   },
 } satisfies Record<string, Scenario>;

@@ -1,4 +1,5 @@
 import type { CombinedError } from "@urql/core";
+
 import { logger } from "../logger";
 import { BaseError, errorFormatHelpers } from "./shared";
 
@@ -44,6 +45,7 @@ export class GraphQLError extends BaseError {
 
       if (error.locations && Array.isArray(error.locations) && error.locations.length > 0) {
         const locations = error.locations.map((loc) => `${loc.line}:${loc.column}`).join(", ");
+
         errorMessage += ` at ${locations}`;
       }
 
@@ -79,6 +81,7 @@ export class GraphQLError extends BaseError {
 
       if (e.field) msg = `[${e.field}] ${msg}`;
       if (e.code) msg += ` (code: ${e.code})`;
+
       return msg;
     });
 
@@ -86,6 +89,7 @@ export class GraphQLError extends BaseError {
       message,
       formatted.join("; "),
     );
+
     return new GraphQLError(combinedMessage);
   }
 
@@ -111,11 +115,13 @@ export class GraphQLError extends BaseError {
     if (GraphQLError.isForbiddenError(error)) {
       // Extract required permissions from GraphQL errors for better messaging
       const requiredPermissions = new Set<string>();
+
       if (error.graphQLErrors?.length) {
         error.graphQLErrors.forEach((graphQLError) => {
           const match = graphQLError.message.match(
             /need one of the following permissions: ([^,]+(?:, [^,]+)*)/,
           );
+
           if (match) {
             match[1].split(", ").forEach((perm) => requiredPermissions.add(perm.trim()));
           }
@@ -185,11 +191,13 @@ export class GraphQLError extends BaseError {
           graphQLError.message.includes("need one of the following permissions")
         );
       });
+
       if (hasPermissionError) return true;
     }
 
     // Fallback to message checking for edge cases
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("forbidden") || message.includes("403");
   }
 
@@ -214,6 +222,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("404") && message.includes("[network]");
   }
 
@@ -226,6 +235,7 @@ export class GraphQLError extends BaseError {
     // Check for network-related error codes
     if (hasCode(error.networkError)) {
       const code = error.networkError.code.toUpperCase();
+
       if (code === "ENOTFOUND" || code === "ECONNREFUSED" || code === "ETIMEDOUT") {
         return true;
       }
@@ -238,6 +248,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return (
       message.includes("[network]") &&
       (message.includes("enotfound") ||
@@ -268,6 +279,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("unauthorized") || message.includes("401");
   }
 }

@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
@@ -83,12 +84,14 @@ export class ChannelRepository implements ChannelOperations {
 
   async getChannels() {
     const result = await this.client.query(getChannelsQuery, {});
+
     return result.data?.channels;
   }
 
   async getChannelBySlug(slug: string) {
     const result = await this.client.query(getChannelsQuery, {});
     const channels = result.data?.channels;
+
     return channels?.find((channel) => channel.slug === slug);
   }
 

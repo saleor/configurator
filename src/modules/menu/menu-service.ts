@@ -32,6 +32,7 @@ interface MenuInputConfig {
 }
 
 const MENU_ITEM_REFERENCE_KINDS = ["category", "collection", "page"] as const;
+
 type MenuItemReferenceKind = (typeof MENU_ITEM_REFERENCE_KINDS)[number];
 /** Resolved entity IDs keyed by `<kind>:<slug>`. */
 type ResolvedItemReferences = Map<string, string>;
@@ -87,6 +88,7 @@ export class MenuService {
 
     // Validate that only one link type is specified
     const linkTypes = [item.url, item.category, item.collection, item.page].filter(Boolean);
+
     if (linkTypes.length > 1) {
       throw new MenuValidationError(
         `Menu item at ${path} can only have one link type (url, category, collection, or page)`,
@@ -116,6 +118,7 @@ export class MenuService {
       slug: input.slug,
       items: [], // Items will be created separately
     });
+
     // Ensure name is always present
     return { ...result, name: input.name } as MenuCreateInput;
   }
@@ -151,6 +154,7 @@ export class MenuService {
           name: menu.name,
           slug: menu.slug,
         });
+
         return menu;
       },
       MenuError,
@@ -179,6 +183,7 @@ export class MenuService {
           name: menu.name,
           slug: menu.slug,
         });
+
         return menu;
       },
       MenuError,
@@ -197,6 +202,7 @@ export class MenuService {
         name: input.name,
         slug: input.slug,
       });
+
       return this.updateMenu(existingMenu.id, input);
     }
 
@@ -232,6 +238,7 @@ export class MenuService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} menus`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           menu: f.item.slug,
@@ -248,6 +255,7 @@ export class MenuService {
     logger.debug("Successfully bootstrapped all menus", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 
@@ -292,9 +300,11 @@ export class MenuService {
         const slug = item[kind];
         const resolve = resolvers[kind];
         const key = referenceKey(kind, slug ?? "");
+
         if (!slug || !resolve || references.has(key)) continue;
 
         const entity = await resolve(slug);
+
         if (entity) {
           references.set(key, entity.id);
         } else {
@@ -315,6 +325,7 @@ export class MenuService {
         `Menu items link to entities that don't exist: ${missing.join(", ")}`,
       );
     }
+
     return references;
   }
 
@@ -328,6 +339,7 @@ export class MenuService {
     const collection =
       item.collection && references.get(referenceKey("collection", item.collection));
     const page = item.page && references.get(referenceKey("page", item.page));
+
     return {
       name: item.name,
       menu: menuId,
@@ -345,8 +357,10 @@ export class MenuService {
     currentItems: MenuItem[],
     references: ResolvedItemReferences,
   ): Promise<void> {
-    // For simplicity, we'll delete all existing items and recreate them
-    // This ensures the hierarchy is correct
+    /*
+     * For simplicity, we'll delete all existing items and recreate them
+     * This ensures the hierarchy is correct
+     */
     logger.debug("Syncing menu items", {
       menuId,
       desiredCount: desiredItems.length,
@@ -374,7 +388,9 @@ export class MenuService {
       async () => {
         logger.debug("Fetching all menus");
         const menus = await this.repository.getMenus();
+
         logger.debug(`Fetched ${menus.length} menus`);
+
         return menus;
       },
       MenuError,

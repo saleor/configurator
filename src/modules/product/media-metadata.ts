@@ -16,6 +16,7 @@ export function extractSourceUrlFromMetadata(
     if (!entry) continue;
     if (entry.key !== PRODUCT_MEDIA_SOURCE_METADATA_KEY) continue;
     const value = entry.value?.trim();
+
     if (value) {
       return value;
     }

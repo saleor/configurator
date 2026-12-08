@@ -1,5 +1,6 @@
 import type { Client, TypedDocumentNode } from "@urql/core";
 import { describe, expect, it, vi } from "vitest";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { ProductTypeRepository } from "./repository";
 
@@ -94,6 +95,7 @@ describe("ProductTypeRepository", () => {
         query: vi.fn(),
         mutation: vi.fn().mockImplementation((_doc: TypedDocumentNode, variables: unknown) => {
           capturedVariables.push(variables);
+
           return Promise.resolve({
             data: {
               productAttributeAssign: {
@@ -135,6 +137,7 @@ describe("ProductTypeRepository", () => {
         query: vi.fn(),
         mutation: vi.fn().mockImplementation((_doc: TypedDocumentNode, variables: unknown) => {
           capturedVariables.push(variables);
+
           return Promise.resolve({
             data: {
               productAttributeAssign: {

@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
@@ -281,6 +282,7 @@ export class AttributeRepository implements AttributeOperations {
     do {
       const page = await this.fetchAttributesByNamesPage(input.names, input.type, cursor);
       const edges = page?.edges ?? [];
+
       for (const edge of edges) {
         allAttributes.push(edge.node as Attribute);
       }

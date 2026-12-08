@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { ServiceContainer } from "../service-container";
 import { DiffService } from "./service";
 

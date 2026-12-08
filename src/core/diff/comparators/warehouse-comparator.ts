@@ -43,6 +43,7 @@ function compareAddresses(
 
   if (!desiredAddress || !currentAddress) {
     changes.value("address", desiredAddress, currentAddress);
+
     return;
   }
 
@@ -69,6 +70,7 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
     if (!warehouse.slug) {
       throw new Error("Warehouse must have a valid slug");
     }
+
     return warehouse.slug;
   },
 

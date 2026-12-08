@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   attributesComparator,
   collectionComparator,
@@ -19,7 +20,9 @@ const deployDirection = { skipUnmanagedFields: true } as const;
 function removedMember(comparator: EntityComparator, desired: unknown, current: unknown) {
   const [result] = comparator.compare([desired], [current], deployDirection);
   const removed = result?.changes?.filter((change) => change.kind === "removed") ?? [];
+
   expect(removed).toHaveLength(1);
+
   return removed[0];
 }
 
@@ -60,8 +63,10 @@ const product = {
   ],
 };
 
-// Each row was checked on a Saleor Cloud sandbox: deploy a config that drops one member, then
-// read what Saleor kept.
+/*
+ * Each row was checked on a Saleor Cloud sandbox: deploy a config that drops one member, then
+ * read what Saleor kept.
+ */
 describe("which removals deploy applies", () => {
   it.each([
     ["shipping zone countries", shippingZoneComparator, { ...zone, countries: ["PL"] }, zone, true],

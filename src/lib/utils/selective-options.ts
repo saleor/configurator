@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type { ConfigurationSection, ParsedSelectiveOptions } from "../../core/diff/types";
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 
@@ -68,6 +69,7 @@ const validateSections = (
   optionName: string,
 ): void => {
   const invalidSections = sections.filter((s) => !isConfigurationSection(s));
+
   if (invalidSections.length > 0) {
     throw new Error(
       `Invalid sections specified in ${optionName}: ${invalidSections.join(
@@ -79,11 +81,13 @@ const validateSections = (
 
 const parseIncludeSections = (only?: string, include?: string): ConfigurationSection[] => {
   const includeString = include || only;
+
   if (!includeString) return [];
 
   const sections = parseSectionString(includeString);
   const validSections = filterValidSections(sections);
   const optionName = include ? "--include" : "--only";
+
   validateSections(includeString, sections, validSections, optionName);
 
   return validSections;
@@ -94,6 +98,7 @@ const parseExcludeSections = (exclude?: string): ConfigurationSection[] => {
 
   const sections = parseSectionString(exclude);
   const validSections = filterValidSections(sections);
+
   validateSections(exclude, sections, validSections, "--exclude");
 
   return validSections;

@@ -5,9 +5,11 @@
  * have configuration issues related to attributes.
  */
 
-// ============================================================================
-// INLINE ATTRIBUTE ERROR
-// ============================================================================
+/*
+ * ============================================================================
+ * INLINE ATTRIBUTE ERROR
+ * ============================================================================
+ */
 
 /**
  * Error thrown when a productType or modelType contains inline attribute definitions
@@ -50,6 +52,7 @@ export interface InlineAttributeErrorContext {
  */
 export function formatInlineAttributeError(ctx: InlineAttributeErrorContext): string {
   const attrList = ctx.inlineAttributeNames.join(", ");
+
   return (
     `${ctx.entityType} "${ctx.entityName}" contains inline attribute definitions: ${attrList}. ` +
     `Inline attribute definitions are no longer supported.`
@@ -67,9 +70,11 @@ export function getInlineAttributeSuggestions(ctx: InlineAttributeErrorContext):
   ];
 }
 
-// ============================================================================
-// ATTRIBUTE NOT FOUND ERROR
-// ============================================================================
+/*
+ * ============================================================================
+ * ATTRIBUTE NOT FOUND ERROR
+ * ============================================================================
+ */
 
 /**
  * Error thrown when an attribute reference cannot be resolved because
@@ -120,6 +125,7 @@ export function getAttributeNotFoundSuggestions(
   // Did you mean?
   if (ctx.similarNames && ctx.similarNames.length > 0) {
     const similar = ctx.similarNames.slice(0, 3).join("', '");
+
     suggestions.push(`Did you mean: '${similar}'?`);
   }
 
@@ -132,9 +138,11 @@ export function getAttributeNotFoundSuggestions(
   return suggestions;
 }
 
-// ============================================================================
-// WRONG ATTRIBUTE TYPE ERROR
-// ============================================================================
+/*
+ * ============================================================================
+ * WRONG ATTRIBUTE TYPE ERROR
+ * ============================================================================
+ */
 
 /**
  * Error thrown when an attribute exists but in the wrong section.
@@ -193,9 +201,11 @@ export function getWrongAttributeTypeSuggestions(
   ];
 }
 
-// ============================================================================
-// DUPLICATE ATTRIBUTE ERROR
-// ============================================================================
+/*
+ * ============================================================================
+ * DUPLICATE ATTRIBUTE ERROR
+ * ============================================================================
+ */
 
 /**
  * Error thrown when multiple attributes with the same name exist
@@ -234,9 +244,11 @@ export function getDuplicateAttributeSuggestions(
   ];
 }
 
-// ============================================================================
-// AGGREGATE VALIDATION ERROR
-// ============================================================================
+/*
+ * ============================================================================
+ * AGGREGATE VALIDATION ERROR
+ * ============================================================================
+ */
 
 /**
  * Aggregates multiple validation errors for batch reporting.
@@ -260,6 +272,7 @@ export function formatAggregateValidationError(ctx: AggregateValidationErrorCont
   const body = ctx.errors
     .map((e, i) => {
       const suggestions = e.suggestions.map((s) => `    • ${s}`).join("\n");
+
       return `${i + 1}. ${e.message}\n${suggestions}`;
     })
     .join("\n\n");
@@ -267,9 +280,11 @@ export function formatAggregateValidationError(ctx: AggregateValidationErrorCont
   return header + body;
 }
 
-// ============================================================================
-// CLI OUTPUT PATTERNS (FR-015, FR-016)
-// ============================================================================
+/*
+ * ============================================================================
+ * CLI OUTPUT PATTERNS (FR-015, FR-016)
+ * ============================================================================
+ */
 
 /**
  * Contract for CLI output when displaying validation errors.

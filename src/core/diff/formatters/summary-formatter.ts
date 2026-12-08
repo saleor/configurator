@@ -17,6 +17,7 @@ export class SummaryDiffFormatter extends BaseDiffFormatter {
     }
 
     const lines: string[] = [];
+
     this.addMainSummary(lines, summary);
     this.addOperationBreakdown(lines, summary);
     this.addEntityBreakdown(lines, summary);

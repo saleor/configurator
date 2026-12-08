@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../../modules/attribute/attribute-cache";
 import type { SaleorConfigurator } from "../../configurator";
 import { StageAggregateError } from "../errors";
@@ -60,6 +61,7 @@ describe("Deployment Stages", () => {
       attributeCache: new AttributeCache(),
       ...overrides,
     };
+
     // Ensure attributeCache is always present
     return {
       ...base,
@@ -368,6 +370,7 @@ describe("Deployment Stages", () => {
       await attributesStage.execute(context);
 
       const stats = context.attributeCache.getStats();
+
       expect(stats.productAttributeCount).toBe(1);
       expect(stats.contentAttributeCount).toBe(1);
     });
@@ -381,6 +384,7 @@ describe("Deployment Stages", () => {
       await attributesStage.execute(context);
 
       const stats = context.attributeCache.getStats();
+
       expect(stats.totalCount).toBe(0);
     });
 
@@ -395,11 +399,13 @@ describe("Deployment Stages", () => {
       // Make bootstrapAttributes succeed for first, fail for second
       const attrService = context.configurator.services.attribute;
       let callCount = 0;
+
       vi.mocked(attrService.bootstrapAttributes).mockImplementation(async () => {
         callCount++;
         if (callCount === 2) {
           throw new Error("API error for Size");
         }
+
         return [
           {
             id: "id-Color",
@@ -416,6 +422,7 @@ describe("Deployment Stages", () => {
 
       // Cache should still have the successful attribute
       const stats = context.attributeCache.getStats();
+
       expect(stats.productAttributeCount).toBeGreaterThanOrEqual(1);
     });
 
@@ -502,6 +509,7 @@ describe("Deployment Stages", () => {
       // Execute and verify the cache is actually populated
       await attributesStage.execute(context);
       const stats = context.attributeCache.getStats();
+
       expect(stats.productAttributeCount).toBe(1);
     });
 
@@ -519,6 +527,7 @@ describe("Deployment Stages", () => {
 
       await attributesStage.execute(context);
       const stats = context.attributeCache.getStats();
+
       expect(stats.contentAttributeCount).toBe(1);
     });
   });

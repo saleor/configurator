@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../modules/config/schema/schema";
 
 describe("New Entities Integration", () => {
@@ -88,6 +89,7 @@ describe("New Entities Integration", () => {
 
       // Validate model structure
       const model = config.models?.[0];
+
       expect(model).toBeDefined();
       expect(model?.title).toBe("Test Model");
       expect(model?.slug).toBe("test-model");
@@ -96,6 +98,7 @@ describe("New Entities Integration", () => {
 
       // Validate collection structure
       const collection = config.collections?.[0];
+
       expect(collection).toBeDefined();
       expect(collection?.name).toBe("Test Collection");
       expect(collection?.slug).toBe("test-collection");
@@ -104,6 +107,7 @@ describe("New Entities Integration", () => {
 
       // Validate menu structure
       const menu = config.menus?.[0];
+
       expect(menu).toBeDefined();
       expect(menu?.name).toBe("Test Menu");
       expect(menu?.slug).toBe("test-menu");
@@ -113,6 +117,7 @@ describe("New Entities Integration", () => {
 
       // Validate model type structure
       const modelType = config.modelTypes?.[0];
+
       expect(modelType).toBeDefined();
       expect(modelType?.name).toBe("Simple");
       expect(modelType?.attributes).toEqual([]);

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+
 import { COMMAND_NAME } from "../../meta";
 import { ErrorRecoveryGuide, type RecoverySuggestion } from "./recovery-guide";
 
@@ -14,6 +15,7 @@ describe("ErrorRecoveryGuide", () => {
         const entityTypeSuggestion = suggestions.find((s) =>
           s.fix.includes("Add entityType field to the 'brand'"),
         );
+
         expect(entityTypeSuggestion).toBeDefined();
         expect(entityTypeSuggestion?.check).toBe(
           "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
@@ -258,6 +260,7 @@ describe("ErrorRecoveryGuide", () => {
       const colorSuggestion = suggestions.find((s) =>
         s.fix.includes("Create the attribute 'color'"),
       );
+
       expect(slugSuggestion).toBeDefined();
       expect(colorSuggestion).toBeDefined();
     });
@@ -367,8 +370,10 @@ describe("ErrorRecoveryGuide", () => {
 
   describe("Custom Pattern Registration", () => {
     beforeEach(() => {
-      // Note: Since patterns is a private static property, we can't easily reset it
-      // In a real implementation, you might want to add a reset method for testing
+      /*
+       * Note: Since patterns is a private static property, we can't easily reset it
+       * In a real implementation, you might want to add a reset method for testing
+       */
     });
 
     it("should allow registering custom patterns", () => {
@@ -387,6 +392,7 @@ describe("ErrorRecoveryGuide", () => {
       const customSuggestion = suggestions.find((s) =>
         s.fix.includes("Handle custom error for TestEntity"),
       );
+
       expect(customSuggestion).toBeDefined();
       expect(customSuggestion?.check).toBe("This is a custom error pattern");
       expect(customSuggestion?.command).toBe("custom-command");
@@ -407,6 +413,7 @@ describe("ErrorRecoveryGuide", () => {
       );
 
       const customSuggestion = suggestions.find((s) => s.fix.includes("Fix Product validation"));
+
       expect(customSuggestion).toBeDefined();
       expect(customSuggestion?.fix).toBe("Fix Product validation: slug is required");
       expect(customSuggestion?.check).toBe("Review Product schema requirements");
@@ -423,6 +430,7 @@ describe("ErrorRecoveryGuide", () => {
       const attributeSuggestion = suggestions.find((s) =>
         s.fix.includes("entityType field to the 'brand-reference'"),
       );
+
       expect(attributeSuggestion).toBeDefined();
       expect(attributeSuggestion?.check).toBe(
         "Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
@@ -459,6 +467,7 @@ describe("ErrorRecoveryGuide", () => {
       const permissionSuggestion = suggestions.find((s) =>
         s.fix.includes("Check your Saleor API token has the required permissions"),
       );
+
       expect(permissionSuggestion).toBeDefined();
     });
   });

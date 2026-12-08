@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+
 import type {
   OperationResilienceMetrics,
   StageResilienceMetrics,
@@ -47,6 +48,7 @@ function freezeOperationMetrics(
 
 function freezeContext(context: StageContext): StageResilienceMetrics {
   const operations = freezeOperationMetrics(context.operationMetrics);
+
   return operations ? { ...context.metrics, operations } : { ...context.metrics };
 }
 
@@ -79,6 +81,7 @@ class ResilienceTracker {
     });
 
     const frozenMetrics = freezeContext(context);
+
     this.allStageMetrics.set(stageName, frozenMetrics);
 
     return { result, metrics: frozenMetrics };
@@ -86,16 +89,19 @@ class ResilienceTracker {
 
   private getActiveContext(): StageContext | undefined {
     const context = this.storage.getStore();
+
     return context?.active ? context : undefined;
   }
 
   private recordMetric(metricName: MetricName, operationKey?: string): void {
     const context = this.getActiveContext();
+
     if (context) {
       context.metrics[metricName]++;
 
       if (operationKey) {
         const existing = context.operationMetrics.get(operationKey) ?? createEmptyMetrics();
+
         existing[metricName]++;
         context.operationMetrics.set(operationKey, existing);
       }

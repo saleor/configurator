@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { findSimilarNames, levenshteinDistance, toSlug } from "./string";
 
 describe("levenshteinDistance", () => {
@@ -50,11 +51,13 @@ describe("toSlug", () => {
 describe("findSimilarNames", () => {
   it("finds similar names within distance threshold", () => {
     const result = findSimilarNames("color", ["colour", "Color", "size"]);
+
     expect(result).toContain("colour");
   });
 
   it("excludes exact case-insensitive matches (distance 0)", () => {
     const result = findSimilarNames("color", ["Color", "colour"]);
+
     // "Color" is distance 0 (case-insensitive exact match), should be excluded
     expect(result).not.toContain("Color");
     expect(result).toContain("colour");
@@ -62,11 +65,13 @@ describe("findSimilarNames", () => {
 
   it("returns empty array when all candidates are too distant", () => {
     const result = findSimilarNames("xyz", ["abcdefgh", "mnopqrst"]);
+
     expect(result).toEqual([]);
   });
 
   it("sorts results by ascending distance", () => {
     const result = findSimilarNames("color", ["colour", "collar", "cooler"]);
+
     // "colour" is distance 1, the others are further
     expect(result[0]).toBe("colour");
   });

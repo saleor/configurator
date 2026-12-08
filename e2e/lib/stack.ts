@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+
 import { gql } from "./saleor";
 
 const COMPOSE_FILE = path.join(import.meta.dirname, "..", "compose.yml");
@@ -56,6 +57,7 @@ export function stopStack(logDir: string): void {
   );
   if (process.env.E2E_KEEP_STACK) {
     log(`E2E_KEEP_STACK is set; the stack stays up (docker compose -p ${PROJECT} down -v)`);
+
     return;
   }
   compose(["down", "--volumes", "--remove-orphans"]);
@@ -90,5 +92,6 @@ export async function createAppToken(apiUrl: string): Promise<string> {
     { permissions: shop.permissions.map((permission) => permission.code) },
     tokenCreate.token,
   );
+
   return appCreate.authToken;
 }

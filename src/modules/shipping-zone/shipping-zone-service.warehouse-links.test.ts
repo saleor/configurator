@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelOperations } from "../channel/repository";
 import type { WarehouseInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
@@ -43,6 +44,7 @@ function setup(currentZones: Record<string, string[]>) {
     channels,
     new MetadataService({ updateMetadata: vi.fn() }),
   );
+
   return { service, shippingZones, channels };
 }
 

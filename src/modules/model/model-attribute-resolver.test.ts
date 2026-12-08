@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+
 import { AttributeCache } from "../attribute/attribute-cache";
 import { ModelAttributeResolver } from "./model-attribute-resolver";
 
 describe("ModelAttributeResolver", () => {
   it("resolves dropdown, boolean, and date from cache", async () => {
     const cache = new AttributeCache();
+
     cache.populate("content", [
       {
         id: "attr-cat",
@@ -46,9 +48,11 @@ describe("ModelAttributeResolver", () => {
 
   it("throws when attribute is not in cache", async () => {
     const cache = new AttributeCache();
+
     cache.populate("content", []); // empty
 
     const resolver = new ModelAttributeResolver(cache);
+
     await expect(resolver.resolveAttributes({ Missing: "value" })).rejects.toThrow(
       /not found in attribute cache/i,
     );

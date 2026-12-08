@@ -22,6 +22,7 @@ export function flattenCategories(
       subcategories?: readonly CategoryInput[];
     };
     const flat: FlatCategory = { ...fields, ...(parent === undefined ? {} : { parent }) };
+
     return [flat, ...flattenCategories(subcategories ?? [], category.slug)];
   });
 }

@@ -12,6 +12,7 @@ export function calculateDiffStatistics(summary: DiffSummary): DiffStatistics {
   // Count by entity type
   for (const result of summary.results) {
     const current = byEntityType.get(result.entityType) || 0;
+
     byEntityType.set(result.entityType, current + 1);
   }
 
@@ -125,12 +126,15 @@ interface DeployRemoval {
  */
 export function listDeployRemovals(summary: Pick<DiffSummary, "results">): DeployRemoval[] {
   const removals: DeployRemoval[] = [];
+
   for (const result of summary.results) {
     if (result.operation !== "UPDATE") continue;
     const membersByList = new Map<string, string[]>();
+
     for (const change of result.changes ?? []) {
       if (change.kind !== "removed" || change.deployRemoves !== true) continue;
       const list = change.path.slice(0, -1).join(".");
+
       membersByList.set(list, [...(membersByList.get(list) ?? []), String(change.path.at(-1))]);
     }
     for (const [list, members] of membersByList) {
@@ -142,6 +146,7 @@ export function listDeployRemovals(summary: Pick<DiffSummary, "results">): Deplo
       });
     }
   }
+
   return removals;
 }
 

@@ -19,6 +19,7 @@ export class IntrospectDiffFormatter extends BaseDiffFormatter {
     }
 
     const lines: string[] = [];
+
     this.addHeader(lines);
     this.addIntroduction(lines);
     this.addEntitySections(lines, summary);
@@ -65,6 +66,7 @@ export class IntrospectDiffFormatter extends BaseDiffFormatter {
     results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType as EntityType);
+
     lines.push(`${icon} ${entityType}`);
     lines.push(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR));
 
@@ -161,6 +163,7 @@ export class IntrospectDiffFormatter extends BaseDiffFormatter {
 
     // Group changes by entity type for better overview
     const entityCounts = new Map<EntityType, number>();
+
     for (const result of summary.results) {
       entityCounts.set(result.entityType, (entityCounts.get(result.entityType) || 0) + 1);
     }
@@ -168,12 +171,14 @@ export class IntrospectDiffFormatter extends BaseDiffFormatter {
     lines.push(`${DIFF_ICONS.SUMMARY.CHART} Summary by type:`);
     for (const [entityType, count] of entityCounts) {
       const icon = this.getEntityIcon(entityType);
+
       lines.push(`  ${icon} ${entityType}: ${count} ${this.formatPlural(count, "change")}`);
     }
 
     lines.push("");
     lines.push(`Total changes: ${summary.totalChanges}`);
     const parts: string[] = [];
+
     if (summary.creates > 0) {
       parts.push(`${DIFF_ICONS.OPERATIONS.CREATE} ${summary.creates} new`);
     }

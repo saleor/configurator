@@ -227,6 +227,7 @@ export class StageAggregateError extends DeploymentError {
         ...this.failures.flatMap(({ entity, error }) => {
           const suggestions = ErrorRecoveryGuide.getSuggestions(error.message);
           const formattedSuggestions = ErrorRecoveryGuide.formatSuggestions(suggestions);
+
           return [
             `  • ${entity}`,
             `    Error: ${error.message}`,

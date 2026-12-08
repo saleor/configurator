@@ -18,6 +18,7 @@ export function compareAssignedAttributes(
 ): void {
   const desiredNames = new Set(desired.map(attributeName));
   const currentNames = new Set(current.map(attributeName));
+
   for (const name of desiredNames) {
     if (!currentNames.has(name)) {
       changes.record(["attributes", name], { kind: "added", current: null, desired: name });

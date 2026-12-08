@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { getPackageVersion, getSupportedSaleorMinor } from "./package-info";
 
 describe("package info", () => {

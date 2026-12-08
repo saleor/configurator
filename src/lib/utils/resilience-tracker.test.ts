@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+
 import { resilienceTracker } from "./resilience-tracker";
 
 describe("ResilienceTracker", () => {
@@ -35,6 +36,7 @@ describe("ResilienceTracker", () => {
       });
 
       const storedMetrics = resilienceTracker.getStageMetrics("stage-1");
+
       expect(storedMetrics).toEqual({
         rateLimitHits: 1,
         retryAttempts: 0,
@@ -157,6 +159,7 @@ describe("ResilienceTracker", () => {
       await resilienceTracker.runInStageContext("stage-2", async () => {});
 
       const allMetrics = resilienceTracker.getAllStageMetrics();
+
       expect(allMetrics.size).toBe(2);
       expect(allMetrics.has("stage-1")).toBe(true);
       expect(allMetrics.has("stage-2")).toBe(true);

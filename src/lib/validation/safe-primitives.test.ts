@@ -1,5 +1,7 @@
 import path from "node:path";
+
 import { describe, expect, it } from "vitest";
+
 import { safeIdentifier, safePath, safeString, safeToken, saleorUrl } from "./safe-primitives";
 
 describe("safePath", () => {
@@ -33,11 +35,13 @@ describe("safePath", () => {
 
   it("allows absolute paths inside CWD", () => {
     const inside = path.join(process.cwd(), "configs", "config.yml");
+
     expect(safePath().parse(inside)).toBe(inside);
   });
 
   it("rejects absolute paths in sibling directories sharing the CWD prefix", () => {
     const sibling = `${process.cwd()}2${path.sep}config.yml`;
+
     expect(() => safePath().parse(sibling)).toThrow();
   });
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { OperationResilienceMetrics } from "../types";
 import { formatDuration, getTopOperationResilienceHotspots } from "../utils";
 
@@ -54,6 +55,7 @@ describe("getTopOperationResilienceHotspots", () => {
 
   it("returns empty array when limit is 0", () => {
     const map = new Map([["op1", makeMetrics({ rateLimitHits: 5 })]]);
+
     expect(getTopOperationResilienceHotspots(map, 0)).toEqual([]);
   });
 
@@ -62,6 +64,7 @@ describe("getTopOperationResilienceHotspots", () => {
       ["op1", makeMetrics({ graphqlErrors: 3 })],
       ["op2", makeMetrics({ networkErrors: 2 })],
     ]);
+
     expect(getTopOperationResilienceHotspots(map)).toEqual([]);
   });
 
@@ -69,6 +72,7 @@ describe("getTopOperationResilienceHotspots", () => {
     const map = new Map([["op1", makeMetrics({ rateLimitHits: 3, retryAttempts: 2 })]]);
 
     const result = getTopOperationResilienceHotspots(map);
+
     expect(result).toHaveLength(1);
     expect(result[0].operation).toBe("op1");
     expect(result[0].throttleEvents).toBe(5);
@@ -83,6 +87,7 @@ describe("getTopOperationResilienceHotspots", () => {
     ]);
 
     const result = getTopOperationResilienceHotspots(map);
+
     expect(result).toHaveLength(3);
     expect(result[0].operation).toBe("gamma"); // 5 throttle
     expect(result[1].operation).toBe("alpha"); // 3 throttle, 8 total, alpha
@@ -97,6 +102,7 @@ describe("getTopOperationResilienceHotspots", () => {
     ]);
 
     const result = getTopOperationResilienceHotspots(map, 2);
+
     expect(result).toHaveLength(2);
     expect(result[0].operation).toBe("op1");
     expect(result[1].operation).toBe("op2");

@@ -27,10 +27,13 @@ export class MetricsCollector {
 
     try {
       const { result, metrics } = await resilienceTracker.runInStageContext(name, fn);
+
       this.stageResilience.set(name, metrics);
+
       return result;
     } finally {
       const duration = Date.now() - startTime;
+
       this.stageDurations.set(name, duration);
     }
   }
@@ -115,6 +118,7 @@ export class MetricsCollector {
    */
   complete(): DeploymentMetrics {
     this.endTime = new Date();
+
     return this.getMetrics();
   }
 

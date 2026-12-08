@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
+
 import { z } from "zod";
+
 import type { CommandConfig } from "../cli/command";
 import { confirmAction, promptForMissingArgs, selectOption } from "../cli/command";
 import { cliConsole } from "../cli/console";
@@ -67,6 +69,7 @@ async function runFirstTimeSetup(configPath: string): Promise<void> {
 
   if (!shouldContinue) {
     cliConsole.info("\n👋 No problem! Run 'configurator start' again when you're ready.");
+
     return;
   }
 
@@ -101,6 +104,7 @@ async function executeCommand(commandName: string, configPath: string): Promise<
 
     const program = new Command();
     const command = createCommand(targetCommand as CommandConfig<typeof targetCommand.schema>);
+
     program.addCommand(command);
 
     // For commands that need URL and token, prompt for them interactively

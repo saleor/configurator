@@ -2,6 +2,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
 import { parseRecipeYaml } from "../src/modules/recipe/recipe-repository";
 import {
   type RecipeManifest,
@@ -25,7 +26,9 @@ function generateManifest(): void {
       generatedAt: new Date().toISOString(),
       recipes: [],
     };
+
     writeFileSync(MANIFEST_PATH, JSON.stringify(emptyManifest, null, 2));
+
     return;
   }
 
@@ -33,6 +36,7 @@ function generateManifest(): void {
 
   for (const file of files) {
     const filePath = path.join(RECIPES_DIR, file);
+
     console.log(`  Processing: ${file}`);
 
     try {
@@ -40,6 +44,7 @@ function generateManifest(): void {
       const parsed = parseRecipeYaml(content, filePath);
 
       const metadataResult = recipeMetadataSchema.safeParse(parsed.metadata);
+
       if (!metadataResult.success) {
         console.error(`  ❌ Invalid metadata in ${file}:`);
         for (const issue of metadataResult.error.issues) {
@@ -51,6 +56,7 @@ function generateManifest(): void {
       const metadata = metadataResult.data;
 
       const expectedName = path.basename(file, path.extname(file));
+
       if (metadata.name !== expectedName) {
         console.error(`  ❌ Metadata name "${metadata.name}" does not match filename "${file}"`);
         process.exit(1);

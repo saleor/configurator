@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache, type CachedAttribute } from "../attribute/attribute-cache";
 import type { CustomerTypeInput } from "../config/schema/schema";
 import { CustomerTypeService } from "./customer-type-service";
@@ -40,7 +41,9 @@ function createOperations(overrides: Partial<CustomerTypeOperations> = {}) {
 
 function createCacheWithCustomerAttribute() {
   const cache = new AttributeCache();
+
   cache.populate("customer", [cachedAttribute]);
+
   return cache;
 }
 
@@ -158,6 +161,7 @@ describe("CustomerTypeService", () => {
 
     it("fails when an attribute lives in another section", async () => {
       const cache = new AttributeCache();
+
       cache.populate("content", [cachedAttribute]);
       const service = new CustomerTypeService(createOperations());
 

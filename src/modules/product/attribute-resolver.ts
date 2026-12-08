@@ -25,8 +25,10 @@ const ATTRIBUTE_INPUT_TYPES = {
   FILE: "FILE",
 } as const;
 
-// Types
-// GraphQL AttributeValueInput payload union (subset we use)
+/*
+ * Types
+ * GraphQL AttributeValueInput payload union (subset we use)
+ */
 type AttributeValueInputPayload =
   | { id: string; plainText: string }
   | { id: string; dropdown: { id?: string; externalReference?: string; value?: string } }
@@ -68,6 +70,7 @@ class PlainTextAttributeHandler extends AttributeHandler {
   handle(value: string | string[], context: AttributeHandlerContext): AttributeValueInputPayload {
     const vals = this.normalizeToArray(value);
     const first = vals[0] ?? "";
+
     return { id: context.attribute.id, plainText: first };
   }
 }
@@ -80,6 +83,7 @@ class NumericAttributeHandler extends AttributeHandler {
   handle(value: string | string[], context: AttributeHandlerContext): AttributeValueInputPayload {
     const vals = this.normalizeToArray(value);
     const first = vals[0] ?? "";
+
     // Saleor expects numeric as string
     return { id: context.attribute.id, numeric: String(first) };
   }
@@ -96,10 +100,12 @@ class BooleanAttributeHandler extends AttributeHandler {
     const truthy = ["true", "1", "yes", "y"]; // accept common forms
     const falsy = ["false", "0", "no", "n"];
     let boolValue: boolean | undefined;
+
     if (truthy.includes(first)) boolValue = true;
     if (falsy.includes(first)) boolValue = false;
     // Default: non-empty treated as true
     if (boolValue === undefined) boolValue = first.length > 0;
+
     return { id: context.attribute.id, boolean: boolValue };
   }
 }
@@ -112,6 +118,7 @@ class DateAttributeHandler extends AttributeHandler {
   handle(value: string | string[], context: AttributeHandlerContext): AttributeValueInputPayload {
     const vals = this.normalizeToArray(value);
     const first = vals[0] ?? "";
+
     // Expect ISO date (YYYY-MM-DD)
     return { id: context.attribute.id, date: first };
   }
@@ -125,6 +132,7 @@ class DateTimeAttributeHandler extends AttributeHandler {
   handle(value: string | string[], context: AttributeHandlerContext): AttributeValueInputPayload {
     const vals = this.normalizeToArray(value);
     const first = vals[0] ?? "";
+
     // Expect ISO datetime
     return { id: context.attribute.id, dateTime: first };
   }
@@ -141,6 +149,7 @@ class RichTextAttributeHandler extends AttributeHandler {
     // Use provided JSON if it looks like JSON, otherwise wrap as simple EditorJS paragraph
     let jsonString = first;
     const trimmed = first.trim();
+
     if (!(trimmed.startsWith("{") && trimmed.endsWith("}"))) {
       jsonString = JSON.stringify({
         time: Date.now(),
@@ -154,6 +163,7 @@ class RichTextAttributeHandler extends AttributeHandler {
         version: "2.24.3",
       });
     }
+
     return { id: context.attribute.id, richText: jsonString };
   }
 }
@@ -166,6 +176,7 @@ class FileAttributeHandler extends AttributeHandler {
   handle(value: string | string[], context: AttributeHandlerContext): AttributeValueInputPayload {
     const vals = this.normalizeToArray(value);
     const first = vals[0] ?? "";
+
     // Expect URL; contentType optional / not provided here
     return { id: context.attribute.id, file: first };
   }
@@ -188,11 +199,13 @@ class DropdownAttributeHandler extends AttributeHandler {
     const valueNames = this.normalizeToArray(value);
     const resolved = valueNames.map((valueName) => {
       const choice = this.findChoice(valueName, context.attribute);
+
       if (choice) return { id: choice.node.id };
       // Fall back to create/resolve by value if not found
       logger.warn(
         `Choice "${valueName}" not found for attribute "${context.attributeName}", will use value-based resolution`,
       );
+
       return { value: valueName };
     });
 
@@ -236,12 +249,14 @@ class ReferenceAttributeHandler extends AttributeHandler {
 
     for (const valueName of valueNames) {
       const resolvedId = await this.resolveReference(valueName, context);
+
       if (resolvedId) {
         resolvedValues.push(resolvedId);
       }
     }
 
     if (resolvedValues.length === 0) return null;
+
     return { id: context.attribute.id, references: resolvedValues };
   }
 
@@ -254,18 +269,22 @@ class ReferenceAttributeHandler extends AttributeHandler {
     try {
       if (entityType === "PRODUCT") {
         const referencedProduct = await context.repository.getProductByName(valueName);
+
         if (referencedProduct) return referencedProduct.id;
       } else if (entityType === "PRODUCT_VARIANT") {
         const variant = await context.repository.getProductVariantBySku(valueName);
+
         if (variant) return variant.id;
       } else if (entityType === "PAGE") {
         if (context.refs?.getPageBySlug) {
           const page = await context.refs.getPageBySlug(valueName);
+
           if (page) return page.id;
         }
       } else {
         // Fallback: try product by name
         const referencedProduct = await context.repository.getProductByName(valueName);
+
         if (referencedProduct) return referencedProduct.id;
       }
     } catch (e) {
@@ -282,6 +301,7 @@ class ReferenceAttributeHandler extends AttributeHandler {
     logger.warn(
       `Referenced entity "${valueName}" not found for attribute "${context.attributeName}"`,
     );
+
     return null;
   }
 }
@@ -322,6 +342,7 @@ export class AttributeResolver {
 
     for (const [attributeName, attributeValue] of Object.entries(attributes)) {
       const resolved = await this.resolveAttribute(attributeName, attributeValue);
+
       if (resolved) {
         resolvedAttributes.push(resolved);
       }
@@ -346,8 +367,10 @@ export class AttributeResolver {
       // Find appropriate handler
 
       const handler = this.findHandler(attribute.inputType);
+
       if (!handler) {
         logger.warn(`Unsupported attribute input type: ${attribute.inputType}`);
+
         return null;
       }
 
@@ -360,6 +383,7 @@ export class AttributeResolver {
       };
 
       const payload = await handler.handle(attributeValue, context);
+
       return payload;
     } catch (error) {
       if (isTransientError(error)) {
@@ -372,6 +396,7 @@ export class AttributeResolver {
 
   private fetchAttribute(attributeName: string): ResolverAttribute {
     const cached = this.refs?.getAttributeByNameFromCache?.(attributeName);
+
     if (cached) return cached;
 
     throw new Error(

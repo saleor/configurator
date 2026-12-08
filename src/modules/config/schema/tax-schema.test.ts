@@ -7,6 +7,7 @@ describe("Tax Schema Validation", () => {
     // Extract the tax class schema from the main config schema for testing
     const getConfigSchema = async () => {
       const module = await import("./schema.js");
+
       return module.configSchema;
     };
 
@@ -144,6 +145,7 @@ describe("Tax Schema Validation", () => {
   describe("TaxConfigurationInput in Channel", () => {
     const getConfigSchema = async () => {
       const module = await import("./schema.js");
+
       return module.configSchema;
     };
 
@@ -235,6 +237,7 @@ describe("Tax Schema Validation", () => {
   describe("Product with Tax Class Reference", () => {
     const getConfigSchema = async () => {
       const module = await import("./schema.js");
+
       return module.configSchema;
     };
 
@@ -289,6 +292,7 @@ describe("Tax Schema Validation", () => {
   describe("ProductType with Tax Class Reference", () => {
     const getConfigSchema = async () => {
       const module = await import("./schema.js");
+
       return module.configSchema;
     };
 
@@ -327,6 +331,7 @@ describe("Tax Schema Validation", () => {
   describe("Complete Configuration with Tax Classes", () => {
     const getConfigSchema = async () => {
       const module = await import("./schema.js");
+
       return module.configSchema;
     };
 

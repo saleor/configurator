@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { globalLogCollector } from "../../lib/json-log-collector";
 import { logger } from "../../lib/logger";
 import { checkConfiguration } from "./check-configuration";
@@ -144,6 +145,7 @@ describe("ConfigurationService", () => {
     it("should include the version mismatch warning in JSON logs when --json is used", async () => {
       const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
       const originalArgv = process.argv;
+
       process.argv = ["node", "configurator", "diff", "--json"];
       globalLogCollector.reset();
 
@@ -203,6 +205,7 @@ describe("ConfigurationService", () => {
 
       const repository = new MockRepository(mockRawConfig);
       const storage = createMockStorage();
+
       storage.save.mockRejectedValue(new Error("Save failed"));
 
       const service = new ConfigurationService(repository, storage);
@@ -514,6 +517,7 @@ describe("ConfigurationService", () => {
 
       const service = new ConfigurationService(new MockRepository(rawConfig), createMockStorage());
       const result = await service.retrieveWithoutSaving();
+
       // PRODUCT_TYPE attributes now live under productAttributes section
       expect(result.productAttributes).toBeDefined();
       expect(result.productAttributes).toHaveLength(2);
@@ -523,6 +527,7 @@ describe("ConfigurationService", () => {
       expect(result.productAttributes?.[1]).not.toHaveProperty("values");
       // Product type attributes should become references
       const ptAttrs = result.productTypes?.[0]?.productAttributes as unknown[];
+
       expect(ptAttrs).toBeDefined();
       expect(ptAttrs?.length).toBe(2);
       expect(
@@ -651,6 +656,7 @@ describe("ConfigurationService", () => {
 
       expect(result.productTypes).toHaveLength(1);
       const productType = result.productTypes?.[0];
+
       expect(productType?.variantAttributes).toHaveLength(1);
 
       // Note: mapConfig converts variant attributes to reference format with 'attribute' property
@@ -659,6 +665,7 @@ describe("ConfigurationService", () => {
         variantSelection?: boolean;
         name?: string;
       };
+
       // Should include variantSelection: true (attribute is in reference format)
       expect(variantAttr?.attribute).toBe("Color");
       expect(variantAttr?.variantSelection).toBe(true);
@@ -693,6 +700,7 @@ describe("ConfigurationService", () => {
 
       expect(result.productTypes).toHaveLength(1);
       const productType = result.productTypes?.[0];
+
       expect(productType?.variantAttributes).toHaveLength(1);
 
       // Note: mapConfig converts variant attributes to reference format with 'attribute' property
@@ -701,6 +709,7 @@ describe("ConfigurationService", () => {
         variantSelection?: boolean;
         name?: string;
       };
+
       // Should NOT include variantSelection when false (omitted for cleaner YAML)
       expect(variantAttr?.attribute).toBe("Format");
       expect(variantAttr?.variantSelection).toBeUndefined();
@@ -755,6 +764,7 @@ describe("ConfigurationService", () => {
 
       expect(result.productTypes).toHaveLength(1);
       const productType = result.productTypes?.[0];
+
       expect(productType?.variantAttributes).toHaveLength(3);
 
       // Note: mapConfig converts variant attributes to reference format with 'attribute' property
@@ -766,16 +776,19 @@ describe("ConfigurationService", () => {
 
       // Color should have variantSelection: true (reference format)
       const colorAttr = variantAttrs?.find((a) => a.attribute === "Color" || a.name === "Color");
+
       expect(colorAttr?.variantSelection).toBe(true);
 
       // Size should have variantSelection: true
       const sizeAttr = variantAttrs?.find((a) => a.attribute === "Size" || a.name === "Size");
+
       expect(sizeAttr?.variantSelection).toBe(true);
 
       // Material should NOT have variantSelection (false is omitted)
       const materialAttr = variantAttrs?.find(
         (a) => a.attribute === "Material" || a.name === "Material",
       );
+
       expect(materialAttr?.variantSelection).toBeUndefined();
     });
 
@@ -799,6 +812,7 @@ describe("ConfigurationService", () => {
       expect(() => service.mapConfig(rawConfig)).not.toThrow();
 
       const result = service.mapConfig(rawConfig);
+
       expect(result.productTypes).toHaveLength(1);
       // variantAttributes should be an empty array when assignedVariantAttributes is null
       expect(result.productTypes?.[0]?.variantAttributes).toEqual([]);
@@ -1333,6 +1347,7 @@ describe("ConfigurationService", () => {
       const result = service.mapConfig(rawConfig);
 
       const channelListing = result.products?.[0]?.channelListings?.[0];
+
       expect(channelListing).toEqual(
         expect.objectContaining({
           isAvailableForPurchase: true,
@@ -1388,6 +1403,7 @@ describe("ConfigurationService", () => {
       const result = service.mapConfig(rawConfig);
 
       const channelListing = result.products?.[0]?.channelListings?.[0];
+
       // Should not throw, fields should be undefined
       expect(channelListing?.isAvailableForPurchase).toBeUndefined();
       expect(channelListing?.availableForPurchaseAt).toBeUndefined();
@@ -1709,6 +1725,7 @@ describe("ConfigurationService", () => {
 
       expect(result.pageTypes).toHaveLength(1);
       const pageType = result.pageTypes?.[0] as { name: string; attributes: unknown[] };
+
       expect(pageType.attributes).toHaveLength(1);
     });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { CustomerTypeInput } from "../../../modules/config/schema/schema";
 import { customerTypeComparator } from "./customer-type-comparator";
 

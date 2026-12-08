@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { referenceEntityTypeSchema } from "./attribute.schema";
 
 // Shared value schema for dropdown/multiselect/swatch attributes
@@ -6,12 +7,14 @@ const attributeValueSchema = z.object({
   name: z.string().min(1, "Attribute value name is required"),
 });
 
-// ============================================================================
-// SHARED GLOBAL ATTRIBUTE SCHEMA
-// productAttributes, contentAttributes and customerAttributes share the same
-// structure. The section they appear in determines their Saleor API type
-// (PRODUCT_TYPE vs PAGE_TYPE vs CUSTOMER_TYPE).
-// ============================================================================
+/*
+ * ============================================================================
+ * SHARED GLOBAL ATTRIBUTE SCHEMA
+ * productAttributes, contentAttributes and customerAttributes share the same
+ * structure. The section they appear in determines their Saleor API type
+ * (PRODUCT_TYPE vs PAGE_TYPE vs CUSTOMER_TYPE).
+ * ============================================================================
+ */
 
 const baseGlobalAttributeSchema = z.object({
   name: z.string().min(1, "Attribute name is required"),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { StageNames } from "../../lib/utils/bulk-operation-constants";
 import { AttributeCache } from "../../modules/attribute/attribute-cache";
 import type { DiffOperation, DiffResult, EntityType } from "../diff/types";
@@ -144,6 +145,7 @@ describe("Dependency-Aware Stage Skipping", () => {
 
     it("should skip when diff is empty", () => {
       const context = createMockContext([]);
+
       expect(attributesStage.skip?.(context)).toBe(true);
     });
   });
@@ -151,7 +153,9 @@ describe("Dependency-Aware Stage Skipping", () => {
   describe("Page and model type stages", () => {
     const stageNamed = (name: string) => {
       const stage = getAllStages().find((candidate) => candidate.name === name);
+
       if (!stage) throw new Error(`No stage named ${name}`);
+
       return stage;
     };
     const pageTypesStage = stageNamed(StageNames.PAGE_TYPES);

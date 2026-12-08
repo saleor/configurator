@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelService } from "../channel/channel-service";
 import type { CollectionInput } from "../config/schema/schema";
 import type { ProductService } from "../product/product-service";
@@ -48,6 +49,7 @@ describe("CollectionService", () => {
   describe("unresolved references", () => {
     const createService = (existingProducts: string[], existingChannels: string[]) => {
       const operations = createMockOperations();
+
       operations.createCollection.mockResolvedValue({ ...mockCollection, id: "new-col" });
       const productService = {
         getProductBySlug: vi.fn(async (slug: string) =>
@@ -59,6 +61,7 @@ describe("CollectionService", () => {
           existingChannels.includes(slug) ? { id: `id-${slug}`, slug } : null,
         ),
       } as unknown as ChannelService;
+
       return {
         operations,
         service: new CollectionService(operations, productService, channelService),
@@ -125,6 +128,7 @@ describe("CollectionService", () => {
 
     it("should accept valid collection input", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
         getProductBySlug: vi.fn().mockResolvedValue({ id: "p1", slug: "product-1" }),
@@ -135,6 +139,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       const result = await service.createCollection(mockCollectionInput);
+
       expect(result).toBeDefined();
       expect(mockOperations.createCollection).toHaveBeenCalled();
     });
@@ -143,6 +148,7 @@ describe("CollectionService", () => {
   describe("getOrCreateCollection", () => {
     it("should not create a collection that already exists", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getCollectionBySlug.mockResolvedValue(mockCollection); // Mock the direct lookup
       mockOperations.updateCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
@@ -162,6 +168,7 @@ describe("CollectionService", () => {
 
     it("should create a new collection when it doesn't exist", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getCollectionBySlug.mockResolvedValue(null); // Collection doesn't exist
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
@@ -207,6 +214,7 @@ describe("CollectionService", () => {
       ];
 
       const mockOperations = createMockOperations();
+
       mockOperations.getCollections.mockResolvedValue([]);
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
@@ -228,6 +236,7 @@ describe("CollectionService", () => {
     it("should handle collections without channel listings", async () => {
       const inputWithoutChannels = { ...mockCollectionInput, channelListings: undefined };
       const mockOperations = createMockOperations();
+
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
         getProductBySlug: vi.fn().mockResolvedValue({ id: "p1", slug: "product-1" }),
@@ -238,6 +247,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       const result = await service.createCollection(inputWithoutChannels);
+
       expect(result).toBeDefined();
       expect(mockOperations.createCollection).toHaveBeenCalled();
     });
@@ -255,6 +265,7 @@ describe("CollectionService", () => {
         ],
       };
       const mockOperations = createMockOperations();
+
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
         getProductBySlug: vi.fn().mockResolvedValue({ id: "p1", slug: "product-1" }),
@@ -265,6 +276,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       const result = await service.createCollection(inputWithMultipleChannels);
+
       expect(result).toBeDefined();
       expect(mockOperations.createCollection).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -282,6 +294,7 @@ describe("CollectionService", () => {
     it("should handle collections without products", async () => {
       const inputWithoutProducts = { ...mockCollectionInput, products: undefined };
       const mockOperations = createMockOperations();
+
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
         getProductBySlug: vi.fn().mockResolvedValue({ id: "p1", slug: "product-1" }),
@@ -292,12 +305,14 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       const result = await service.createCollection(inputWithoutProducts);
+
       expect(result).toBeDefined();
       expect(mockOperations.createCollection).toHaveBeenCalled();
     });
 
     it("should handle collections with product assignments", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createCollection.mockResolvedValue(mockCollection);
       const mockProductService = {
         getProductBySlug: vi.fn().mockResolvedValue({ id: "p1", slug: "product-1" }),
@@ -308,6 +323,7 @@ describe("CollectionService", () => {
       const service = new CollectionService(mockOperations, mockProductService, mockChannelService);
 
       const result = await service.createCollection(mockCollectionInput);
+
       expect(result).toBeDefined();
       expect(mockOperations.createCollection).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -324,6 +340,7 @@ describe("CollectionService", () => {
   describe("error handling", () => {
     it("should throw CollectionOperationError on create failure", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getCollections.mockResolvedValue([]);
       mockOperations.createCollection.mockRejectedValue(new Error("API Error"));
       const mockProductService = {
@@ -341,6 +358,7 @@ describe("CollectionService", () => {
 
     it("should throw CollectionOperationError on update failure", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getCollections.mockResolvedValue([]);
       mockOperations.updateCollection.mockRejectedValue(new Error("API Error"));
       const mockProductService = {

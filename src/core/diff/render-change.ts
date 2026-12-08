@@ -20,6 +20,7 @@ interface RenderedChange {
  */
 function renderChange(change: DiffChange, direction: DiffDirection): RenderedChange {
   const label = changeLabel(change);
+
   switch (change.kind) {
     case "added":
       return { label, summary: withMemberValue("added", change.desiredValue, change) };
@@ -43,6 +44,7 @@ function renderChange(change: DiffChange, direction: DiffDirection): RenderedCha
 /** The change as one plain line, e.g. `metadata.erpid: (not set) → "41"`. */
 export function describeChange(change: DiffChange, direction: DiffDirection): string {
   const { label, summary } = renderChange(change, direction);
+
   return `${label}: ${summary}`;
 }
 
@@ -55,6 +57,7 @@ function formatValue(value: unknown): string {
   if (typeof value === "string") return `"${value}"`;
   if (Array.isArray(value)) return `[${value.map(formatValue).join(", ")}]`;
   if (typeof value === "object") return JSON.stringify(value);
+
   return String(value);
 }
 
@@ -62,6 +65,7 @@ function formatValue(value: unknown): string {
 function withMemberValue(word: string, value: unknown, change: DiffChange): string {
   const isScalar = value !== null && value !== undefined && typeof value !== "object";
   const key = change.path.at(-1);
+
   return isScalar && String(value) !== key ? `${word} (${formatValue(value)})` : word;
 }
 
@@ -74,18 +78,22 @@ export function renderChanges(
   direction: DiffDirection,
 ): readonly RenderedChange[] {
   const membersByParent = new Map<string, DiffChange[]>();
+
   for (const change of changes) {
     if (isMemberChange(change)) {
       const parent = parentLabel(change);
+
       membersByParent.set(parent, [...(membersByParent.get(parent) ?? []), change]);
     }
   }
 
   const rendered: RenderedChange[] = [];
   const folded = new Set<string>();
+
   for (const change of changes) {
     const parent = isMemberChange(change) ? parentLabel(change) : undefined;
     const siblings = parent === undefined ? undefined : membersByParent.get(parent);
+
     if (parent === undefined || !siblings || siblings.length < 2) {
       rendered.push(renderChange(change, direction));
       continue;
@@ -106,6 +114,7 @@ export function renderChanges(
       ["added", keys("added")],
       [direction === "deploy" ? "only in Saleor" : "removed", keys("removed")],
     ] as const;
+
     rendered.push({
       label: parent,
       summary: groups
@@ -114,6 +123,7 @@ export function renderChanges(
         .join("; "),
     });
   }
+
   return rendered;
 }
 

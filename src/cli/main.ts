@@ -2,11 +2,10 @@
 
 // Loads .env before anything reads the environment. The engine (src/engine.ts) does not.
 import "dotenv/config";
-import { config as loadDotenv } from "dotenv";
-
-loadDotenv({ path: ".env.local", override: false });
 
 import { Command, type CommanderError } from "@commander-js/extra-typings";
+import { config as loadDotenv } from "dotenv";
+
 import { commands, subcommandCreators } from "../commands/index.js";
 import { isCiOutputMode } from "../lib/ci-mode";
 import { BaseError } from "../lib/errors/shared";
@@ -15,6 +14,8 @@ import { getPackageVersion } from "../lib/package-info";
 import { COMMAND_NAME } from "../meta";
 import { type CommandConfig, createCommand } from "./command";
 import { cliConsole, textStyle } from "./console";
+
+loadDotenv({ path: ".env.local", override: false });
 
 export type CommandOption = {
   flags: string;
@@ -32,6 +33,7 @@ function registerCommands(program: Command): void {
   // Register commands using CommandConfig pattern
   for (const commandConfig of commands) {
     const command = createCommand(commandConfig as CommandConfig<typeof commandConfig.schema>);
+
     program.addCommand(command);
   }
 
