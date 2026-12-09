@@ -1,3 +1,5 @@
+import { ErrorRecoveryGuide } from "./recovery-guide";
+
 function formatGenericErrorMessage(message: string | undefined, error: string): string {
   if (!message) {
     return error;
@@ -34,8 +36,6 @@ export abstract class BaseError extends Error {
       return this.recoverySuggestions;
     }
 
-    // oxlint-disable-next-line typescript/no-require-imports -- recovery-guide imports this module
-    const { ErrorRecoveryGuide } = require("./recovery-guide");
     const suggestions = ErrorRecoveryGuide.getSuggestions(this.message);
 
     return ErrorRecoveryGuide.formatSuggestions(suggestions);

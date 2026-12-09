@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { cliConsole } from "../../../cli/console";
-import type { DiffSummary } from "../../diff";
-import { DeploymentSummaryReport } from "../summary";
-import type { DeploymentMetrics } from "../types";
+import type { DeploymentMetrics } from "../../core/deployment/types";
+import type { DiffSummary } from "../../core/diff";
+import { cliConsole } from "../console";
+import { DeploymentSummaryReport } from "./deployment-summary";
 
-vi.mock("../../../cli/console", () => ({
+vi.mock("../console", () => ({
   cliConsole: {
     box: vi.fn(),
   },

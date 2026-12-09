@@ -36,7 +36,6 @@ describe("DiffService - Introspect Functionality", () => {
 
       const result = await diffService.diffForIntrospectWithFormatting({
         format: "table",
-        quiet: true,
         includeSections: ["shop"],
         excludeSections: [],
       });
@@ -60,7 +59,6 @@ describe("DiffService - Introspect Functionality", () => {
 
       const result = await diffService.diffForIntrospectWithFormatting({
         format: "json",
-        quiet: true,
       });
 
       expect(result).toEqual({
@@ -82,7 +80,6 @@ describe("DiffService - Introspect Functionality", () => {
 
       const result = await diffService.diffForIntrospectWithFormatting({
         format: "table",
-        quiet: true,
       });
 
       expect(result).toEqual({
@@ -106,7 +103,6 @@ describe("DiffService - Introspect Functionality", () => {
 
       await diffService.diffForIntrospectWithFormatting({
         format: "table",
-        quiet: true,
         includeSections: ["shop", "channels"],
         excludeSections: ["products"],
       });

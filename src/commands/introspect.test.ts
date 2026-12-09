@@ -22,7 +22,7 @@ vi.mock("../cli/console", () => ({
   },
 }));
 
-vi.mock("../core/configurator", () => ({
+vi.mock("../cli/configurator", () => ({
   createConfigurator: vi.fn(),
 }));
 

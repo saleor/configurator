@@ -7,9 +7,9 @@ import { stringify } from "yaml";
 import { z } from "zod";
 
 import { baseCommandArgsSchema, confirmAction } from "../cli/command";
+import { createConfigurator } from "../cli/configurator";
 import { cliConsole, Console } from "../cli/console";
-import { SilentProgressReporter, startSpinner } from "../cli/progress";
-import { createConfigurator } from "../core/configurator";
+import { OraProgressReporter, startSpinner } from "../cli/progress";
 import { getAllStages, ProgressIndicator } from "../core/deployment";
 import { executeEnhancedDeployment } from "../core/deployment/enhanced-pipeline";
 import {
@@ -19,6 +19,7 @@ import {
 } from "../core/deployment/results";
 import { countAppliedChanges, type DiffSummary } from "../core/diff";
 import { DeployDiffFormatter } from "../core/diff/formatters";
+import { SilentProgressReporter } from "../core/progress-reporter";
 import { runPreflightValidation } from "../core/validation/preflight";
 import { isNonInteractiveEnvironment } from "../lib/ci-mode";
 import { ZodValidationError } from "../lib/errors/zod";
@@ -231,7 +232,7 @@ async function deployRecipeConfig(
       attributeCache: new AttributeCache(),
       config,
     },
-    args.json ? new ProgressIndicator(new SilentProgressReporter()) : undefined,
+    new ProgressIndicator(args.json ? new SilentProgressReporter() : new OraProgressReporter()),
   );
 
   if (abortError !== undefined) throw abortError;

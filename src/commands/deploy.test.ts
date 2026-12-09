@@ -4,8 +4,9 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 
+import * as configuratorModule from "../cli/configurator";
 import { cliConsole } from "../cli/console";
-import * as configuratorModule from "../core/configurator";
+import * as summaryModule from "../cli/reporters/deployment-summary";
 import * as deploymentModule from "../core/deployment";
 import { NetworkDeploymentError } from "../core/deployment/errors";
 import { ConfigurationValidationError } from "../core/errors/configuration-errors";
@@ -24,6 +25,7 @@ vi.mock("../core/deployment/report-storage", () => ({
 }));
 
 vi.mock("../cli/console");
+vi.mock("../cli/reporters/deployment-summary");
 vi.mock("../cli/command", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../cli/command")>();
 
@@ -210,8 +212,8 @@ describe("Deploy Command", () => {
     }));
 
     vi.spyOn(deploymentModule, "getAllStages").mockReturnValue([]);
-    vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
-      createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
+    vi.spyOn(summaryModule, "DeploymentSummaryReport").mockImplementation(() =>
+      createPartialMock<InstanceType<typeof summaryModule.DeploymentSummaryReport>>({
         display: vi.fn(),
       }),
     );
@@ -603,8 +605,8 @@ describe("Deploy Command", () => {
     it("outputs a result envelope after a successful deployment", async () => {
       const display = vi.fn();
 
-      vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
-        createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
+      vi.spyOn(summaryModule, "DeploymentSummaryReport").mockImplementation(() =>
+        createPartialMock<InstanceType<typeof summaryModule.DeploymentSummaryReport>>({
           display,
         }),
       );
@@ -644,8 +646,8 @@ describe("Deploy Command", () => {
     it("writes the result envelope in text mode without printing JSON", async () => {
       const jsonFile = join(dir, "result.json");
 
-      vi.spyOn(deploymentModule, "DeploymentSummaryReport").mockImplementation(() =>
-        createPartialMock<InstanceType<typeof deploymentModule.DeploymentSummaryReport>>({
+      vi.spyOn(summaryModule, "DeploymentSummaryReport").mockImplementation(() =>
+        createPartialMock<InstanceType<typeof summaryModule.DeploymentSummaryReport>>({
           display: vi.fn(),
         }),
       );

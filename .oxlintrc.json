@@ -198,6 +198,45 @@
       "rules": { "import/no-default-export": "off" }
     },
     {
+      // The library (src/index.ts, src/engine.ts) and everything it runs never print, prompt or
+      // read argv: that is Configurator's own CLI, in src/cli and src/commands.
+      "files": [
+        "src/core/**/*.ts",
+        "src/lib/**/*.ts",
+        "src/modules/**/*.ts",
+        "src/index.ts",
+        "src/engine.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/__tests__/**"],
+                "message": "Tests related code cannot be imported into application code"
+              },
+              {
+                "group": ["**/cli/*", "**/commands/*"],
+                "message": "The engine stays independent of Configurator's CLI; take what it needs as a parameter."
+              },
+              {
+                "group": [
+                  "ora",
+                  "@inquirer/*",
+                  "commander",
+                  "@commander-js/*",
+                  "dotenv",
+                  "dotenv/*"
+                ],
+                "message": "Terminal and argument handling belong to Configurator's CLI (src/cli, src/commands)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test-utils.ts", "**/__tests__/**/*.ts"],
       "rules": { "no-restricted-imports": "off" }
     },

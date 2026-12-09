@@ -1,12 +1,19 @@
-import type { DeployCommandArgs } from "../../commands/deploy";
 import type { AttributeCache } from "../../modules/attribute/attribute-cache";
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 import type { SaleorConfigurator } from "../configurator";
 import type { DiffSummary } from "../diff";
 
+/**
+ * The deploy options the stages read. Configurator's deploy command passes its own
+ * arguments, which include them.
+ */
+interface DeploymentArgs {
+  readonly skipMedia?: boolean;
+}
+
 export interface DeploymentContext {
   readonly configurator: SaleorConfigurator;
-  readonly args: DeployCommandArgs;
+  readonly args: DeploymentArgs;
   readonly summary: DiffSummary;
   readonly startTime: Date;
   readonly attributeCache: AttributeCache;

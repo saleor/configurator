@@ -160,8 +160,6 @@ export interface ParsedSelectiveOptions {
 export interface IntrospectDiffOptions {
   /** Output format for the diff */
   readonly format?: "table" | "json" | "yaml";
-  /** Whether to suppress output messages */
-  readonly quiet?: boolean;
   /** Sections to include (empty array means include all) */
   readonly includeSections?: readonly ConfigurationSection[];
   /** Sections to exclude */
@@ -176,7 +174,7 @@ export interface IntrospectDiffOptions {
 export interface IntrospectDiffResult {
   /** Summary of the diff operation */
   readonly summary: DiffSummary;
-  /** Formatted output string (if not in quiet mode) */
+  /** The diff formatted as requested, when there is something to show */
   readonly formattedOutput?: string;
 }
 
