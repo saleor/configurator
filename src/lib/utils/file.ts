@@ -6,6 +6,7 @@
  */
 
 import * as fs from "node:fs";
+
 import { BaseError } from "../errors/shared";
 import { logger } from "../logger";
 
@@ -46,6 +47,7 @@ export function createBackupPath(originalPath: string): string {
   const parts = originalPath.split(".");
   const extension = parts.pop();
   const baseName = parts.join(".");
+
   return `${baseName}.backup.${timestamp}.${extension}`;
 }
 
@@ -61,10 +63,13 @@ export async function createBackup(filePath: string): Promise<string | null> {
     }
 
     const backupPath = createBackupPath(filePath);
+
     await fs.promises.copyFile(filePath, backupPath);
+
     return backupPath;
   } catch (error) {
     logger.warn(`Failed to create backup of ${filePath}`, { error });
+
     return null;
   }
 }
@@ -93,7 +98,9 @@ export async function readFile(filePath: string): Promise<string> {
     return await fs.promises.readFile(filePath, "utf-8");
   } catch (error) {
     throw new FileNotReadableError(
-      `Failed to read file ${filePath}: ${error instanceof Error ? error.message : "Unknown error"}`
+      `Failed to read file ${filePath}: ${
+        error instanceof Error ? error.message : "Unknown error"
+      }`,
     );
   }
 }
@@ -110,7 +117,7 @@ export async function writeFile(filePath: string, content: string): Promise<void
     throw new FileNotWritableError(
       `Failed to write file ${filePath}: ${
         error instanceof Error ? error.message : "Unknown error"
-      }`
+      }`,
     );
   }
 }

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { RetryConfig } from "../utils/bulk-operation-constants";
 import {
   hasExtensionCode,
@@ -116,31 +117,37 @@ describe("GraphQL Client Type Guards", () => {
   describe("hasGraphQLRateLimitError", () => {
     it("detects 'too many requests' message (case insensitive)", () => {
       const error = { graphQLErrors: [{ message: "Too Many Requests" }] };
+
       expect(hasGraphQLRateLimitError(error)).toBe(true);
     });
 
     it("detects lowercase 'too many requests' message", () => {
       const error = { graphQLErrors: [{ message: "Error: too many requests from IP" }] };
+
       expect(hasGraphQLRateLimitError(error)).toBe(true);
     });
 
     it("detects TOO_MANY_REQUESTS extension code", () => {
       const error = { graphQLErrors: [{ extensions: { code: "TOO_MANY_REQUESTS" } }] };
+
       expect(hasGraphQLRateLimitError(error)).toBe(true);
     });
 
     it("returns false for non-rate-limit GraphQL errors", () => {
       const error = { graphQLErrors: [{ message: "Not found" }] };
+
       expect(hasGraphQLRateLimitError(error)).toBe(false);
     });
 
     it("returns false when graphQLErrors is empty", () => {
       const error = { graphQLErrors: [] };
+
       expect(hasGraphQLRateLimitError(error)).toBe(false);
     });
 
     it("returns false when graphQLErrors is not an array", () => {
       const error = { graphQLErrors: "not an array" };
+
       expect(hasGraphQLRateLimitError(error)).toBe(false);
     });
 
@@ -152,6 +159,7 @@ describe("GraphQL Client Type Guards", () => {
       const error = {
         graphQLErrors: [{ message: "Some error" }, { extensions: { code: "TOO_MANY_REQUESTS" } }],
       };
+
       expect(hasGraphQLRateLimitError(error)).toBe(true);
     });
   });
@@ -198,6 +206,7 @@ describe("GraphQL Client Type Guards", () => {
 describe("Error Classification Integration", () => {
   it("correctly identifies HTTP 429 rate limit", () => {
     const error = { response: { status: 429 } };
+
     expect(hasResponseWithStatus(error)).toBe(true);
     expect(error.response.status).toBe(429);
   });
@@ -206,6 +215,7 @@ describe("Error Classification Integration", () => {
     const error = {
       graphQLErrors: [{ message: "Too many requests, please try again later" }],
     };
+
     expect(hasGraphQLRateLimitError(error)).toBe(true);
   });
 
@@ -218,6 +228,7 @@ describe("Error Classification Integration", () => {
         },
       ],
     };
+
     expect(hasGraphQLRateLimitError(error)).toBe(true);
   });
 
@@ -276,11 +287,13 @@ describe("GraphQL Client Governor Integration", () => {
       new Response(JSON.stringify({ data: { __typename: "Query" } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
-      })
+      }),
     );
+
     vi.stubGlobal("fetch", fetchMock);
 
     const client = createClient("token", "https://example.com/graphql");
+
     await client.query("query HealthQuery { __typename }", {}).toPromise();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -296,11 +309,13 @@ describe("GraphQL Client Governor Integration", () => {
           "Content-Type": "application/json",
           "Retry-After": "2",
         },
-      })
+      }),
     );
+
     vi.stubGlobal("fetch", fetchMock);
 
     const client = createClient("token", "https://example.com/graphql");
+
     await client.mutation("mutation ProductCreate { __typename }", {}).toPromise();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -317,14 +332,15 @@ describe("GraphQL Client Governor Integration", () => {
             "Content-Type": "application/json",
             "Retry-After": "1",
           },
-        })
+        }),
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ data: { __typename: "Query" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
+
     vi.stubGlobal("fetch", fetchMock);
 
     const scheduleSpy = vi.spyOn(GraphQLGovernor.prototype, "schedule");
@@ -348,15 +364,16 @@ describe("GraphQL Client Governor Integration", () => {
           {
             status: 200,
             headers: { "Content-Type": "application/json" },
-          }
-        )
+          },
+        ),
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ data: { __typename: "Query" } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        })
+        }),
       );
+
     vi.stubGlobal("fetch", fetchMock);
 
     const client = createClient("token", "https://example.com/graphql");

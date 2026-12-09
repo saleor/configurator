@@ -1,4 +1,5 @@
 import yaml from "yaml";
+
 import { cliConsole } from "../../cli/console";
 import { logger } from "../../lib/logger";
 import { scopeConfig, shouldIncludeSection } from "../../lib/utils/selective-options";
@@ -8,10 +9,10 @@ import { ConfigurationLoadError, RemoteConfigurationError } from "../errors/conf
 import type { ServiceContainer } from "../service-container";
 import {
   attributesComparator,
-  type ComparatorOptions,
   categoryComparator,
   channelComparator,
   collectionComparator,
+  type ComparatorOptions,
   customerTypeComparator,
   type EntityComparator,
   menuComparator,
@@ -69,7 +70,7 @@ export class DiffService {
 
   constructor(
     private readonly services: ServiceContainer,
-    config: DiffServiceConfig = {}
+    config: DiffServiceConfig = {},
   ) {
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.comparators = this.createComparators();
@@ -86,6 +87,7 @@ export class DiffService {
   async compare(options?: DiffOptions): Promise<DiffSummary> {
     const startTime = Date.now();
     const selectiveOptions = this.toSelectiveOptions(options);
+
     logger.info("Starting diff comparison", {
       skipMedia: options?.skipMedia,
       includeSections: selectiveOptions.includeSections,
@@ -119,6 +121,7 @@ export class DiffService {
       const summary = this.calculateSummary(results);
 
       const duration = Date.now() - startTime;
+
       logger.info("Diff comparison completed", {
         totalChanges: summary.totalChanges,
         creates: summary.creates,
@@ -130,6 +133,7 @@ export class DiffService {
       return summary;
     } catch (error) {
       const duration = Date.now() - startTime;
+
       logger.error("Failed to compare configurations", {
         error: error instanceof Error ? error.message : String(error),
         durationMs: duration,
@@ -145,7 +149,7 @@ export class DiffService {
       }
 
       throw new DiffComparisonError(
-        `Diff comparison failed: ${error instanceof Error ? error.message : String(error)}`
+        `Diff comparison failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
@@ -162,6 +166,7 @@ export class DiffService {
   async compareForIntrospect(options: DiffServiceIntrospectOptions = {}): Promise<DiffSummary> {
     const selectiveOptions = this.toSelectiveOptions(options);
     const startTime = Date.now();
+
     logger.info("Starting diff comparison for introspect");
 
     try {
@@ -179,8 +184,10 @@ export class DiffService {
         });
       }
 
-      // Perform comparisons with swapped order (remote as source, local as target)
-      // This shows what will be removed/added/updated in the local file
+      /*
+       * Perform comparisons with swapped order (remote as source, local as target)
+       * This shows what will be removed/added/updated in the local file
+       */
       const results = await this.performSelectiveComparisons(remoteConfig, localConfig, {
         includeSections: selectiveOptions.includeSections,
         excludeSections: selectiveOptions.excludeSections,
@@ -191,6 +198,7 @@ export class DiffService {
       const summary = this.calculateSummary(results);
 
       const duration = Date.now() - startTime;
+
       logger.info("Introspect diff comparison completed", {
         totalChanges: summary.totalChanges,
         creates: summary.creates,
@@ -202,6 +210,7 @@ export class DiffService {
       return summary;
     } catch (error) {
       const duration = Date.now() - startTime;
+
       logger.error("Failed to compare configurations for introspect", {
         error: error instanceof Error ? error.message : String(error),
         durationMs: duration,
@@ -219,7 +228,7 @@ export class DiffService {
       throw new DiffComparisonError(
         `Introspect diff comparison failed: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     }
   }
@@ -231,11 +240,13 @@ export class DiffService {
   private async loadLocalConfigurationTolerant(): Promise<SaleorConfig> {
     try {
       const config = await this.services.configStorage.load();
+
       return config || {};
     } catch (error) {
       logger.warn("Local configuration invalid; proceeding as empty for introspect", {
         error: error instanceof Error ? error.message : String(error),
       });
+
       return {} as SaleorConfig;
     }
   }
@@ -246,7 +257,7 @@ export class DiffService {
    * @returns Promise resolving to diff result with formatted output
    */
   async diffForIntrospectWithFormatting(
-    options: IntrospectDiffOptions = {}
+    options: IntrospectDiffOptions = {},
   ): Promise<IntrospectDiffResult> {
     const {
       format = "table",
@@ -347,12 +358,13 @@ export class DiffService {
   private async loadLocalConfiguration(): Promise<SaleorConfig> {
     try {
       const config = await this.services.configStorage.load();
+
       return config || {};
     } catch (error) {
       throw new ConfigurationLoadError(
         `Failed to load local configuration: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
         // Could extract file path from error if available
       );
     }
@@ -363,23 +375,24 @@ export class DiffService {
    */
   private async loadRemoteConfiguration(
     selectiveOptions?: DiffServiceIntrospectOptions,
-    metadataKeyFilter?: MetadataKeyFilter
+    metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+
     try {
       const timeoutPromise = new Promise<never>((_, reject) => {
         timeoutHandle = setTimeout(() => {
           reject(
             new Error(
-              `Remote configuration retrieval timed out after ${this.config.remoteTimeoutMs}ms`
-            )
+              `Remote configuration retrieval timed out after ${this.config.remoteTimeoutMs}ms`,
+            ),
           );
         }, this.config.remoteTimeoutMs);
       });
 
       const configPromise = this.services.configuration.retrieveWithoutSaving(
         selectiveOptions ? this.toSelectiveOptions(selectiveOptions) : undefined,
-        metadataKeyFilter
+        metadataKeyFilter,
       );
       const config = await Promise.race([configPromise, timeoutPromise]);
 
@@ -388,7 +401,7 @@ export class DiffService {
       throw new RemoteConfigurationError(
         `Failed to retrieve remote configuration: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     } finally {
       if (timeoutHandle) clearTimeout(timeoutHandle);
@@ -409,7 +422,7 @@ export class DiffService {
        * introspect writes the full remote state, so it keeps comparing every section.
        */
       skipUnmanagedSections?: boolean;
-    }
+    },
   ): Promise<readonly DiffResult[]> {
     const { includeSections, excludeSections, skipUnmanagedSections = false } = options;
     const comparisons: Promise<readonly DiffResult[]>[] = [];
@@ -429,7 +442,7 @@ export class DiffService {
     // Shop settings comparison
     if (shouldInclude("shop") && isManaged("shop") && this.comparators.has("shop")) {
       comparisons.push(
-        this.performComparison("shop", localConfig.shop, remoteConfig.shop, options.diffOptions)
+        this.performComparison("shop", localConfig.shop, remoteConfig.shop, options.diffOptions),
       );
     }
 
@@ -464,19 +477,20 @@ export class DiffService {
             entityType,
             localConfig[entityType as keyof SaleorConfig] || [],
             remoteConfig[entityType as keyof SaleorConfig] || [],
-            options.diffOptions
-          )
+            options.diffOptions,
+          ),
         );
       }
     }
 
     // Execute comparisons with concurrency limit
     const results = await this.collectComparisons(comparisons);
+
     return results.flat();
   }
 
   private toSelectiveOptions(
-    options?: Pick<DiffOptions, "includeSections" | "excludeSections">
+    options?: Pick<DiffOptions, "includeSections" | "excludeSections">,
   ): Required<Pick<DiffOptions, "includeSections" | "excludeSections">> {
     return {
       includeSections: options?.includeSections ?? [],
@@ -491,12 +505,14 @@ export class DiffService {
     entityType: string,
     local: unknown,
     remote: unknown,
-    options?: DiffOptions & ComparatorOptions
+    options?: DiffOptions & ComparatorOptions,
   ): Promise<readonly DiffResult[]> {
     try {
       const comparator = this.comparators.get(entityType);
+
       if (!comparator) {
         logger.warn(`No comparator found for entity type: ${entityType}`);
+
         return [];
       }
 
@@ -513,7 +529,9 @@ export class DiffService {
       return results;
     } catch (error) {
       throw new DiffComparisonError(
-        `Failed to compare ${entityType}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to compare ${entityType}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
     }
   }
@@ -526,7 +544,7 @@ export class DiffService {
     const errors = settled.flatMap((outcome) =>
       outcome.status === "rejected"
         ? [outcome.reason instanceof Error ? outcome.reason : new Error(String(outcome.reason))]
-        : []
+        : [],
     );
 
     if (errors.length > 0) {

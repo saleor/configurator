@@ -16,7 +16,7 @@ const ADDRESS_FIELDS = [
 ] as const;
 
 function normalizeAddress(
-  address: WarehouseInput["address"] | null | undefined
+  address: WarehouseInput["address"] | null | undefined,
 ): Record<string, string> | null {
   if (!address) return null;
 
@@ -36,13 +36,14 @@ function normalizeAddress(
 function compareAddresses(
   changes: ChangeSet,
   desired: WarehouseInput["address"],
-  current: WarehouseInput["address"]
+  current: WarehouseInput["address"],
 ): void {
   const desiredAddress = normalizeAddress(desired);
   const currentAddress = normalizeAddress(current);
 
   if (!desiredAddress || !currentAddress) {
     changes.value("address", desiredAddress, currentAddress);
+
     return;
   }
 
@@ -69,6 +70,7 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
     if (!warehouse.slug) {
       throw new Error("Warehouse must have a valid slug");
     }
+
     return warehouse.slug;
   },
 
@@ -80,7 +82,7 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
     changes.value(
       "clickAndCollectOption",
       desired.clickAndCollectOption ?? "DISABLED",
-      current.clickAndCollectOption
+      current.clickAndCollectOption,
     );
 
     compareAddresses(changes, desired.address, current.address);
@@ -90,7 +92,7 @@ export const warehouseComparator = entityComparator<WarehouseInput>({
         "shippingZones",
         shippingZoneNames(desired),
         shippingZoneNames(current),
-        DEPLOY_REMOVES.warehouse.shippingZones
+        DEPLOY_REMOVES.warehouse.shippingZones,
       );
     }
 

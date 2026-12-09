@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../modules/attribute/attribute-cache";
 import { attributeChoicesPreflightStage } from "./stages";
 import type { DeploymentContext } from "./types";
@@ -73,11 +74,13 @@ describe("attributeChoicesPreflightStage", () => {
   it("skips when there are no product changes", async () => {
     const ctx = makeContext(false);
     const shouldSkip = attributeChoicesPreflightStage.skip?.(ctx) ?? false;
+
     expect(shouldSkip).toBe(true);
   });
 
   it("adds missing choice values when products use them", async () => {
     const ctx = makeContext(true);
+
     await attributeChoicesPreflightStage.execute(ctx);
 
     // addValues called for missing Spain and Wind

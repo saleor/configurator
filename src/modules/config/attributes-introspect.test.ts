@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import yaml from "yaml";
+
 import { ConfigurationService } from "./config-service";
 import type { ConfigurationOperations, RawSaleorConfig } from "./repository";
 import type { SaleorConfig } from "./schema/schema";
@@ -18,6 +19,7 @@ class MemoryStorage implements ConfigurationStorage {
 function makeService(raw: RawSaleorConfig) {
   const repo: ConfigurationOperations = { fetchConfig: async () => raw };
   const storage = new MemoryStorage();
+
   return new ConfigurationService(repo, storage);
 }
 
@@ -58,6 +60,7 @@ describe("ConfigurationService – attributes introspection", () => {
     const cfg = await svc.retrieveWithoutSaving();
     // PRODUCT_TYPE attributes now go to productAttributes section
     const attrs = cfg.productAttributes;
+
     expect(attrs).toBeDefined();
     expect(attrs?.[0].inputType).toBe("DROPDOWN");
     if (attrs?.[0].inputType === "DROPDOWN") {
@@ -98,6 +101,7 @@ describe("ConfigurationService – attributes introspection", () => {
 
     const svc = makeService(raw);
     const cfg = await svc.retrieveWithoutSaving();
+
     // Attributes now go to productAttributes section
     expect(cfg.productAttributes?.length).toBe(1);
     expect(cfg.productAttributes?.[0]).toMatchObject({
@@ -142,6 +146,7 @@ describe("ConfigurationService – attributes introspection", () => {
 
     const svc = makeService(raw);
     const cfg = await svc.retrieveWithoutSaving();
+
     // PAGE_TYPE attributes go to contentAttributes section
     expect(cfg.contentAttributes?.length).toBe(1);
     expect(cfg.contentAttributes?.[0]).toMatchObject({
@@ -196,6 +201,7 @@ describe("ConfigurationService – attributes introspection", () => {
 
     const svc = makeService(raw);
     const cfg = await svc.retrieveWithoutSaving();
+
     // Should deduplicate by name - only first occurrence
     expect(cfg.productAttributes?.length).toBe(1);
     expect(cfg.productAttributes?.[0].name).toBe("Brand");
@@ -249,6 +255,7 @@ describe("ConfigurationService – attributes introspection", () => {
     const yml = yaml.stringify(cfg);
     const idxAttr = yml.indexOf("productAttributes:");
     const idxPT = yml.indexOf("productTypes:");
+
     expect(idxAttr).toBeGreaterThanOrEqual(0);
     expect(idxPT).toBeGreaterThanOrEqual(0);
     expect(idxAttr).toBeLessThan(idxPT);
@@ -368,7 +375,7 @@ describe("ConfigurationService – attributes introspection", () => {
         if ("attribute" in attr) {
           expect(
             contentAttrNames.has(attr.attribute),
-            `pageType "${pt.name}" references attribute "${attr.attribute}" not in contentAttributes`
+            `pageType "${pt.name}" references attribute "${attr.attribute}" not in contentAttributes`,
           ).toBe(true);
         }
       }
@@ -376,12 +383,13 @@ describe("ConfigurationService – attributes introspection", () => {
 
     // Same for productAttributes ↔ productTypes
     const productAttrNames = new Set(cfg.productAttributes?.map((a) => a.name) ?? []);
+
     for (const pt of cfg.productTypes ?? []) {
       for (const attr of pt.productAttributes ?? []) {
         if ("attribute" in attr) {
           expect(
             productAttrNames.has(attr.attribute),
-            `productType "${pt.name}" references product attribute "${attr.attribute}" not in productAttributes`
+            `productType "${pt.name}" references product attribute "${attr.attribute}" not in productAttributes`,
           ).toBe(true);
         }
       }

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { AttributeInput } from "../config/schema/attribute.schema";
 import { ProductTypeService } from "../product-type/product-type-service";
 import type { ProductType, ProductTypeOperations } from "../product-type/repository";
@@ -97,7 +98,7 @@ describe("Attribute Duplicate Handling", () => {
           name: "Test Product Type",
           isShippingRequired: false,
           productAttributes: inputAttributes,
-        })
+        }),
       ).resolves.not.toThrow();
     });
 

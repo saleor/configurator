@@ -18,6 +18,7 @@ export function classifyChangeSeverity(result: DiffResult): ChangeSeverity {
   // Updates may be breaking depending on the field
   if (result.operation === "UPDATE" && result.changes) {
     const hasBreaking = result.changes.some((change) => isBreakingField(change.field));
+
     if (hasBreaking) {
       return "warning";
     }

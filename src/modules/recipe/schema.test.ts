@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   entitySummarySchema,
   recipeCategorySchema,
@@ -41,6 +42,7 @@ describe("Recipe Schemas", () => {
 
     it("should accept empty object (all optional)", () => {
       const result = entitySummarySchema.parse({});
+
       expect(result).toEqual({});
     });
 
@@ -60,6 +62,7 @@ describe("Recipe Schemas", () => {
       };
 
       const result = entitySummarySchema.parse(input);
+
       expect(result).toEqual(input);
     });
   });
@@ -95,26 +98,30 @@ describe("Recipe Schemas", () => {
       };
 
       const result = recipeMetadataSchema.parse(input);
+
       expect(result.examples?.before).toBe("# Empty config");
       expect(result.examples?.after).toBe("# With channels");
     });
 
     it("should reject invalid name format", () => {
       const input = { ...validMetadata, name: "Invalid Name" };
+
       expect(() => recipeMetadataSchema.parse(input)).toThrow(
-        /Recipe name must be lowercase with hyphens only/
+        /Recipe name must be lowercase with hyphens only/,
       );
     });
 
     it("should reject description too short", () => {
       const input = { ...validMetadata, description: "Too short" };
+
       expect(() => recipeMetadataSchema.parse(input)).toThrow();
     });
 
     it("should reject invalid URL", () => {
       const input = { ...validMetadata, docsUrl: "not-a-url" };
+
       expect(() => recipeMetadataSchema.parse(input)).toThrow(
-        /Documentation URL must be a valid URL/
+        /Documentation URL must be a valid URL/,
       );
     });
   });

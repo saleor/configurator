@@ -30,6 +30,7 @@ describe("logger output", () => {
     const stdout = vi.spyOn(console, "log").mockImplementation(() => {});
     const { logger } = await import("./logger");
     const { globalLogCollector } = await import("./json-log-collector");
+
     globalLogCollector.reset();
     logger.info("deployment starting");
     logger.fatal("deployment failed");
@@ -52,6 +53,7 @@ describe("logger output", () => {
     process.stdin.isTTY = tty;
     const stdout = vi.spyOn(console, "log").mockImplementation(() => {});
     const { logger } = await import("./logger");
+
     logger.info("human output");
     expect(stdout).toHaveBeenCalled();
   });

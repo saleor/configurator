@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { DEPLOY_REMOVES } from "../../diff/deploy-removes";
 import { attributeTypeScenarios } from "./deploy-removes/attribute-types";
 import { collectionMenuScenarios } from "./deploy-removes/collection-menu";
@@ -25,13 +26,14 @@ const scenarios: Record<Rule, Scenario> = {
 
 const rules = Object.entries(DEPLOY_REMOVES).flatMap(([entity, lists]) =>
   Object.entries(lists).map(
-    ([list, deployRemoves]) => [`${entity}.${list}`, deployRemoves] as const
-  )
+    ([list, deployRemoves]) => [`${entity}.${list}`, deployRemoves] as const,
+  ),
 );
 
 describe("DEPLOY_REMOVES matches what deploy does", () => {
   it.each(rules)("%s: deploy removes = %s", async (rule, deployRemoves) => {
     const scenario = scenarios[rule as Rule];
+
     expect(scenario, `no scenario for ${rule}`).toBeDefined();
 
     const outcome = await scenario();

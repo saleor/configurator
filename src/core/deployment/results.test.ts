@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { StageAggregateError } from "./errors";
 import {
   DeploymentResultCollector,
@@ -25,7 +26,7 @@ describe("DeploymentResultCollector", () => {
         "success",
         startTime,
         endTime,
-        entities
+        entities,
       );
 
       expect(result).toEqual({
@@ -56,7 +57,7 @@ describe("DeploymentResultCollector", () => {
         "partial",
         startTime,
         endTime,
-        entities
+        entities,
       );
 
       expect(result).toEqual({
@@ -437,7 +438,7 @@ describe("extractEntityResults", () => {
         { entity: "Product 1", error: new Error("Category not found") },
         { entity: "Product 2", error: new Error("Invalid price") },
       ],
-      ["Product 3", "Product 4"]
+      ["Product 3", "Product 4"],
     );
 
     const results = extractEntityResults(stageError);
@@ -446,6 +447,7 @@ describe("extractEntityResults", () => {
 
     // Check successful entities
     const successResults = results.filter((r) => r.success);
+
     expect(successResults).toHaveLength(2);
     expect(successResults[0]).toEqual({
       name: "Product 3",
@@ -460,6 +462,7 @@ describe("extractEntityResults", () => {
 
     // Check failed entities
     const failedResults = results.filter((r) => !r.success);
+
     expect(failedResults).toHaveLength(2);
     expect(failedResults[0]).toEqual({
       name: "Product 1",
@@ -484,11 +487,13 @@ describe("extractEntityResults", () => {
   it("should return empty array for non-StageAggregateError", () => {
     const regularError = new Error("Regular error");
     const results = extractEntityResults(regularError);
+
     expect(results).toEqual([]);
   });
 
   it("should return empty array for undefined error", () => {
     const results = extractEntityResults(undefined);
+
     expect(results).toEqual([]);
   });
 
@@ -496,10 +501,11 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "Category error",
       [{ entity: "Product 1", error: new Error('Category "electronics" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the category exists in your categories configuration",
       "Check category slug spelling and ensure it matches exactly",
@@ -511,10 +517,11 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "ProductType error",
       [{ entity: "Product 1", error: new Error('ProductType "Books" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the product type exists in your productTypes configuration",
       "Check product type name spelling and ensure it matches exactly",
@@ -525,10 +532,11 @@ describe("extractEntityResults", () => {
     const stageError = new StageAggregateError(
       "Channel error",
       [{ entity: "Product 1", error: new Error('Channel "default-channel" not found') }],
-      []
+      [],
     );
 
     const results = extractEntityResults(stageError);
+
     expect(results[0].suggestions).toEqual([
       "Verify the channel exists in your channels configuration",
       "Check channel slug spelling and ensure it matches exactly",

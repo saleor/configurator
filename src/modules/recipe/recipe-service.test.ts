@@ -1,16 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Recipe, RecipeManifestEntry } from "./schema";
-
-// Mock recipe-repository
-vi.mock("./recipe-repository", () => ({
-  loadManifest: vi.fn(),
-  loadRecipe: vi.fn(),
-  loadRecipeFromFile: vi.fn(),
-}));
-
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { loadManifest, loadRecipe, loadRecipeFromFile } from "./recipe-repository";
 import {
   determineOutputPath,
@@ -24,10 +17,18 @@ import {
   loadRecipeConfig,
   resolveRecipeSource,
 } from "./recipe-service";
+import type { Recipe, RecipeManifestEntry } from "./schema";
+
+// Mock recipe-repository
+vi.mock("./recipe-repository", () => ({
+  loadManifest: vi.fn(),
+  loadRecipe: vi.fn(),
+  loadRecipeFromFile: vi.fn(),
+}));
 
 // Test fixtures
 const createMockManifestEntry = (
-  overrides: Partial<RecipeManifestEntry> = {}
+  overrides: Partial<RecipeManifestEntry> = {},
 ): RecipeManifestEntry => ({
   name: "test-recipe",
   description: "A test recipe for testing",
@@ -86,6 +87,7 @@ describe("recipe-service", () => {
         createMockManifestEntry({ name: "recipe-2", category: "multi-region" }),
         createMockManifestEntry({ name: "recipe-3", category: "digital" }),
       ];
+
       vi.mocked(loadManifest).mockReturnValue({
         generatedAt: "2026-01-19T00:00:00Z",
         recipes: mockEntries,
@@ -103,6 +105,7 @@ describe("recipe-service", () => {
         createMockManifestEntry({ name: "recipe-2", category: "multi-region" }),
         createMockManifestEntry({ name: "recipe-3", category: "multi-region" }),
       ];
+
       vi.mocked(loadManifest).mockReturnValue({
         generatedAt: "2026-01-19T00:00:00Z",
         recipes: mockEntries,
@@ -118,6 +121,7 @@ describe("recipe-service", () => {
       const mockEntries: RecipeManifestEntry[] = [
         createMockManifestEntry({ name: "recipe-1", category: "general" }),
       ];
+
       vi.mocked(loadManifest).mockReturnValue({
         generatedAt: "2026-01-19T00:00:00Z",
         recipes: mockEntries,
@@ -132,6 +136,7 @@ describe("recipe-service", () => {
   describe("formatRecipeList", () => {
     it("returns 'No recipes found.' for empty list", () => {
       const result = formatRecipeList([]);
+
       expect(result).toBe("No recipes found.");
     });
 
@@ -204,31 +209,37 @@ describe("recipe-service", () => {
   describe("resolveRecipeSource", () => {
     it("identifies file paths with forward slashes", () => {
       const result = resolveRecipeSource("./recipes/custom.yml");
+
       expect(result).toEqual({ type: "file", value: "./recipes/custom.yml" });
     });
 
     it("identifies file paths with backslashes", () => {
       const result = resolveRecipeSource(".\\recipes\\custom.yml");
+
       expect(result).toEqual({ type: "file", value: ".\\recipes\\custom.yml" });
     });
 
     it("identifies .yml file extensions", () => {
       const result = resolveRecipeSource("custom.yml");
+
       expect(result).toEqual({ type: "file", value: "custom.yml" });
     });
 
     it("identifies .yaml file extensions", () => {
       const result = resolveRecipeSource("custom.yaml");
+
       expect(result).toEqual({ type: "file", value: "custom.yaml" });
     });
 
     it("identifies builtin recipe names", () => {
       const result = resolveRecipeSource("multi-region");
+
       expect(result).toEqual({ type: "builtin", value: "multi-region" });
     });
 
     it("identifies builtin names without special characters", () => {
       const result = resolveRecipeSource("digital-products");
+
       expect(result).toEqual({ type: "builtin", value: "digital-products" });
     });
   });
@@ -236,6 +247,7 @@ describe("recipe-service", () => {
   describe("loadRecipeConfig", () => {
     it("loads builtin recipe by name", () => {
       const mockRecipe = createMockRecipe();
+
       vi.mocked(loadRecipe).mockReturnValue(mockRecipe);
 
       const result = loadRecipeConfig("multi-region");
@@ -246,6 +258,7 @@ describe("recipe-service", () => {
 
     it("loads recipe from file path", () => {
       const mockRecipe = createMockRecipe();
+
       vi.mocked(loadRecipeFromFile).mockReturnValue(mockRecipe);
 
       const result = loadRecipeConfig("./custom/recipe.yml");
@@ -418,6 +431,7 @@ describe("recipe-service", () => {
   describe("formatConfigPreview", () => {
     it("returns comment for empty config", () => {
       const result = formatConfigPreview({});
+
       expect(result).toContain("Empty configuration");
     });
 
@@ -477,17 +491,20 @@ describe("recipe-service", () => {
   describe("determineOutputPath", () => {
     it("returns specified path when provided", () => {
       const result = determineOutputPath("multi-region", "/custom/path/recipe.yml");
+
       expect(result).toBe("/custom/path/recipe.yml");
     });
 
     it("returns default filename when no path specified", () => {
       const result = determineOutputPath("multi-region");
+
       expect(result).toBe("multi-region.yml");
     });
 
     it("appends filename to directory when directory specified", () => {
       const tempDir = os.tmpdir();
       const result = determineOutputPath("multi-region", tempDir);
+
       expect(result).toBe(path.join(tempDir, "multi-region.yml"));
     });
   });
@@ -495,6 +512,7 @@ describe("recipe-service", () => {
   describe("exportRecipe", () => {
     it("exports recipe to specified path", () => {
       const mockRecipe = createMockRecipe();
+
       vi.mocked(loadRecipe).mockReturnValue(mockRecipe);
 
       const tempPath = path.join(os.tmpdir(), `test-export-${Date.now()}.yml`);
@@ -510,6 +528,7 @@ describe("recipe-service", () => {
 
         // Verify file content is valid YAML with metadata and config
         const content = fs.readFileSync(tempPath, "utf-8");
+
         expect(content).toContain("---");
         expect(content).toContain("name: test-recipe");
       } finally {
@@ -522,11 +541,13 @@ describe("recipe-service", () => {
 
     it("uses default output path when not specified", () => {
       const mockRecipe = createMockRecipe();
+
       vi.mocked(loadRecipe).mockReturnValue(mockRecipe);
 
       // Change to temp directory to avoid creating files in project root
       const originalCwd = process.cwd();
       const tempDir = os.tmpdir();
+
       process.chdir(tempDir);
 
       try {
@@ -537,6 +558,7 @@ describe("recipe-service", () => {
 
         // Cleanup
         const expectedPath = path.join(tempDir, "test-recipe.yml");
+
         if (fs.existsSync(expectedPath)) {
           fs.unlinkSync(expectedPath);
         }

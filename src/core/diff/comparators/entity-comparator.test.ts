@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { entityComparator } from "./entity-comparator";
 
 type Thing = { slug: string; name: string; parts?: { id: string; size: number }[] };
@@ -9,6 +10,7 @@ const comparator = entityComparator<Thing>({
   compareFields(changes, desired, current) {
     changes.value("name", desired.name, current.name);
     const currentParts = new Map((current.parts ?? []).map((part) => [part.id, part]));
+
     for (const part of desired.parts ?? []) {
       changes.at("parts", part.id).value("size", part.size, currentParts.get(part.id)?.size);
     }
@@ -27,7 +29,7 @@ describe("entityComparator", () => {
         { slug: "old", name: "Old" },
         { slug: "a", name: "A" },
         { slug: "b", name: "B" },
-      ]
+      ],
     );
 
     expect(results.map((r) => [r.operation, r.entityName])).toEqual([
@@ -40,7 +42,7 @@ describe("entityComparator", () => {
   it("records nested changes with the path to the nested object", () => {
     const [result] = comparator.compare(
       [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 2 }] }],
-      [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 1 }] }]
+      [{ slug: "a", name: "A", parts: [{ id: "x.1", size: 1 }] }],
     );
 
     expect(result.changes).toEqual([
@@ -55,8 +57,8 @@ describe("entityComparator", () => {
           { slug: "a", name: "A" },
           { slug: "a", name: "A again" },
         ],
-        []
-      )
+        [],
+      ),
     ).toThrow(/Duplicate entity identifiers found in Warehouses: a/);
   });
 
@@ -66,7 +68,7 @@ describe("entityComparator", () => {
       [
         { slug: "a", name: "A" },
         { slug: "a", name: "Other" },
-      ]
+      ],
     );
 
     expect(results).toEqual([]);
@@ -79,7 +81,7 @@ describe("entityComparator", () => {
         { slug: "a", name: "Other" },
       ],
       [{ slug: "a", name: "A" }],
-      { direction: "introspect" }
+      { direction: "introspect" },
     );
 
     expect(results).toEqual([]);

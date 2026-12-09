@@ -26,7 +26,7 @@ export interface CliRun {
  */
 export function runCli(
   args: string[],
-  { cwd, bin = CHECKOUT_CLI }: { cwd: string; bin?: string }
+  { cwd, bin = CHECKOUT_CLI }: { cwd: string; bin?: string },
 ): CliRun {
   const run = spawnSync(process.execPath, [bin, ...args], {
     cwd,
@@ -34,7 +34,9 @@ export function runCli(
     env: { ...process.env, LOG_LEVEL: "info" },
     timeout: 5 * 60_000,
   });
+
   if (run.error) throw run.error;
+
   return { exitCode: run.status ?? -1, stdout: run.stdout, stderr: run.stderr };
 }
 
@@ -43,7 +45,7 @@ export function parseEnvelope<Result>(run: CliRun): Envelope<Result> {
     return JSON.parse(run.stdout) as Envelope<Result>;
   } catch {
     throw new Error(
-      `CLI exited ${run.exitCode} without a JSON envelope.\nstdout:\n${run.stdout}\nstderr:\n${run.stderr}`
+      `CLI exited ${run.exitCode} without a JSON envelope.\nstdout:\n${run.stdout}\nstderr:\n${run.stderr}`,
     );
   }
 }
@@ -55,7 +57,7 @@ export function parseEnvelope<Result>(run: CliRun): Envelope<Result> {
 export function saleorCli(
   saleor: { apiUrl: string; token: string },
   cwd: string,
-  bin = CHECKOUT_CLI
+  bin = CHECKOUT_CLI,
 ) {
   const run = <Result>(command: string, configPath: string, extra: string[] = []) =>
     parseEnvelope<Result>(
@@ -67,9 +69,10 @@ export function saleorCli(
           `--token=${saleor.token}`,
           ...extra,
         ],
-        { cwd, bin }
-      )
+        { cwd, bin },
+      ),
     );
+
   return {
     deploy: (configPath: string) => run<DeployResult>("deploy", configPath),
     plan: (configPath: string) => run<PlanResult>("deploy", configPath, ["--plan"]),

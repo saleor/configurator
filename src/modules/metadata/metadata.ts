@@ -33,7 +33,7 @@ const matchesAny = (key: string, patterns: readonly string[]) =>
  */
 export const toMetadataInput = (
   items: RemoteMetadata,
-  filter: MetadataKeyFilter = {}
+  filter: MetadataKeyFilter = {},
 ): MetadataInput | undefined => {
   const include = filter.include?.length ? filter.include : ["*"];
   const exclude = [...INTERNAL_KEY_PATTERNS, ...(filter.exclude ?? [])];
@@ -54,7 +54,7 @@ export const toMetadataInput = (
 export const diffMetadata = (
   desired: MetadataInput | undefined,
   current: MetadataInput | undefined,
-  { includeUnlistedKeys = false }: { includeUnlistedKeys?: boolean } = {}
+  { includeUnlistedKeys = false }: { includeUnlistedKeys?: boolean } = {},
 ): MetadataChange[] => {
   const changed = Object.entries(desired ?? {})
     .filter(([key, value]) => current?.[key] !== value)
@@ -81,6 +81,7 @@ const isStringRecord = (value: unknown): value is MetadataInput =>
 /** Reads the config-shaped `metadata` map from an entity, if it has one. */
 export const readConfigMetadata = (entity: unknown): MetadataInput | undefined => {
   if (typeof entity !== "object" || entity === null || !("metadata" in entity)) return undefined;
+
   return isStringRecord(entity.metadata) ? entity.metadata : undefined;
 };
 

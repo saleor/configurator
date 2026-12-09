@@ -14,6 +14,7 @@ export function isRetryableTransportStatus(status: number): boolean {
 
 export function isIdempotentMutation(operationName: string | null | undefined): boolean {
   if (!operationName) return false;
+
   return IDEMPOTENT_MUTATION_KEYWORDS.some((keyword) => operationName.includes(keyword));
 }
 
@@ -21,7 +22,7 @@ type GraphQLOperationKind = "query" | "mutation" | "subscription";
 
 export function shouldRetryOperation(
   operationKind: GraphQLOperationKind | string | undefined,
-  operationName: string | null | undefined
+  operationName: string | null | undefined,
 ): boolean {
   if (operationKind === "query") {
     return true;

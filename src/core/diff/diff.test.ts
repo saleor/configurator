@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+
 import {
   calculateDiffStatistics,
   createDetailedFormatter,
@@ -531,7 +532,7 @@ describe("IntrospectDiffFormatter", () => {
       // Assert
       expect(output).toContain("📊 Local Configuration Update Preview");
       expect(output).toContain(
-        "The following changes will be made to your local configuration file"
+        "The following changes will be made to your local configuration file",
       );
       expect(output).toContain('Will be added: "Default Channel"');
       expect(output).toContain('Will be added: "Shop Settings"');

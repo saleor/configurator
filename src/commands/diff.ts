@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type { CommandConfig, CommandHandler } from "../cli/command";
 import {
   baseCommandArgsSchema,
@@ -79,12 +80,14 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
 
     const applied = countAppliedChanges(summary);
     const onlyInSaleor = `${summary.deletes} only in Saleor, which deploy leaves in place`;
+
     if (applied === 0) {
       return `\n✅ Nothing for 'deploy' to apply; ${onlyInSaleor}`;
     }
 
     const changeText = applied === 1 ? "difference" : "differences";
     const found = `\n⚠️  Found ${applied} ${changeText} that would be applied by 'deploy'`;
+
     return summary.deletes > 0 ? `${found}; ${onlyInSaleor}` : found;
   }
 
@@ -104,7 +107,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
     summary: DiffSummary,
     defaultOutput: string,
     args: DiffCommandArgs,
-    hasEntityFilter: boolean
+    hasEntityFilter: boolean,
   ): string {
     // GitHub comment format
     if (args.githubComment) {
@@ -113,6 +116,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
         configFile: args.config,
         includeDetails: !args.summary,
       });
+
       return formatter.format(summary);
     }
 
@@ -132,8 +136,9 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
     // Check for deletions if --fail-on-delete is set
     if (args.failOnDelete && summary.deletes > 0) {
       this.console.error(
-        `\n❌ Diff blocked: ${summary.deletes} deletion(s) detected (--fail-on-delete is enabled)`
+        `\n❌ Diff blocked: ${summary.deletes} deletion(s) detected (--fail-on-delete is enabled)`,
       );
+
       return EXIT_CODES.DELETION_BLOCKED;
     }
 
@@ -145,8 +150,9 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
 
       if (hasBreakingChanges) {
         this.console.error(
-          "\n❌ Diff blocked: Breaking changes detected (--fail-on-breaking is enabled)"
+          "\n❌ Diff blocked: Breaking changes detected (--fail-on-breaking is enabled)",
         );
+
         return EXIT_CODES.BREAKING_BLOCKED;
       }
     }
@@ -160,10 +166,12 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
   private async writeOutputToFile(output: string, filePath: string): Promise<void> {
     try {
       const fs = await import("node:fs/promises");
+
       await fs.writeFile(filePath, output, "utf-8");
       this.console.muted(`📄 Output written to ${filePath}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+
       throw new Error(`Failed to write output to file "${filePath}": ${message}`);
     }
   }
@@ -175,12 +183,14 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
 
     try {
       const selectiveOptions = parseSelectiveOptions(args);
+
       // Skip header for JSON/GitHub output (machine-readable)
       if (!useJson && !args.githubComment) {
         this.console.muted(
-          "⏳ Preparing a diff between the configuration and the Saleor instance..."
+          "⏳ Preparing a diff between the configuration and the Saleor instance...",
         );
         const selectiveSummary = getSelectiveOptionsSummary(selectiveOptions);
+
         [selectiveSummary.includeMessage, selectiveSummary.excludeMessage]
           .filter((message): message is string => Boolean(message))
           .forEach((message) => this.console.muted(message));
@@ -190,6 +200,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
       try {
         const cfg = await configurator.services.configStorage.load();
         const dupes = scanForDuplicateIdentifiers(scopeConfig(cfg, selectiveOptions));
+
         if (dupes.length > 0) {
           outputEnvelope(
             buildEnvelope({
@@ -200,7 +211,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
                 message: `Duplicate ${d.label} '${d.identifier}' found ${d.count} times in ${d.section}`,
               })),
             }),
-            envelope
+            envelope,
           );
           if (!useJson) {
             printDuplicateIssues(dupes, this.console, args.config);
@@ -213,6 +224,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
         if (e instanceof Error && e.message.includes("process.exit")) throw e;
         // If config can't be loaded, allow normal error path to handle
         const errorMessage = e instanceof Error ? e.message : String(e);
+
         logger.warn("Preflight duplicate scan failed", { error: errorMessage });
       }
 
@@ -253,7 +265,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
             hasDestructiveOperations: summary.deletes > 0,
           },
         }),
-        envelope
+        envelope,
       );
 
       if (useJson) {
@@ -274,6 +286,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
         } else {
           this.console.status(output);
           const summaryMessage = this.formatDiffSummaryMessage(summary);
+
           this.console.status(summaryMessage);
         }
       }
@@ -286,6 +299,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
       }
 
       const errorMessage = error instanceof Error ? error.message : String(error);
+
       logger.error("Diff failed", { error: errorMessage });
 
       outputEnvelope(
@@ -295,7 +309,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
           result: { status: "error" as const },
           errors: [{ message: errorMessage }],
         }),
-        envelope
+        envelope,
       );
       if (!useJson) {
         this.console.error(`❌ Diff failed: ${errorMessage}`);
@@ -323,6 +337,7 @@ class DiffCommandHandler implements CommandHandler<DiffCommandArgs, void> {
 
 export async function handleDiff(args: DiffCommandArgs): Promise<void> {
   const handler = new DiffCommandHandler();
+
   await handler.execute(args);
 }
 

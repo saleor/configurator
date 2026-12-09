@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { TaxClassInput } from "../../../modules/config/schema/schema";
 import { taxClassComparator } from "./tax-class-comparator";
 
@@ -103,7 +104,7 @@ describe("TaxClassComparator", () => {
       const remote: TaxClassEntity[] = [];
 
       expect(() => comparator.compare(duplicateLocal, remote)).toThrow(
-        /Duplicate entity identifiers found in TaxClasses: Standard Rate/
+        /Duplicate entity identifiers found in TaxClasses: Standard Rate/,
       );
     });
   });
@@ -211,11 +212,13 @@ describe("TaxClassComparator", () => {
   describe("identifier", () => {
     it("should return the tax class name", () => {
       const entity: TaxClassEntity = { name: "Standard Rate" };
+
       expect(comparator.compare([entity], [])[0].entityName).toBe("Standard Rate");
     });
 
     it("should throw error for tax class without name", () => {
       const entity = { name: "", countryRates: [] } as unknown as TaxClassEntity;
+
       expect(() => comparator.compare([entity], [])).toThrow("Tax class must have a valid name");
     });
   });

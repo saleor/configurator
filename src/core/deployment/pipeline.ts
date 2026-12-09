@@ -10,6 +10,7 @@ export class DeploymentPipeline {
 
   addStage(stage: DeploymentStage): this {
     this.stages.push(stage);
+
     return this;
   }
 
@@ -40,6 +41,7 @@ export class DeploymentPipeline {
 
       const duration = this.metrics.getMetrics().stageDurations.get(stage.name);
       const durationStr = duration ? ` (${(duration / 1000).toFixed(1)}s)` : "";
+
       this.progress.complete(`${stage.name}${durationStr}`);
 
       logger.debug(`Stage completed: ${stage.name}`, { duration });
@@ -51,7 +53,7 @@ export class DeploymentPipeline {
       throw new Error(
         `Deployment failed during "${stage.name}": ${
           error instanceof Error ? error.message : "Unknown error"
-        }`
+        }`,
       );
     }
   }

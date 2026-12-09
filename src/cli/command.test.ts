@@ -1,6 +1,7 @@
 import { confirm, password } from "@inquirer/prompts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
 import { deployCommandSchema } from "../commands/deploy";
 import { diffCommandSchema } from "../commands/diff";
 import { introspectCommandSchema } from "../commands/introspect";
@@ -25,13 +26,15 @@ const VALID_ARGS = ["--url", "https://example.saleor.cloud/graphql/", "--token",
 
 async function parseWithCommand<T extends z.ZodObject<Record<string, z.ZodTypeAny>>>(
   schema: T,
-  argv: string[]
+  argv: string[],
 ): Promise<z.infer<T>> {
   const handler = vi.fn();
   const command = createCommand({ name: "test", description: "test", schema, handler });
+
   command.exitOverride();
   await command.parseAsync(argv, { from: "user" });
   expect(handler).toHaveBeenCalledTimes(1);
+
   return handler.mock.calls[0][0];
 }
 
@@ -43,18 +46,21 @@ describe("mergeEnvArgs", () => {
   it("uses SALEOR_URL when url is undefined in args", () => {
     vi.stubEnv("SALEOR_URL", "https://env.saleor.cloud/graphql/");
     const result = mergeEnvArgs({ url: undefined, token: "tok" });
+
     expect(result.url).toBe("https://env.saleor.cloud/graphql/");
   });
 
   it("CLI url flag overrides SALEOR_URL", () => {
     vi.stubEnv("SALEOR_URL", "https://env.saleor.cloud/graphql/");
     const result = mergeEnvArgs({ url: "https://cli.saleor.cloud/graphql/", token: "tok" });
+
     expect(result.url).toBe("https://cli.saleor.cloud/graphql/");
   });
 
   it("uses SALEOR_TOKEN when token is undefined in args", () => {
     vi.stubEnv("SALEOR_TOKEN", "env-token-123");
     const result = mergeEnvArgs({ url: "https://example.com/graphql/", token: undefined });
+
     expect(result.token).toBe("env-token-123");
   });
 
@@ -65,12 +71,14 @@ describe("mergeEnvArgs", () => {
       token: "tok",
       config: undefined,
     });
+
     expect(result.config).toBe("/path/to/env-config.yml");
   });
 
   it("CLI token flag overrides SALEOR_TOKEN", () => {
     vi.stubEnv("SALEOR_TOKEN", "env-token-123");
     const result = mergeEnvArgs({ url: "https://example.com/graphql/", token: "cli-token" });
+
     expect(result.token).toBe("cli-token");
   });
 
@@ -81,12 +89,14 @@ describe("mergeEnvArgs", () => {
       token: "tok",
       config: "cli-config.yml",
     });
+
     expect(result.config).toBe("cli-config.yml");
   });
 
   it("returns args unchanged when no env vars are set", () => {
     const args = { url: "https://example.com/graphql/", token: "tok", config: "config.yml" };
     const result = mergeEnvArgs(args);
+
     expect(result).toEqual(args);
   });
 });
@@ -131,17 +141,20 @@ describe("createCommand boolean options", () => {
       handler: vi.fn(),
     });
     const verbose = command.options.find((option) => option.attributeName() === "verbose");
+
     expect(verbose?.flags).toBe("--verbose");
   });
 
   it("parses deploy --verbose as true without consuming the next flag", async () => {
     const args = await parseWithCommand(deployCommandSchema, ["--verbose", ...VALID_ARGS]);
+
     expect(args.verbose).toBe(true);
     expect(args.url).toBe("https://example.saleor.cloud/graphql/");
   });
 
   it("defaults deploy verbose to false", async () => {
     const args = await parseWithCommand(deployCommandSchema, VALID_ARGS);
+
     expect(args.verbose).toBe(false);
   });
 });
@@ -160,6 +173,7 @@ describe("createCommand flag naming", () => {
       handler: vi.fn(),
     });
     const help = command.helpInformation();
+
     expect(help).toContain("--fail-on-delete");
     expect(help).toContain("--output-file <output-file>");
     expect(help).not.toContain("--failOnDelete");
@@ -170,6 +184,7 @@ describe("createCommand flag naming", () => {
     ["camelCase", ["--failOnDelete", "--skipMedia", "--reportPath", "r.json"]],
   ])("accepts %s deploy flags", async (_label, flags) => {
     const args = await parseWithCommand(deployCommandSchema, [...flags, ...VALID_ARGS]);
+
     expect(args.failOnDelete).toBe(true);
     expect(args.skipMedia).toBe(true);
     expect(args.reportPath).toBe("r.json");
@@ -193,6 +208,7 @@ describe("createCommand flag naming", () => {
     ],
   ])("accepts %s diff flags", async (_label, flags) => {
     const args = await parseWithCommand(diffCommandSchema, [...flags, ...VALID_ARGS]);
+
     expect(args.githubComment).toBe(true);
     expect(args.failOnBreaking).toBe(true);
     expect(args.outputFile).toBe("o.md");
@@ -231,6 +247,7 @@ describe("createCommand config resolution", () => {
   it("uses SALEOR_CONFIG when --config is not passed", async () => {
     vi.stubEnv("SALEOR_CONFIG", "env-config.yml");
     const args = await parseWithCommand(deployCommandSchema, VALID_ARGS);
+
     expect(args.config).toBe("env-config.yml");
   });
 
@@ -241,12 +258,14 @@ describe("createCommand config resolution", () => {
       "--config",
       "cli-config.yml",
     ]);
+
     expect(args.config).toBe("cli-config.yml");
   });
 
   it("falls back to the schema default", async () => {
     vi.stubEnv("SALEOR_CONFIG", undefined);
     const args = await parseWithCommand(deployCommandSchema, VALID_ARGS);
+
     expect(args.config).toBe("config.yml");
   });
 });
@@ -297,7 +316,7 @@ describe("interactive prompting", () => {
         "--include",
         "shop",
       ],
-      { from: "user" }
+      { from: "user" },
     );
 
     expect(handler).toHaveBeenCalledWith(
@@ -306,7 +325,7 @@ describe("interactive prompting", () => {
         plan: true,
         skipMedia: true,
         include: "shop",
-      })
+      }),
     );
   });
 });
@@ -320,6 +339,7 @@ describe("introspect backup flags", () => {
     { flags: ["--backup", "--no-backup"], backup: false },
   ])("parses $flags with backup=$backup", async ({ flags, backup }) => {
     const args = await parseWithCommand(introspectCommandSchema, [...VALID_ARGS, ...flags]);
+
     expect(args.backup).toBe(backup);
   });
 });
@@ -330,11 +350,12 @@ describe("confirmation output", () => {
   it("routes the prompt and warning to stderr when requested", async () => {
     const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const stdout = vi.spyOn(console, "log").mockImplementation(() => {});
+
     vi.mocked(confirm).mockResolvedValueOnce(false);
     expect(await confirmAction("Deploy?", "Production changes", true, true)).toBe(false);
     expect(confirm).toHaveBeenCalledWith(
       { message: "Deploy?", default: true },
-      { output: process.stderr }
+      { output: process.stderr },
     );
     expect(stderr).toHaveBeenCalledWith(expect.stringContaining("Production changes"));
     expect(stdout).not.toHaveBeenCalled();

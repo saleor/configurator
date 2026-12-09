@@ -1,4 +1,5 @@
 import type { Client } from "@urql/core";
+
 import { logger } from "../lib/logger";
 import { AttributeCache } from "../modules/attribute/attribute-cache";
 import { AttributeService } from "../modules/attribute/attribute-service";
@@ -59,7 +60,6 @@ export interface ServiceContainer {
   readonly diffService: DiffService;
 }
 
-// biome-ignore lint/complexity/noStaticOnlyClass: ServiceComposer is a factory pattern that groups related static methods
 export class ServiceComposer {
   static compose(client: Client, source?: string | ConfigurationStorage): ServiceContainer {
     logger.debug("Creating repositories");
@@ -89,7 +89,7 @@ export class ServiceComposer {
       typeof source === "object" ? source : new YamlConfigurationManager(source);
     const configurationService = new ConfigurationService(
       repositories.configuration,
-      configStorage
+      configStorage,
     );
 
     // Build shared services first so we can reuse cache-enabled instances
@@ -97,6 +97,7 @@ export class ServiceComposer {
     const productService = new ProductService(repositories.product, {
       getPageBySlug: async (slug: string) => {
         const page = await repositories.model.getPageBySlug(slug);
+
         return page ? { id: page.id } : null;
       },
       // Use ChannelService cache-aware resolver
@@ -113,7 +114,7 @@ export class ServiceComposer {
     const collectionService = new CollectionService(
       repositories.collection,
       productService,
-      channelService
+      channelService,
     );
 
     // Create service container first (without diffService to avoid circular dependency)
@@ -133,7 +134,7 @@ export class ServiceComposer {
         repositories.shippingZone,
         repositories.warehouse,
         repositories.channel,
-        metadataService
+        metadataService,
       ),
       tax: new TaxService({
         repository: repositories.tax,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import {
   createComplexConfig,
   createConfigFile,
@@ -34,6 +35,7 @@ describe("ConfigFileBuilder", () => {
         });
 
       const yaml = config.toYaml();
+
       expect(yaml).toContain("defaultMailSenderName: Test Shop");
       expect(yaml).toContain("name: Test Channel");
       expect(yaml).toContain("currencyCode: USD");
@@ -62,6 +64,7 @@ describe("ConfigFileBuilder", () => {
         });
 
       const yaml = config.toYaml();
+
       expect(yaml).toContain("defaultMailSenderName: Fluent Shop");
       expect(yaml).toContain("Channel 1");
       expect(yaml).toContain("Channel 2");
@@ -220,6 +223,7 @@ describe("ConfigFileBuilder", () => {
       builder.reset().withShop({ defaultMailSenderName: "Reset Shop" });
 
       const yaml = builder.toYaml();
+
       expect(yaml).toContain("defaultMailSenderName: Reset Shop");
       expect(yaml).not.toContain("channels:");
     });

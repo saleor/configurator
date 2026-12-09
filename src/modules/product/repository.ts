@@ -1,11 +1,13 @@
 import type { Client } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { logger } from "../../lib/logger";
 import { isTransientError } from "../../lib/utils/error-classification";
 import { PRODUCT_MEDIA_SOURCE_METADATA_KEY } from "./media-metadata";
 
 function slugify(value: string): string {
   const trimmed = value.trim();
+
   if (!trimmed) {
     return "";
   }
@@ -366,14 +368,8 @@ const getProductVariantBySkuQuery = graphql(`
 `);
 
 const productBulkCreateMutation = graphql(`
-  mutation ProductBulkCreate(
-    $products: [ProductBulkCreateInput!]!
-    $errorPolicy: ErrorPolicyEnum
-  ) {
-    productBulkCreate(
-      products: $products
-      errorPolicy: $errorPolicy
-    ) {
+  mutation ProductBulkCreate($products: [ProductBulkCreateInput!]!, $errorPolicy: ErrorPolicyEnum) {
+    productBulkCreate(products: $products, errorPolicy: $errorPolicy) {
       count
       results {
         product {
@@ -430,11 +426,7 @@ const productVariantBulkCreateMutation = graphql(`
     $variants: [ProductVariantBulkCreateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    productVariantBulkCreate(
-      product: $product
-      variants: $variants
-      errorPolicy: $errorPolicy
-    ) {
+    productVariantBulkCreate(product: $product, variants: $variants, errorPolicy: $errorPolicy) {
       count
       results {
         productVariant {
@@ -478,11 +470,7 @@ const productVariantBulkUpdateMutation = graphql(`
     $variants: [ProductVariantBulkUpdateInput!]!
     $errorPolicy: ErrorPolicyEnum
   ) {
-    productVariantBulkUpdate(
-      product: $product
-      variants: $variants
-      errorPolicy: $errorPolicy
-    ) {
+    productVariantBulkUpdate(product: $product, variants: $variants, errorPolicy: $errorPolicy) {
       count
       results {
         productVariant {
@@ -625,7 +613,7 @@ export interface ProductOperations {
   getChannelBySlug(slug: string): Promise<Channel | null>;
   updateProductChannelListings(
     id: string,
-    input: ProductChannelListingUpdateInput
+    input: ProductChannelListingUpdateInput,
   ): Promise<Product | null>;
   listProductMedia(productId: string): Promise<ProductMedia[]>;
   createProductMedia(input: ProductMediaCreateInput): Promise<ProductMedia>;
@@ -633,7 +621,7 @@ export interface ProductOperations {
   deleteProductMedia(id: string): Promise<void>;
   replaceAllProductMedia(
     productId: string,
-    mediaInputs: ProductMediaCreateInput[]
+    mediaInputs: ProductMediaCreateInput[],
   ): Promise<ProductMedia[]>;
   /** Stores the configured source URL on a media item, so introspect can return it. */
   setProductMediaSourceUrl(mediaId: string, mediaUrl: string): Promise<void>;
@@ -661,14 +649,17 @@ export class ProductRepository implements ProductOperations {
 
     if (!result.data?.productUpdate?.product) {
       const businessErrors = result.data?.productUpdate?.errors;
+
       if (businessErrors && businessErrors.length > 0) {
         const errorMessage = businessErrors.map((e) => e.message).join(", ");
+
         throw new Error(`Failed to update product: ${errorMessage}`);
       }
       throw new Error(`Failed to update product: Unknown error`);
     }
 
     const product = result.data.productUpdate.product;
+
     logger.debug("Product updated", { id: product.id, name: product.name });
 
     return product;
@@ -778,19 +769,22 @@ export class ProductRepository implements ProductOperations {
     const edges = result.data?.productTypes?.edges ?? [];
     // Prefer exact name match to avoid duplicates
     const exactMatch = edges.find((edge) => edge.node?.name === name);
+
     if (exactMatch?.node) {
       return exactMatch.node;
     }
 
     const normalizedName = name.trim().toLowerCase();
     const caseInsensitiveMatch = edges.find(
-      (edge) => edge.node?.name?.trim().toLowerCase() === normalizedName
+      (edge) => edge.node?.name?.trim().toLowerCase() === normalizedName,
     );
+
     if (caseInsensitiveMatch?.node) {
       return caseInsensitiveMatch.node;
     }
 
     const slug = slugify(name);
+
     if (!slug) {
       return null;
     }
@@ -834,6 +828,7 @@ export class ProductRepository implements ProductOperations {
         const all = await this.client.query(getCategoryByNameQuery, { name: slug });
         // If API doesn't support direct slug filter, search edges for exact slug
         const edges = all.data?.categories?.edges ?? [];
+
         category = edges.find((e) => e.node?.slug === slug)?.node as typeof category;
         if (!category) {
           // Final fallback: query all categories-like via product repository not available; rely on category service elsewhere
@@ -867,7 +862,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   private async resolveCategoryHierarchy(
-    slugParts: string[]
+    slugParts: string[],
   ): Promise<{ id: string; name: string } | null> {
     const path = slugParts.join("/");
 
@@ -877,6 +872,7 @@ export class ProductRepository implements ProductOperations {
 
     if (!current) {
       logger.warn("Category not found by final slug", { path, finalSlug: finalCategorySlug });
+
       return null;
     }
 
@@ -885,12 +881,14 @@ export class ProductRepository implements ProductOperations {
       const expectedParentSlug = slugParts[i];
       // Fetch the parent one level up if needed
       const parentSlug = (current?.parent?.slug as string | undefined) || undefined;
+
       if (!parentSlug) {
         logger.warn("Category hierarchy mismatch: missing parent", {
           path,
           at: current.slug,
           expectedParentSlug,
         });
+
         return null;
       }
       if (parentSlug !== expectedParentSlug) {
@@ -900,6 +898,7 @@ export class ProductRepository implements ProductOperations {
           expectedParentSlug,
           actualParentSlug: parentSlug,
         });
+
         return null;
       }
 
@@ -907,6 +906,7 @@ export class ProductRepository implements ProductOperations {
       current = await this.getCategoryBySlug(parentSlug);
       if (!current) {
         logger.warn("Failed to fetch parent during hierarchy verification", { parentSlug });
+
         return null;
       }
     }
@@ -934,7 +934,7 @@ export class ProductRepository implements ProductOperations {
 
   async updateProductChannelListings(
     id: string,
-    input: ProductChannelListingUpdateInput
+    input: ProductChannelListingUpdateInput,
   ): Promise<Product | null> {
     logger.debug("Updating product channel listings", { productId: id, input });
 
@@ -949,15 +949,19 @@ export class ProductRepository implements ProductOperations {
 
     if (!result.data?.productChannelListingUpdate?.product) {
       const businessErrors = result.data?.productChannelListingUpdate?.errors;
+
       if (businessErrors && businessErrors.length > 0) {
         const errorMessage = businessErrors.map((e) => e.message).join(", ");
+
         throw new Error(`Failed to update product channel listings: ${errorMessage}`);
       }
       logger.warn("Product channel listings update returned no product", { productId: id });
+
       return null;
     }
 
     const product = result.data.productChannelListingUpdate.product;
+
     logger.debug("Product channel listings updated", {
       productId: product.id,
       channelListings: product.channelListings?.length || 0,
@@ -1005,6 +1009,7 @@ export class ProductRepository implements ProductOperations {
 
     if (businessErrors && businessErrors.length > 0) {
       const errorMessage = businessErrors.map((e) => e.message).join(", ");
+
       throw new Error(`Failed to create product media: ${errorMessage}`);
     }
 
@@ -1022,9 +1027,10 @@ export class ProductRepository implements ProductOperations {
 
   async setProductMediaSourceUrl(
     mediaId: string,
-    mediaUrl: string | null | undefined
+    mediaUrl: string | null | undefined,
   ): Promise<void> {
     const trimmedUrl = mediaUrl?.trim();
+
     if (!trimmedUrl) {
       return;
     }
@@ -1059,7 +1065,7 @@ export class ProductRepository implements ProductOperations {
       throw new Error(
         `Failed to persist product media metadata for ${mediaId}: ${
           errorMessage || "Unknown error"
-        }`
+        }`,
       );
     }
   }
@@ -1081,6 +1087,7 @@ export class ProductRepository implements ProductOperations {
 
     if (businessErrors && businessErrors.length > 0) {
       const errorMessage = businessErrors.map((e) => e.message).join(", ");
+
       throw new Error(`Failed to update product media: ${errorMessage}`);
     }
 
@@ -1111,6 +1118,7 @@ export class ProductRepository implements ProductOperations {
 
     if (businessErrors && businessErrors.length > 0) {
       const errorMessage = businessErrors.map((e) => e.message).join(", ");
+
       throw new Error(`Failed to delete product media: ${errorMessage}`);
     }
 
@@ -1119,7 +1127,7 @@ export class ProductRepository implements ProductOperations {
 
   async replaceAllProductMedia(
     productId: string,
-    mediaInputs: ProductMediaCreateInput[]
+    mediaInputs: ProductMediaCreateInput[],
   ): Promise<ProductMedia[]> {
     logger.debug("Replacing all product media", {
       productId,
@@ -1129,6 +1137,7 @@ export class ProductRepository implements ProductOperations {
     try {
       // Step 1: Fetch existing media
       const existingMedia = await this.listProductMedia(productId);
+
       logger.debug("Found existing media", {
         productId,
         existingMediaCount: existingMedia.length,
@@ -1159,6 +1168,7 @@ export class ProductRepository implements ProductOperations {
 
       // Step 3: Create new media entries
       const createdMedia: ProductMedia[] = [];
+
       if (mediaInputs.length > 0) {
         logger.debug("Creating new media entries", {
           productId,
@@ -1169,6 +1179,7 @@ export class ProductRepository implements ProductOperations {
         for (const mediaInput of mediaInputs) {
           try {
             const createdMediaItem = await this.createProductMedia(mediaInput);
+
             await this.setProductMediaSourceUrl(createdMediaItem.id, mediaInput.mediaUrl);
             createdMedia.push(createdMediaItem);
           } catch (error) {
@@ -1199,7 +1210,7 @@ export class ProductRepository implements ProductOperations {
       throw new Error(
         `Failed to replace product media for product ${productId}: ${
           error instanceof Error ? error.message : String(error)
-        }`
+        }`,
       );
     }
   }
@@ -1214,7 +1225,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk product creation: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 
@@ -1232,7 +1243,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   async bulkCreateVariants(
-    input: ProductVariantBulkCreateInput
+    input: ProductVariantBulkCreateInput,
   ): Promise<ProductVariantBulkCreateResult> {
     const result = await this.client.mutation(productVariantBulkCreateMutation, input);
 
@@ -1242,7 +1253,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk variant creation: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 
@@ -1260,7 +1271,7 @@ export class ProductRepository implements ProductOperations {
   }
 
   async bulkUpdateVariants(
-    input: ProductVariantBulkUpdateInput
+    input: ProductVariantBulkUpdateInput,
   ): Promise<ProductVariantBulkUpdateResult> {
     const result = await this.client.mutation(productVariantBulkUpdateMutation, input);
 
@@ -1270,7 +1281,7 @@ export class ProductRepository implements ProductOperations {
         throw new Error(
           `GraphQL errors during bulk variant update: ${result.error.graphQLErrors
             .map((e) => e.message)
-            .join(", ")}`
+            .join(", ")}`,
         );
       }
 

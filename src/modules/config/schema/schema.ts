@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { metadataSchema } from "../../metadata/schema";
 import {
   attributeInputSchema,
@@ -53,9 +54,12 @@ const pageTypeUpdateSchema = z.object({
     .describe("Attributes available for pages of this type (e.g., Author, Published Date, Tags)"),
 });
 
-// Union type that accepts either create or update input
-// Try update schema first (more specific) then create schema
+/*
+ * Union type that accepts either create or update input
+ * Try update schema first (more specific) then create schema
+ */
 const pageTypeSchema = pageTypeUpdateSchema.or(pageTypeCreateSchema);
+
 export type PageTypeUpdateInput = z.infer<typeof pageTypeUpdateSchema>;
 export type PageTypeInput = z.infer<typeof pageTypeSchema>;
 
@@ -430,7 +434,7 @@ const channelUpdateSchema = z.object({
         .enum(["TRANSACTION_FLOW", "PAYMENT_FLOW"])
         .optional()
         .describe(
-          "Strategy for marking orders as paid - transaction flow (recommended) or legacy payment flow"
+          "Strategy for marking orders as paid - transaction flow (recommended) or legacy payment flow",
         ),
       allowUnpaidOrders: z
         .boolean()
@@ -464,8 +468,10 @@ export type ChannelCreateInput = z.infer<typeof channelCreateSchema>;
 export type ChannelUpdateInput = z.infer<typeof channelUpdateSchema>;
 export type ChannelInput = ChannelCreateInput | ChannelUpdateInput;
 
-// The update form accepts every create form, so an invalid nested value is
-// reported instead of falling back to the create form and dropping data.
+/*
+ * The update form accepts every create form, so an invalid nested value is
+ * reported instead of falling back to the create form and dropping data.
+ */
 const channelSchema: z.ZodType<ChannelInput> = channelUpdateSchema;
 
 const weightUnitEnum = z.enum(["KG", "LB", "OZ", "G", "TONNE"]);
@@ -557,6 +563,7 @@ type CategoryCreate = z.infer<typeof categoryCreateSchema>;
 type Category = CategoryCreate | CategoryUpdate;
 
 const categorySchema: z.ZodType<Category> = categoryUpdateSchema.or(categoryCreateSchema);
+
 export type CategoryUpdateInput = CategoryUpdate;
 export type CategoryInput = Category;
 
@@ -600,7 +607,7 @@ const productVariantSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "Whether orders decrease this variant's stock. New variants without it use the shop's trackInventoryByDefault"
+      "Whether orders decrease this variant's stock. New variants without it use the shop's trackInventoryByDefault",
     ),
   digital: z
     .boolean()
@@ -646,7 +653,7 @@ const productSchema = z.object({
     .array(productMediaSchema)
     .optional()
     .describe(
-      "External media assets associated with the product. Provide an externalUrl for images or videos hosted outside of Saleor"
+      "External media assets associated with the product. Provide an externalUrl for images or videos hosted outside of Saleor",
     ),
   variants: z
     .array(productVariantSchema)
@@ -817,7 +824,7 @@ const menuItemSchema: z.ZodType<MenuItemInputSchema> = z.lazy(() =>
       .describe("MenuItem.collection - Reference to collection slug"),
     page: z.string().optional().describe("MenuItem.page - Reference to page/model slug"),
     children: z.array(menuItemSchema).optional().describe("MenuItem.children - Nested menu items"),
-  })
+  }),
 );
 
 const menuSchema = z.object({
@@ -865,13 +872,13 @@ const customerTypeSchema = z.object({
     .optional()
     .default(false)
     .describe(
-      "CustomerType.isDefault - customers without an explicit type get the default one. Only one customer type can be the default"
+      "CustomerType.isDefault - customers without an explicit type get the default one. Only one customer type can be the default",
     ),
   attributes: z
     .array(attributeInputSchema)
     .optional()
     .describe(
-      "CustomerType.attributes - references to attributes in the customerAttributes section"
+      "CustomerType.attributes - references to attributes in the customerAttributes section",
     ),
 });
 
@@ -883,107 +890,107 @@ export const configSchema = z
     shop: shopSchema
       .optional()
       .describe(
-        "Global shop configuration settings that apply across all channels and define store-wide behavior"
+        "Global shop configuration settings that apply across all channels and define store-wide behavior",
       ),
     channels: z
       .array(channelSchema)
       .optional()
       .describe(
-        "Sales channels define different storefronts or markets with their own currency, country, and settings. Each channel can have different pricing, availability, and configuration"
+        "Sales channels define different storefronts or markets with their own currency, country, and settings. Each channel can have different pricing, availability, and configuration",
       ),
     warehouses: z
       .array(warehouseSchema)
       .optional()
       .describe(
-        "Warehouse definitions with physical locations for storing and fulfilling products. Each warehouse can be assigned to shipping zones and channels for multi-location fulfillment"
+        "Warehouse definitions with physical locations for storing and fulfilling products. Each warehouse can be assigned to shipping zones and channels for multi-location fulfillment",
       ),
     shippingZones: z
       .array(shippingZoneSchema)
       .optional()
       .describe(
-        "Shipping zone configurations that define geographical regions, associated warehouses, and available shipping methods with pricing rules"
+        "Shipping zone configurations that define geographical regions, associated warehouses, and available shipping methods with pricing rules",
       ),
     taxClasses: z
       .array(taxClassSchema)
       .optional()
       .describe(
-        "Tax class definitions that specify tax rates per country. Tax classes can be assigned to products, product types, and shipping methods to control tax calculation"
+        "Tax class definitions that specify tax rates per country. Tax classes can be assigned to products, product types, and shipping methods to control tax calculation",
       ),
     productAttributes: z
       .array(productAttributeSchema)
       .optional()
       .describe(
-        "Product attributes (PRODUCT_TYPE in Saleor API) that can be referenced by productTypes. These are created before productTypes are processed."
+        "Product attributes (PRODUCT_TYPE in Saleor API) that can be referenced by productTypes. These are created before productTypes are processed.",
       ),
     contentAttributes: z
       .array(contentAttributeSchema)
       .optional()
       .describe(
-        "Content attributes (PAGE_TYPE in Saleor API) that can be referenced by modelTypes. These are created before modelTypes are processed."
+        "Content attributes (PAGE_TYPE in Saleor API) that can be referenced by modelTypes. These are created before modelTypes are processed.",
       ),
     customerAttributes: z
       .array(customerAttributeSchema)
       .optional()
       .describe(
-        "Customer attributes (CUSTOMER_TYPE in Saleor API) that can be referenced by customerTypes. These are created before customerTypes are processed."
+        "Customer attributes (CUSTOMER_TYPE in Saleor API) that can be referenced by customerTypes. These are created before customerTypes are processed.",
       ),
     productTypes: z
       .array(productTypeSchema)
       .optional()
       .describe(
-        "Product type templates that define the structure and attributes for groups of similar products. Each product must be assigned to a product type"
+        "Product type templates that define the structure and attributes for groups of similar products. Each product must be assigned to a product type",
       ),
     pageTypes: z
       .array(pageTypeSchema)
       .optional()
       .describe(
-        "Page type templates that define the structure and attributes for CMS pages. Useful for creating structured content like blog posts, landing pages, etc"
+        "Page type templates that define the structure and attributes for CMS pages. Useful for creating structured content like blog posts, landing pages, etc",
       ),
     modelTypes: z
       .array(modelTypeSchema)
       .optional()
       .describe(
-        "Model type templates that define the structure and attributes for content models (renamed from page types). Useful for creating structured content with custom fields"
+        "Model type templates that define the structure and attributes for content models (renamed from page types). Useful for creating structured content with custom fields",
       ),
     customerTypes: z
       .array(customerTypeSchema)
       .optional()
       .describe(
-        "Customer type templates that define the structure and attributes for groups of customers. Every customer belongs to a customer type; one of them is the default assigned to customers with no explicit type"
+        "Customer type templates that define the structure and attributes for groups of customers. Every customer belongs to a customer type; one of them is the default assigned to customers with no explicit type",
       ),
     categories: z
       .array(categorySchema)
       .optional()
       .describe(
-        "Hierarchical product categorization system. Categories can have subcategories and help organize products for navigation and filtering"
+        "Hierarchical product categorization system. Categories can have subcategories and help organize products for navigation and filtering",
       ),
     collections: z
       .array(collectionSchema)
       .optional()
       .describe(
-        "Product collections for grouping and merchandising products. Collections can be published to specific channels and contain curated product lists"
+        "Product collections for grouping and merchandising products. Collections can be published to specific channels and contain curated product lists",
       ),
     products: z
       .array(productSchema)
       .optional()
       .describe(
-        "Individual product definitions including variants, attributes, and channel-specific settings like pricing and availability"
+        "Individual product definitions including variants, attributes, and channel-specific settings like pricing and availability",
       ),
     models: z
       .array(modelSchema)
       .optional()
       .describe(
-        "Content models/pages with structured data based on model types. Models can have custom attributes and content for flexible CMS functionality"
+        "Content models/pages with structured data based on model types. Models can have custom attributes and content for flexible CMS functionality",
       ),
     menus: z
       .array(menuSchema)
       .optional()
       .describe(
-        "Navigation menu structures with hierarchical menu items. Menu items can link to categories, collections, pages, or external URLs"
+        "Navigation menu structures with hierarchical menu items. Menu items can link to categories, collections, pages, or external URLs",
       ),
   })
   .describe(
-    "Configuration schema for Saleor Configurator YAML files. This defines all available fields, their types, and validation rules for managing Saleor e-commerce store configuration as code"
+    "Configuration schema for Saleor Configurator YAML files. This defines all available fields, their types, and validation rules for managing Saleor e-commerce store configuration as code",
   );
 
 export type SaleorConfig = z.infer<typeof configSchema>;

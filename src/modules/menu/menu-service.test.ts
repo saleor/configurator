@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { CategoryService } from "../category/category-service";
 import type { CollectionService } from "../collection/collection-service";
 import type { MenuInput } from "../config/schema/schema";
@@ -84,7 +85,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       await expect(service.createMenu(invalidInput)).rejects.toThrow(MenuValidationError);
@@ -106,7 +107,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       await expect(service.createMenu(invalidInput)).rejects.toThrow(MenuValidationError);
@@ -114,6 +115,7 @@ describe("MenuService", () => {
 
     it("should accept valid menu input", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
@@ -130,10 +132,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const result = await service.createMenu(mockMenuInput);
+
       expect(result).toBeDefined();
       expect(mockOperations.createMenu).toHaveBeenCalled();
     });
@@ -155,10 +158,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithCategory = { name: "Electronics", category: "electronics-technology" };
+
       expect(() => service.validateMenuItemInput(itemWithCategory)).not.toThrow();
     });
 
@@ -177,10 +181,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithPage = { name: "About", page: "about" };
+
       expect(() => service.validateMenuItemInput(itemWithPage)).not.toThrow();
     });
 
@@ -199,10 +204,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithCollection = { name: "Featured", collection: "featured-products" };
+
       expect(() => service.validateMenuItemInput(itemWithCollection)).not.toThrow();
     });
 
@@ -221,10 +227,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithUrl = { name: "External", url: "https://example.com" };
+
       expect(() => service.validateMenuItemInput(itemWithUrl)).not.toThrow();
     });
 
@@ -243,10 +250,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithoutTarget = { name: "Invalid Item" };
+
       expect(() => service.validateMenuItemInput(itemWithoutTarget)).toThrow(MenuValidationError);
     });
 
@@ -265,12 +273,13 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const itemWithMultipleTargets = { name: "Invalid", category: "cat", page: "page" };
+
       expect(() => service.validateMenuItemInput(itemWithMultipleTargets)).toThrow(
-        MenuValidationError
+        MenuValidationError,
       );
     });
   });
@@ -278,8 +287,10 @@ describe("MenuService", () => {
   describe("getOrCreateMenu", () => {
     it("should not create a menu that already exists", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getMenuBySlug.mockResolvedValue(mockMenu); // Mock the direct lookup
       const mockUpdatedMenu = { ...mockMenu, items: [] }; // Convert to array for syncMenuItems
+
       mockOperations.updateMenu.mockResolvedValue(mockUpdatedMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
       const mockCategoryService = {
@@ -295,7 +306,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const result = await service.getOrCreateMenu(mockMenuInput);
@@ -307,6 +318,7 @@ describe("MenuService", () => {
 
     it("should create a new menu when it doesn't exist", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getMenuBySlug.mockResolvedValue(null); // Menu doesn't exist
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
@@ -323,7 +335,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const result = await service.getOrCreateMenu(mockMenuInput);
@@ -351,7 +363,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       await expect(service.bootstrapMenus(duplicateMenus)).rejects.toThrow(MenuValidationError);
@@ -361,6 +373,7 @@ describe("MenuService", () => {
       const menus = [mockMenuInput, { ...mockMenuInput, slug: "second-menu", name: "Second Menu" }];
 
       const mockOperations = createMockOperations();
+
       mockOperations.getMenus.mockResolvedValue([]);
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
@@ -377,7 +390,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const results = await service.bootstrapMenus(menus);
@@ -391,6 +404,7 @@ describe("MenuService", () => {
     it("should handle menus without items", async () => {
       const menuWithoutItems = { ...mockMenuInput, items: [] };
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
@@ -407,10 +421,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const result = await service.createMenu(menuWithoutItems);
+
       expect(result).toBeDefined();
       expect(mockOperations.createMenu).toHaveBeenCalled();
     });
@@ -444,6 +459,7 @@ describe("MenuService", () => {
       };
 
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
@@ -460,16 +476,18 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const result = await service.createMenu(hierarchicalMenu);
+
       expect(result).toBeDefined();
       expect(mockOperations.createMenu).toHaveBeenCalled();
     });
 
     it("should resolve category slugs to IDs when creating menu items", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
 
@@ -493,7 +511,7 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       const menuInput = {
@@ -523,12 +541,13 @@ describe("MenuService", () => {
       expect(mockOperations.createMenuItem).toHaveBeenCalledWith(
         expect.objectContaining({
           category: "Q2F0ZWdvcnk6MQ==", // The resolved ID, not the slug
-        })
+        }),
       );
     });
 
     it("fails the menu before changing anything when a category is missing", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       const mockCategoryService = {
         getCategoryBySlug: vi.fn().mockResolvedValue(null),
@@ -540,7 +559,7 @@ describe("MenuService", () => {
           name: "navbar",
           slug: "navbar",
           items: [{ name: "Photobook", category: "photobooks" }],
-        })
+        }),
       ).rejects.toThrow('category "photobooks" (item "Photobook")');
       expect(mockOperations.createMenu).not.toHaveBeenCalled();
       expect(mockOperations.createMenuItem).not.toHaveBeenCalled();
@@ -548,6 +567,7 @@ describe("MenuService", () => {
 
     it("keeps the existing items when an updated menu links to a missing page", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.updateMenu.mockResolvedValue(mockMenu);
       const mockModelService = {
         getModelBySlug: vi.fn().mockResolvedValue(null),
@@ -559,7 +579,7 @@ describe("MenuService", () => {
           name: "navbar",
           slug: "navbar",
           items: [{ name: "About", page: "about-us" }],
-        })
+        }),
       ).rejects.toThrow('page "about-us" (item "About")');
       expect(mockOperations.updateMenu).not.toHaveBeenCalled();
       expect(mockOperations.deleteMenuItem).not.toHaveBeenCalled();
@@ -567,6 +587,7 @@ describe("MenuService", () => {
 
     it("should handle missing category services gracefully", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.createMenu.mockResolvedValue(mockMenu);
       mockOperations.createMenuItem.mockResolvedValue({ id: "item-1", name: "Test Item" });
 
@@ -588,6 +609,7 @@ describe("MenuService", () => {
 
       // Verify createMenuItem was called without the category field
       const call = mockOperations.createMenuItem.mock.calls[0][0];
+
       expect(call).toBeDefined();
       expect(call).not.toHaveProperty("category"); // No category service = no category field
     });
@@ -596,6 +618,7 @@ describe("MenuService", () => {
   describe("error handling", () => {
     it("should throw MenuOperationError on create failure", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getMenus.mockResolvedValue([]);
       mockOperations.createMenu.mockRejectedValue(new Error("API Error"));
       const mockCategoryService = {
@@ -611,16 +634,17 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       await expect(service.createMenu(mockMenuInput)).rejects.toThrow(
-        /Failed to create menu.*API Error/
+        /Failed to create menu.*API Error/,
       );
     });
 
     it("should throw MenuOperationError on update failure", async () => {
       const mockOperations = createMockOperations();
+
       mockOperations.getMenus.mockResolvedValue([]);
       mockOperations.updateMenu.mockRejectedValue(new Error("API Error"));
       const mockCategoryService = {
@@ -636,11 +660,11 @@ describe("MenuService", () => {
         mockOperations,
         mockCategoryService,
         mockCollectionService,
-        mockModelService
+        mockModelService,
       );
 
       await expect(service.updateMenu("1", mockMenuInput)).rejects.toThrow(
-        /Failed to update menu.*API Error/
+        /Failed to update menu.*API Error/,
       );
     });
   });

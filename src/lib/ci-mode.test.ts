@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+
 import { isCiOutputMode, isNonInteractiveEnvironment } from "./ci-mode";
 
 describe("isNonInteractiveEnvironment", () => {

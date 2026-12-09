@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../modules/attribute/attribute-cache";
 import { EnhancedDeploymentPipeline, executeEnhancedDeployment } from "./enhanced-pipeline";
 import { StageAggregateError } from "./errors";
@@ -110,7 +111,7 @@ describe("EnhancedDeploymentPipeline", () => {
       const partialError = new StageAggregateError(
         "Some items failed",
         [{ entity: "Product 1", error: new Error("Category not found") }],
-        ["Product 2", "Product 3"]
+        ["Product 2", "Product 3"],
       );
 
       const stage1: DeploymentStage = {
@@ -264,7 +265,7 @@ describe("executeEnhancedDeployment", () => {
     const partialError = new StageAggregateError(
       "Partial failure",
       [{ entity: "Item 1", error: new Error("Failed") }],
-      ["Item 2"]
+      ["Item 2"],
     );
 
     const stages: DeploymentStage[] = [
@@ -310,8 +311,8 @@ describe("executeEnhancedDeployment", () => {
             new StageAggregateError(
               "Partial",
               [{ entity: "Failed Item", error: new Error("Error") }],
-              ["Success Item"]
-            )
+              ["Success Item"],
+            ),
           ),
       },
       {

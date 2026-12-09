@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ProductError } from "./errors";
 import { ProductRepository } from "./repository";
 
@@ -18,29 +19,31 @@ describe("ServiceErrorWrapper Integration - ProductService", () => {
   describe("Repository Error Handling (Raw Errors)", () => {
     it("should throw raw GraphQL errors from repository methods", async () => {
       const graphqlError = new Error("GraphQL network error");
+
       mockClient.query.mockResolvedValue({
         error: graphqlError,
         data: null,
       });
 
       await expect(repository.getProductBySlug("test-product")).rejects.toThrow(
-        "GraphQL network error"
+        "GraphQL network error",
       );
     });
 
     it("should not wrap errors in repository layer", async () => {
       const rawError = new Error("Raw repository error");
+
       mockClient.mutation.mockResolvedValue({
         error: rawError,
         data: null,
       });
 
       await expect(repository.updateProduct("prod-1", { name: "Updated" })).rejects.toThrow(
-        "Raw repository error"
+        "Raw repository error",
       );
       // Ensure error is not wrapped with ProductError or ServiceErrorWrapper context
       await expect(
-        repository.updateProduct("prod-1", { name: "Updated" })
+        repository.updateProduct("prod-1", { name: "Updated" }),
       ).rejects.not.toBeInstanceOf(ProductError);
     });
   });

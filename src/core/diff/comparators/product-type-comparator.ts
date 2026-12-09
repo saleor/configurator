@@ -52,13 +52,14 @@ export const productTypeComparator = entityComparator<ProductTypeEntity>({
 function compareAttributes(
   changes: ChangeSet,
   desired: readonly AttributeInput[],
-  current: readonly AttributeInput[]
+  current: readonly AttributeInput[],
 ): void {
   const desiredByName = new Map(desired.map((a) => [getAttributeName(a), a]));
   const currentByName = new Map(current.map((a) => [getAttributeName(a), a]));
 
   for (const [name, desiredAttribute] of desiredByName) {
     const currentAttribute = currentByName.get(name);
+
     if (!currentAttribute) {
       changes.record([name], {
         kind: "added",
@@ -70,6 +71,7 @@ function compareAttributes(
 
     const desiredSelection = getVariantSelection(desiredAttribute);
     const currentSelection = getVariantSelection(currentAttribute);
+
     if (desiredSelection !== currentSelection) {
       changes.record([name, "variantSelection"], {
         current: currentSelection,

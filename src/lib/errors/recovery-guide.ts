@@ -268,6 +268,7 @@ export function getSuggestions(errorMessage: string | undefined | null): Recover
 
   for (const [pattern, getSuggestion] of patterns) {
     const match = errorMessage.match(pattern);
+
     if (match) {
       suggestions.push(getSuggestion(match));
     }
@@ -291,6 +292,7 @@ export function getSuggestions(errorMessage: string | undefined | null): Recover
 export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
   return suggestions.flatMap((suggestion) => {
     const lines: string[] = [];
+
     if (suggestion.fix) {
       lines.push(`→ Fix: ${suggestion.fix}`);
     }
@@ -300,6 +302,7 @@ export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
     if (suggestion.command) {
       lines.push(`→ Run: ${suggestion.command}`);
     }
+
     return lines;
   });
 }
@@ -310,7 +313,7 @@ export function formatSuggestions(suggestions: RecoverySuggestion[]): string[] {
  */
 export function registerPattern(
   pattern: RegExp,
-  getSuggestion: (match: RegExpMatchArray) => RecoverySuggestion
+  getSuggestion: (match: RegExpMatchArray) => RecoverySuggestion,
 ): void {
   // Check for duplicate pattern
   for (const existingPattern of patterns.keys()) {
@@ -321,6 +324,7 @@ export function registerPattern(
 
   // Limit total patterns to prevent memory issues
   const MAX_PATTERNS = 100;
+
   if (patterns.size >= MAX_PATTERNS) {
     throw new Error(`Maximum number of patterns (${MAX_PATTERNS}) reached`);
   }

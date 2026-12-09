@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { BaseError, EnvironmentVariableError } from "../shared";
 
 // Test error class for testing BaseError
@@ -35,6 +36,7 @@ describe("BaseError", () => {
     }
 
     const error = new CustomError("Custom error");
+
     expect(error.code).toBe("CUSTOM_ERROR_CODE");
   });
 });

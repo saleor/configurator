@@ -18,6 +18,7 @@ export function trackSpinner(spinner: TerminalSpinner): void {
  */
 export function writeAboveSpinner(write: () => void): void {
   const spinner = activeSpinner?.isSpinning ? activeSpinner : undefined;
+
   spinner?.clear();
   write();
   spinner?.render();

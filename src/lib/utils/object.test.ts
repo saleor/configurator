@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+
 import { object } from "./object";
 
 describe("object", () => {
   describe("filterUndefinedValues", () => {
     it("should filter out undefined values from a flat object", () => {
       const obj = { a: 1, b: undefined, c: 3, d: null, e: 0, f: "" };
+
       expect(object.filterUndefinedValues(obj)).toEqual({
         a: 1,
         c: 3,
@@ -27,6 +29,7 @@ describe("object", () => {
         },
         h: undefined,
       };
+
       expect(object.filterUndefinedValues(obj)).toEqual({
         a: 1,
         b: {
@@ -47,6 +50,7 @@ describe("object", () => {
           { f: undefined, g: 2 },
         ],
       };
+
       expect(object.filterUndefinedValues(obj)).toEqual({
         a: [1, undefined, 3], // Arrays should preserve undefined values
         c: [{ d: 1 }, { g: 2 }],
@@ -55,6 +59,7 @@ describe("object", () => {
 
     it("should return empty object when all values are undefined", () => {
       const obj = { a: undefined, b: undefined };
+
       expect(object.filterUndefinedValues(obj)).toEqual({});
     });
 
@@ -71,6 +76,7 @@ describe("object", () => {
         e: undefined,
         f: NaN,
       };
+
       expect(object.filterUndefinedValues(obj)).toEqual({
         a: false,
         b: 0,

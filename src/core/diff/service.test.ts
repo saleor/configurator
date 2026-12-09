@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 import { ConfigurationLoadError, RemoteConfigurationError } from "../errors/configuration-errors";
 import type { ServiceContainer } from "../service-container";
@@ -307,7 +308,7 @@ describe("DiffService", () => {
       // Act & Assert
       await expect(diffService.compare()).rejects.toThrow(RemoteConfigurationError);
       await expect(diffService.compare()).rejects.toThrow(
-        "Failed to retrieve remote configuration"
+        "Failed to retrieve remote configuration",
       );
     });
 
@@ -319,7 +320,7 @@ describe("DiffService", () => {
 
       mockServices.configStorage.load = vi.fn().mockResolvedValue({});
       mockServices.configuration.retrieveWithoutSaving = vi.fn().mockImplementation(
-        () => new Promise((resolve) => setTimeout(resolve, 200)) // Takes longer than timeout
+        () => new Promise((resolve) => setTimeout(resolve, 200)), // Takes longer than timeout
       );
 
       // Act & Assert
@@ -373,6 +374,7 @@ describe("DiffService", () => {
       });
 
       const config: SaleorConfig = {};
+
       mockServices.configStorage.load = vi.fn().mockResolvedValue(config);
       mockServices.configuration.retrieveWithoutSaving = vi.fn().mockResolvedValue(config);
 
@@ -435,6 +437,7 @@ describe("DiffService", () => {
 
       // Verify entities are detected correctly
       const entityTypes = summary.results.map((r) => r.entityType);
+
       expect(entityTypes).toContain("Shop Settings");
       expect(entityTypes).toContain("Channels");
       expect(entityTypes).toContain("Product Types");
@@ -499,6 +502,7 @@ describe("DiffService", () => {
       const newChannels = summary.results
         .filter((r) => r.operation === "CREATE" && r.entityType === "Channels")
         .map((r) => r.entityName);
+
       expect(newChannels).toContain("eu");
       expect(newChannels).toContain("uk");
     });
@@ -556,6 +560,7 @@ describe("DiffService", () => {
       const deletedChannels = summary.results
         .filter((r) => r.operation === "DELETE")
         .map((r) => r.entityName);
+
       expect(deletedChannels).toContain("test");
       expect(deletedChannels).toContain("old");
     });
@@ -643,8 +648,10 @@ describe("DiffService", () => {
       // Act
       const summary = await diffService.compare();
 
-      // Assert
-      // channels are not in local config, so they are not managed and not reported as deletions
+      /*
+       * Assert
+       * channels are not in local config, so they are not managed and not reported as deletions
+       */
       expect(summary.totalChanges).toBe(1);
       expect(summary.creates).toBe(1); // Shop settings
       expect(summary.deletes).toBe(0);
@@ -789,6 +796,7 @@ describe("DiffService", () => {
       expect(summary.deletes).toBe(2);
 
       const deletions = summary.results.filter((r) => r.operation === "DELETE");
+
       expect(deletions).toHaveLength(2);
       expect(deletions.map((r) => r.entityName)).toContain("old");
       expect(deletions.map((r) => r.entityName)).toContain("Deprecated Type");

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../../modules/attribute/attribute-cache";
 import type { SaleorConfigurator } from "../../configurator";
 import { DeploymentPipeline } from "../pipeline";
@@ -106,7 +107,7 @@ describe("DeploymentPipeline", () => {
       pipeline.addStage(failingStage);
 
       await expect(pipeline.execute(mockContext)).rejects.toThrow(
-        'Deployment failed during "Failing Stage": Stage error'
+        'Deployment failed during "Failing Stage": Stage error',
       );
     });
 
@@ -140,7 +141,7 @@ describe("DeploymentPipeline", () => {
       pipeline.addStage(stage);
 
       await expect(pipeline.execute(mockContext)).rejects.toThrow(
-        'Deployment failed during "Throwing Stage": Unknown error'
+        'Deployment failed during "Throwing Stage": Unknown error',
       );
     });
   });

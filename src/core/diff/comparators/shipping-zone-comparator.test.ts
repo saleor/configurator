@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/config/schema/schema";
 import { shippingZoneComparator } from "./shipping-zone-comparator";
 
@@ -151,14 +152,14 @@ describe("ShippingZoneComparator", () => {
           field: "description",
           currentValue: "United States shipping zone",
           desiredValue: "Updated description",
-        })
+        }),
       );
       expect(results[0].changes).toContainEqual(
         expect.objectContaining({
           field: "default",
           currentValue: false,
           desiredValue: true,
-        })
+        }),
       );
     });
 
@@ -220,7 +221,7 @@ describe("ShippingZoneComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].changes).toContainEqual(
-        expect.objectContaining({ path: ["shippingMethods", "Express Shipping"], kind: "added" })
+        expect.objectContaining({ path: ["shippingMethods", "Express Shipping"], kind: "added" }),
       );
     });
 
@@ -237,7 +238,10 @@ describe("ShippingZoneComparator", () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].changes).toContainEqual(
-        expect.objectContaining({ path: ["shippingMethods", "Standard Shipping"], kind: "removed" })
+        expect.objectContaining({
+          path: ["shippingMethods", "Standard Shipping"],
+          kind: "removed",
+        }),
       );
     });
 
@@ -290,7 +294,7 @@ describe("ShippingZoneComparator", () => {
       const zones = [mockLocalZone, duplicateZone];
 
       expect(() => comparator.compare(zones, [])).toThrow(
-        "Duplicate entity identifiers found in Shipping Zones: US Zone"
+        "Duplicate entity identifiers found in Shipping Zones: US Zone",
       );
     });
   });

@@ -32,7 +32,7 @@ export abstract class DeploymentError extends Error {
     message: string,
     public readonly suggestions: readonly string[],
     public readonly context?: Record<string, unknown>,
-    public readonly originalError?: Error | unknown
+    public readonly originalError?: Error | unknown,
   ) {
     super(message);
     this.name = this.constructor.name;
@@ -58,7 +58,7 @@ export abstract class DeploymentError extends Error {
       lines.push(
         "",
         "Details:",
-        ...Object.entries(this.context).map(([key, value]) => `  • ${key}: ${value}`)
+        ...Object.entries(this.context).map(([key, value]) => `  • ${key}: ${value}`),
       );
     }
 
@@ -66,7 +66,7 @@ export abstract class DeploymentError extends Error {
       lines.push(
         "",
         "Suggested actions:",
-        ...this.suggestions.map((suggestion, index) => `  ${index + 1}. ${suggestion}`)
+        ...this.suggestions.map((suggestion, index) => `  ${index + 1}. ${suggestion}`),
       );
     }
 
@@ -141,7 +141,7 @@ export class ValidationDeploymentError extends DeploymentError {
     message: string,
     validationErrors: readonly string[],
     context?: Record<string, unknown>,
-    originalError?: Error | unknown
+    originalError?: Error | unknown,
   ) {
     const suggestions = [
       "Review the validation errors above",
@@ -178,9 +178,11 @@ export class StageAggregateError extends DeploymentError {
       entity: string;
       error: Error;
     }>,
-    public readonly successes: string[] = []
+    public readonly successes: string[] = [],
   ) {
-    const summary = `${stageName} failed for ${failures.length} of ${failures.length + successes.length} entities`;
+    const summary = `${stageName} failed for ${failures.length} of ${
+      failures.length + successes.length
+    } entities`;
 
     const suggestions = [
       "Review the individual errors below",
@@ -225,13 +227,14 @@ export class StageAggregateError extends DeploymentError {
         ...this.failures.flatMap(({ entity, error }) => {
           const suggestions = ErrorRecoveryGuide.getSuggestions(error.message);
           const formattedSuggestions = ErrorRecoveryGuide.formatSuggestions(suggestions);
+
           return [
             `  • ${entity}`,
             `    Error: ${error.message}`,
             ...formattedSuggestions.map((suggestion) => `    ${suggestion}`),
             "",
           ];
-        })
+        }),
       );
     }
 
@@ -239,7 +242,7 @@ export class StageAggregateError extends DeploymentError {
     if (this.suggestions.length > 0) {
       lines.push(
         "General suggestions:",
-        ...this.suggestions.map((suggestion, index) => `  ${index + 1}. ${suggestion}`)
+        ...this.suggestions.map((suggestion, index) => `  ${index + 1}. ${suggestion}`),
       );
     }
 
@@ -258,7 +261,7 @@ export class PartialDeploymentError extends DeploymentError {
     public readonly completedOperations: readonly string[],
     public readonly failedOperations: readonly { operation: string; error: string }[],
     context?: Record<string, unknown>,
-    originalError?: Error | unknown
+    originalError?: Error | unknown,
   ) {
     const suggestions = [
       "Review the failed operations above",
@@ -305,14 +308,14 @@ export class PartialDeploymentError extends DeploymentError {
           (this.completedOperations.length > 0 ? this.completedOperations.length + 3 : 0),
         0,
         "",
-        "❌ Failed operations:"
+        "❌ Failed operations:",
       );
       this.failedOperations.forEach(({ operation, error }) => {
         lines.splice(
           insertIndex +
             (this.completedOperations.length > 0 ? this.completedOperations.length + 5 : 2),
           0,
-          `  • ${operation}: ${error}`
+          `  • ${operation}: ${error}`,
         );
       });
     }
@@ -365,7 +368,7 @@ const ERROR_MATCHERS: ErrorMatcher[] = [
         "Duplicate entity identifiers found",
         [error.message],
         { operation: op },
-        error
+        error,
       ),
   },
   {
@@ -381,7 +384,7 @@ const ERROR_MATCHERS: ErrorMatcher[] = [
         "Configuration file error",
         [error.message],
         { operation: op },
-        error
+        error,
       ),
   },
   {
@@ -412,7 +415,7 @@ const ERROR_MATCHERS: ErrorMatcher[] = [
         "Configuration validation failed",
         [error.message],
         { operation: op },
-        error
+        error,
       ),
   },
 ];

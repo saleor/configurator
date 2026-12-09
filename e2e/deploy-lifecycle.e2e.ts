@@ -1,5 +1,7 @@
 import path from "node:path";
+
 import { beforeAll, describe, expect, inject, it } from "vitest";
+
 import { type DeployResult, type Envelope, saleorCli } from "./lib/cli";
 import {
   readSaleor,
@@ -107,6 +109,7 @@ async function readSeededStore(slice: SeedSlice) {
     product: slice.products[0].slug,
     collection: slice.collections[0].slug,
   });
+
   return { ...data, warehouse: data.warehouse.edges[0]?.node };
 }
 
@@ -149,6 +152,7 @@ describe("deploying a store slice to an empty Saleor", () => {
 
   it("creates the warehouse as configured", () => {
     const { address } = warehouse;
+
     expect(store.warehouse).toEqual({
       name: warehouse.name,
       email: warehouse.email,
@@ -186,6 +190,7 @@ describe("deploying a store slice to an empty Saleor", () => {
 
   it("creates the product with its attribute, media, listing and variant", () => {
     const [listing] = product.channelListings;
+
     expect(store.product).toMatchObject({
       name: product.name,
       productType: { name: productType.name },
@@ -262,6 +267,7 @@ describe("deploying a store slice to an empty Saleor", () => {
 
     it("reports no changes when deployed a third time", () => {
       const third = saleorCli(inject("saleor"), dir).deploy(seedPath);
+
       expect(third.exitCode).toBe(0);
       expect(third.result.status).toBe("no-changes");
     });
@@ -272,17 +278,20 @@ describe("deploying a store slice to an empty Saleor", () => {
 
     beforeAll(() => {
       const introspect = saleorCli(inject("saleor"), dir).introspect(introspectedPath());
+
       expect(introspect.exitCode).toBe(0);
     });
 
     it("diffs an introspected file against the store with no changes", () => {
       const diff = saleorCli(inject("saleor"), dir).diff(introspectedPath());
+
       expect(diff.exitCode).toBe(0);
       expect(diff.result.summary.totalChanges).toBe(0);
     });
 
     it("deploys an introspected file with no changes", () => {
       const deploy = saleorCli(inject("saleor"), dir).deploy(introspectedPath());
+
       expect(deploy.exitCode).toBe(0);
       expect(deploy.result.status).toBe("no-changes");
     });

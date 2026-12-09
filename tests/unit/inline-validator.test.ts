@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../src/modules/config/schema/schema";
 import {
   extractInlineAttributeNames,
@@ -54,7 +55,7 @@ describe("inline-attribute-validator", () => {
           name: "Color",
           inputType: "DROPDOWN",
           values: ["Red", "Blue"],
-        })
+        }),
       ).toBe(true);
     });
 
@@ -81,7 +82,7 @@ describe("inline-attribute-validator", () => {
     it("returns false if both attribute and inputType are present", () => {
       // If 'attribute' key is present, it's a reference, not inline
       expect(
-        isInlineAttributeDefinition({ attribute: "Color", inputType: "DROPDOWN", name: "Color" })
+        isInlineAttributeDefinition({ attribute: "Color", inputType: "DROPDOWN", name: "Color" }),
       ).toBe(false);
     });
   });
@@ -93,11 +94,13 @@ describe("inline-attribute-validator", () => {
         { attribute: "Size" },
         { name: "Material", inputType: "TEXT" },
       ];
+
       expect(extractInlineAttributeNames(attrs)).toEqual(["Color", "Material"]);
     });
 
     it("returns empty array when no inline definitions", () => {
       const attrs = [{ attribute: "Color" }, { attribute: "Size" }];
+
       expect(extractInlineAttributeNames(attrs)).toEqual([]);
     });
 
@@ -118,6 +121,7 @@ describe("inline-attribute-validator", () => {
           },
         ],
       };
+
       expect(validateNoInlineDefinitions(config)).toEqual([]);
     });
 
@@ -132,6 +136,7 @@ describe("inline-attribute-validator", () => {
         ],
       };
       const errors = validateNoInlineDefinitions(config);
+
       expect(errors).toHaveLength(1);
       expect(errors[0].entityType).toBe("productTypes");
       expect(errors[0].entityName).toBe("Apparel");
@@ -151,6 +156,7 @@ describe("inline-attribute-validator", () => {
         ],
       };
       const errors = validateNoInlineDefinitions(config);
+
       expect(errors).toHaveLength(1);
       expect(errors[0].inlineAttributeNames).toContain("Size");
     });
@@ -165,6 +171,7 @@ describe("inline-attribute-validator", () => {
         ],
       };
       const errors = validateNoInlineDefinitions(config);
+
       expect(errors).toHaveLength(1);
       expect(errors[0].entityType).toBe("modelTypes");
       expect(errors[0].entityName).toBe("Article");
@@ -194,6 +201,7 @@ describe("inline-attribute-validator", () => {
         ],
       };
       const errors = validateNoInlineDefinitions(config);
+
       expect(errors).toHaveLength(3);
     });
 
@@ -209,6 +217,7 @@ describe("inline-attribute-validator", () => {
           },
         ],
       };
+
       expect(validateNoInlineDefinitions(config)).toEqual([]);
     });
 
@@ -217,6 +226,7 @@ describe("inline-attribute-validator", () => {
         productTypes: [],
         modelTypes: [],
       };
+
       expect(validateNoInlineDefinitions(config)).toEqual([]);
     });
   });
@@ -232,6 +242,7 @@ describe("inline-attribute-validator", () => {
           },
         ],
       };
+
       expect(hasInlineAttributeDefinitions(config)).toBe(true);
     });
 
@@ -245,11 +256,13 @@ describe("inline-attribute-validator", () => {
           },
         ],
       };
+
       expect(hasInlineAttributeDefinitions(config)).toBe(false);
     });
 
     it("returns false for empty config", () => {
       const config: SaleorConfig = {};
+
       expect(hasInlineAttributeDefinitions(config)).toBe(false);
     });
   });

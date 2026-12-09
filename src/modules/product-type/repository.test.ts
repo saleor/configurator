@@ -1,11 +1,12 @@
 import type { Client, TypedDocumentNode } from "@urql/core";
 import { describe, expect, it, vi } from "vitest";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { ProductTypeRepository } from "./repository";
 
 /** Create a mock client for testing */
 const createMockClient = (
-  mutationResponse: { data?: unknown; error?: { graphQLErrors: Array<{ message: string }> } } = {}
+  mutationResponse: { data?: unknown; error?: { graphQLErrors: Array<{ message: string }> } } = {},
 ): Client =>
   ({
     query: vi.fn(),
@@ -61,7 +62,7 @@ describe("ProductTypeRepository", () => {
         repository.updateAttributeAssignments({
           productTypeId: "product-type-1",
           operations: [{ id: "invalid-attr", variantSelection: true }],
-        })
+        }),
       ).rejects.toThrow(GraphQLError);
     });
 
@@ -82,7 +83,7 @@ describe("ProductTypeRepository", () => {
         repository.updateAttributeAssignments({
           productTypeId: "product-type-1",
           operations: [{ id: "attr-1", variantSelection: true }],
-        })
+        }),
       ).rejects.toThrow(GraphQLError);
     });
   });
@@ -94,6 +95,7 @@ describe("ProductTypeRepository", () => {
         query: vi.fn(),
         mutation: vi.fn().mockImplementation((_doc: TypedDocumentNode, variables: unknown) => {
           capturedVariables.push(variables);
+
           return Promise.resolve({
             data: {
               productAttributeAssign: {
@@ -135,6 +137,7 @@ describe("ProductTypeRepository", () => {
         query: vi.fn(),
         mutation: vi.fn().mockImplementation((_doc: TypedDocumentNode, variables: unknown) => {
           capturedVariables.push(variables);
+
           return Promise.resolve({
             data: {
               productAttributeAssign: {

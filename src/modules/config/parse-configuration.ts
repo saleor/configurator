@@ -11,18 +11,20 @@ export function parseConfiguration(rawConfig: unknown): SaleorConfig {
     throw new ZodValidationError(
       `The 'attributes' section is no longer supported. ` +
         `Use 'productAttributes' and 'contentAttributes' instead. ` +
-        `Run '${COMMAND_NAME} introspect' to migrate your config.`
+        `Run '${COMMAND_NAME} introspect' to migrate your config.`,
     );
   }
   const result = checkConfiguration(rawConfig);
+
   if (!result.success) {
     throw ZodValidationError.fromZodError(
       result.error,
-      "Configuration file doesn't match the expected schema"
+      "Configuration file doesn't match the expected schema",
     );
   }
   for (const warning of summarizeUnknownKeys(result.unknownKeys)) {
     logger.warn(warning.message);
   }
+
   return mergeWarehouseShippingZoneLinks(result.data);
 }

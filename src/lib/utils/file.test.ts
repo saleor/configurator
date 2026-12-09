@@ -1,5 +1,7 @@
 import * as fs from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   createBackup,
   createBackupPath,
@@ -73,6 +75,7 @@ describe("File Utilities", () => {
       // Arrange
       const originalPath = "config.yml";
       const mockDate = new Date("2023-12-01T10:30:00.000Z");
+
       vi.setSystemTime(mockDate);
 
       // Act
@@ -86,6 +89,7 @@ describe("File Utilities", () => {
       // Arrange
       const originalPath = "my.config.file.yaml";
       const mockDate = new Date("2023-12-01T10:30:00.000Z");
+
       vi.setSystemTime(mockDate);
 
       // Act
@@ -99,6 +103,7 @@ describe("File Utilities", () => {
       // Arrange
       const originalPath = "configfile";
       const mockDate = new Date("2023-12-01T10:30:00.000Z");
+
       vi.setSystemTime(mockDate);
 
       // Act
@@ -114,6 +119,7 @@ describe("File Utilities", () => {
       // Arrange
       const filePath = "config.yml";
       const mockDate = new Date("2023-12-01T10:30:00.000Z");
+
       vi.setSystemTime(mockDate);
 
       mockFs.existsSync.mockReturnValue(true);
@@ -126,7 +132,7 @@ describe("File Utilities", () => {
       expect(result).toBe("config.backup.2023-12-01T10-30-00-000Z.yml");
       expect(mockFs.promises.copyFile).toHaveBeenCalledWith(
         "config.yml",
-        "config.backup.2023-12-01T10-30-00-000Z.yml"
+        "config.backup.2023-12-01T10-30-00-000Z.yml",
       );
     });
 
@@ -145,6 +151,7 @@ describe("File Utilities", () => {
     it("should return null and log warning when backup fails", async () => {
       // Arrange
       const filePath = "config.yml";
+
       mockFs.existsSync.mockReturnValue(true);
       mockFs.promises.copyFile = vi.fn().mockRejectedValue(new Error("Permission denied"));
 
@@ -160,6 +167,7 @@ describe("File Utilities", () => {
     it("should create directory recursively", async () => {
       // Arrange
       const dirPath = "path/to/directory";
+
       mockFs.promises.mkdir = vi.fn().mockResolvedValue(undefined);
 
       // Act
@@ -177,6 +185,7 @@ describe("File Utilities", () => {
       const existsError = new Error("Directory exists") as Error & {
         code: string;
       };
+
       existsError.code = "EEXIST";
       mockFs.promises.mkdir = vi.fn().mockRejectedValue(existsError);
 
@@ -190,6 +199,7 @@ describe("File Utilities", () => {
       const permissionError = new Error("Permission denied") as Error & {
         code: string;
       };
+
       permissionError.code = "EACCES";
       mockFs.promises.mkdir = vi.fn().mockRejectedValue(permissionError);
 
@@ -203,6 +213,7 @@ describe("File Utilities", () => {
       // Arrange
       const filePath = "test.txt";
       const content = "Hello, World!";
+
       mockFs.promises.readFile = vi.fn().mockResolvedValue(content);
 
       // Act
@@ -217,11 +228,12 @@ describe("File Utilities", () => {
       // Arrange
       const filePath = "nonexistent.txt";
       const originalError = new Error("File not found");
+
       mockFs.promises.readFile = vi.fn().mockRejectedValue(originalError);
 
       // Act & Assert
       await expect(readFile(filePath)).rejects.toThrow(
-        "Failed to read file nonexistent.txt: File not found"
+        "Failed to read file nonexistent.txt: File not found",
       );
     });
   });
@@ -231,6 +243,7 @@ describe("File Utilities", () => {
       // Arrange
       const filePath = "output.txt";
       const content = "Hello, World!";
+
       mockFs.promises.writeFile = vi.fn().mockResolvedValue(undefined);
 
       // Act
@@ -245,11 +258,12 @@ describe("File Utilities", () => {
       const filePath = "readonly.txt";
       const content = "Hello, World!";
       const originalError = new Error("Permission denied");
+
       mockFs.promises.writeFile = vi.fn().mockRejectedValue(originalError);
 
       // Act & Assert
       await expect(writeFile(filePath, content)).rejects.toThrow(
-        "Failed to write file readonly.txt: Permission denied"
+        "Failed to write file readonly.txt: Permission denied",
       );
     });
   });

@@ -19,9 +19,9 @@ export function isUnmanagedField(localValue: unknown, options?: FieldComparisonO
 export function withoutUnmanagedFields(
   remote: Readonly<Record<string, unknown>>,
   local: Readonly<Record<string, unknown>>,
-  options?: FieldComparisonOptions
+  options?: FieldComparisonOptions,
 ): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(remote).filter(([field]) => !isUnmanagedField(local[field], options))
+    Object.entries(remote).filter(([field]) => !isUnmanagedField(local[field], options)),
   );
 }

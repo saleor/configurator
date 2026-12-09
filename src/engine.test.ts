@@ -3,8 +3,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { CombinedError } from "@urql/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { OraProgressReporter } from "./cli/progress";
 import * as deployment from "./core/deployment";
 import { StageAggregateError } from "./core/deployment/errors";
@@ -37,6 +39,7 @@ const summary = {
 describe("in-process engine", () => {
   let directory: string;
   let file: string;
+
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), "configurator-engine-"));
     file = join(directory, "config.yml");
@@ -55,13 +58,14 @@ describe("in-process engine", () => {
       url: "https://example.test/graphql/",
       token: "secret",
     });
+
     expect(await configurator.introspect()).toEqual({});
     expect(await configurator.validate(file)).toEqual({});
     expect(configurator.serialize({})).toBe("{}\n");
     expect(await configurator.diff(file)).toEqual(summary);
     expect((await configurator.deploy(file, summary)).exitCode).toBe(0);
     await expect(configurator.validate(join(directory, "missing"))).rejects.toBeInstanceOf(
-      ConfiguratorError
+      ConfiguratorError,
     );
     expect(EngineOperationError).toBe(ConfiguratorError);
   });
@@ -73,6 +77,7 @@ describe("in-process engine", () => {
     const write = vi
       .spyOn(NodeFileSystem.prototype, "writeFile")
       .mockRejectedValue(new Error("Unexpected file write"));
+
     vi.spyOn(ConfigurationService.prototype, "retrieveWithoutSaving").mockResolvedValue({
       shop: { defaultMailSenderName: "Old" },
     });
@@ -83,11 +88,14 @@ describe("in-process engine", () => {
       token: "secret",
     });
     const validated = await configurator.validate(config);
+
     expect(validated).toEqual(config);
     expect(validated).not.toBe(config);
     const plan = await configurator.diff(config);
+
     expect(plan.totalChanges).toBe(1);
     const outcome = await configurator.deploy(config, plan);
+
     expect(outcome.exitCode).toBe(0);
     expect(update).toHaveBeenCalledWith({ defaultMailSenderName: "New" });
     expect(config.shop.defaultMailSenderName).toBe("New");
@@ -98,6 +106,7 @@ describe("in-process engine", () => {
   it("preserves classified network failures when deployment aborts", async () => {
     const error = new CombinedError({ networkError: new Error("fetch failed") });
     const remaining = vi.fn();
+
     vi.spyOn(deployment, "getAllStages").mockReturnValue([
       {
         name: "Network failure",
@@ -111,6 +120,7 @@ describe("in-process engine", () => {
       url: "https://example.test/graphql/",
       token: "secret",
     });
+
     await expect(configurator.deploy({}, summary)).rejects.toMatchObject({
       code: "NETWORK_ERROR",
       cause: error,
@@ -120,26 +130,30 @@ describe("in-process engine", () => {
 
   it("snapshots object input before awaiting remote configuration", async () => {
     const config = { shop: { defaultMailSenderName: "Approved" } };
+
     vi.spyOn(ConfigurationService.prototype, "retrieveWithoutSaving").mockImplementation(
       async () => {
         config.shop.defaultMailSenderName = "Changed during diff";
+
         return { shop: { defaultMailSenderName: "Old" } };
-      }
+      },
     );
     const plan = await createConfigurator({
       url: "https://example.test/graphql/",
       token: "secret",
     }).diff(config);
+
     expect(plan.results[0].changes).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "defaultMailSenderName", desiredValue: "Approved" }),
-      ])
+      ]),
     );
   });
 
   it("provides in-memory storage to stages that load configuration themselves", async () => {
     const config = { shop: { defaultMailSenderName: "Approved" } };
     const read = vi.spyOn(NodeFileSystem.prototype, "readFile");
+
     vi.spyOn(deployment, "getAllStages").mockReturnValue([
       {
         name: "Loads configuration",
@@ -155,6 +169,7 @@ describe("in-process engine", () => {
       url: "https://example.test/graphql/",
       token: "secret",
     }).deploy(config, summary);
+
     expect(result.exitCode).toBe(0);
     expect(read).not.toHaveBeenCalled();
   });
@@ -174,6 +189,7 @@ describe("in-process engine", () => {
       url: "https://example.test/graphql/",
       token: "secret",
     });
+
     await expect(configurator.validate(config)).rejects.toMatchObject({ code: "CONFIG_INVALID" });
     await expect(configurator.diff(config)).rejects.toMatchObject({ code: "CONFIG_INVALID" });
     await expect(configurator.deploy(config, summary)).rejects.toMatchObject({
@@ -204,8 +220,9 @@ describe("in-process engine", () => {
         env: { ...process.env, LOG_LEVEL: "invalid-host-value" },
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
-      }
+      },
     );
+
     expect(output).toBe("");
   });
 
@@ -217,7 +234,7 @@ describe("in-process engine", () => {
           throw new StageAggregateError(
             "Stage",
             [{ entity: "failed", error: new Error("rejected") }],
-            ["succeeded"]
+            ["succeeded"],
           );
         },
       },
@@ -232,6 +249,7 @@ describe("in-process engine", () => {
       updates: 1,
       results: [{ operation: "UPDATE", entityType: "Shop Settings", entityName: "Shop" }],
     });
+
     expect(result.exitCode).toBe(5);
     expect(result.result.overallStatus).toBe("partial");
     expect(result.result.stages[0].status).toBe("partial");
@@ -241,6 +259,7 @@ describe("in-process engine", () => {
   it("validates and serializes without creating a GraphQL client", async () => {
     vi.mocked(createClient).mockClear();
     const config = await validate(file);
+
     expect(serialize(config)).toContain("{}");
     expect(createClient).not.toHaveBeenCalled();
   });
@@ -262,11 +281,12 @@ describe("in-process engine", () => {
           { slug: "duplicate", name: "A", currencyCode: "USD", defaultCountry: "US" },
           { slug: "duplicate", name: "B", currencyCode: "USD", defaultCountry: "US" },
         ],
-      })
+      }),
     );
     const compare = vi.spyOn(DiffService.prototype, "compare");
+
     await expect(
-      createEngine({ url: "https://example.test/graphql/", token: "secret" }).diff(file)
+      createEngine({ url: "https://example.test/graphql/", token: "secret" }).diff(file),
     ).rejects.toMatchObject({
       code: "CONFIG_INVALID",
       issues: expect.arrayContaining([expect.objectContaining({ path: expect.any(String) })]),
@@ -283,9 +303,11 @@ describe("in-process engine", () => {
         logger.error("host must not see this");
         await Promise.resolve();
         logger.info("nor this");
+
         return {};
       });
     const engine = createEngine({ url: "https://example.test/graphql/", token: "secret" });
+
     expect(await engine.pull()).toEqual({});
     expect(pull).toHaveBeenCalledOnce();
     expect(output).not.toHaveBeenCalled();
@@ -295,8 +317,10 @@ describe("in-process engine", () => {
   it("returns diff results and deploys an empty plan silently", async () => {
     vi.spyOn(DiffService.prototype, "compare").mockResolvedValue(summary);
     const engine = createEngine({ url: "https://example.test/graphql/", token: "secret" });
+
     expect(await engine.diff(file)).toEqual(summary);
     const result = await engine.deploy(file, summary);
+
     expect(result.exitCode).toBe(0);
     expect(result.result.overallStatus).toBe("success");
   });
@@ -314,7 +338,7 @@ describe("in-process engine", () => {
   ])("classifies rejected store operations", async (error, code) => {
     vi.spyOn(ConfigurationService.prototype, "retrieveWithoutSaving").mockRejectedValue(error);
     await expect(
-      createEngine({ url: "https://example.test/graphql/", token: "secret" }).pull()
+      createEngine({ url: "https://example.test/graphql/", token: "secret" }).pull(),
     ).rejects.toMatchObject({ code });
     expect(classifyError(error).code).toBe(code);
   });

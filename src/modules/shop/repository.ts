@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
@@ -40,14 +41,14 @@ export class ShopRepository implements ShopOperations {
     if (result.error) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        "Failed to update shop settings"
+        "Failed to update shop settings",
       );
     }
 
     if (result.data?.shopSettingsUpdate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         "Failed to update shop settings",
-        result.data.shopSettingsUpdate.errors
+        result.data.shopSettingsUpdate.errors,
       );
     }
 

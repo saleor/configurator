@@ -11,8 +11,8 @@ import {
 } from "./errors";
 import type {
   Category,
-  CategoryOperations,
   CategoryInput as RepositoryCategoryInput,
+  CategoryOperations,
 } from "./repository";
 
 type CategoryInputWithSubcategories = CategoryInput & { subcategories: CategoryInput[] };
@@ -20,7 +20,7 @@ type CategoryInputWithSubcategories = CategoryInput & { subcategories: CategoryI
 export class CategoryService {
   constructor(
     private repository: CategoryOperations,
-    private metadataService: MetadataService
+    private metadataService: MetadataService,
   ) {}
 
   private hasSubcategories(input: CategoryInput): input is CategoryInputWithSubcategories {
@@ -38,7 +38,7 @@ export class CategoryService {
       "categories",
       undefined,
       () => this.repository.getAllCategories(),
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -50,14 +50,16 @@ export class CategoryService {
       slug,
       async () => {
         const category = await this.repository.getCategoryBySlug(slug);
+
         if (category) {
           return category;
         }
 
         const categories = await this.repository.getAllCategories();
+
         return categories.find((c) => c.slug === slug) || null;
       },
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -68,13 +70,15 @@ export class CategoryService {
       categoryInput.slug,
       async () => {
         const existingBySlug = await this.repository.getCategoryBySlug(categoryInput.slug);
+
         if (existingBySlug) return existingBySlug;
 
         // Slug lookup returned null; search by name as fallback
         const all = await this.repository.getAllCategories();
+
         return all.find((c) => c.name === categoryInput.name) || null;
       },
-      CategoryFetchError
+      CategoryFetchError,
     );
   }
 
@@ -104,7 +108,7 @@ export class CategoryService {
 
         return category;
       },
-      CategoryCreationError
+      CategoryCreationError,
     );
   }
 
@@ -119,9 +123,10 @@ export class CategoryService {
           from: existing.name,
           to: input.name,
         });
+
         return this.repository.updateCategory(existing.id, { name: input.name });
       },
-      CategoryUpdateError
+      CategoryUpdateError,
     );
   }
 
@@ -140,11 +145,12 @@ export class CategoryService {
       {
         sequential: true,
         delayMs: DelayConfig.CATEGORY_SEQUENTIAL_DELAY_MS,
-      }
+      },
     );
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} categories`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           category: f.item.name,
@@ -153,7 +159,7 @@ export class CategoryService {
       });
       throw new CategoryError(
         errorMessage,
-        results.failures.map((f) => `${f.item.name}: ${f.error.message}`)
+        results.failures.map((f) => `${f.item.name}: ${f.error.message}`),
       );
     }
 
@@ -190,16 +196,18 @@ export class CategoryService {
 
           // Track for child lookups
           categoryIdBySlug.set(item.input.slug, category.id);
+
           return category;
         },
         {
           sequential: true,
           delayMs: DelayConfig.CATEGORY_ITEM_DELAY_MS,
-        }
+        },
       );
 
       if (results.failures.length > 0) {
         const errorMessage = `Failed to bootstrap ${results.failures.length} categories at level ${level}`;
+
         logger.error(errorMessage, {
           failures: results.failures.map((f) => ({
             category: f.item.input.name,
@@ -208,7 +216,7 @@ export class CategoryService {
         });
         throw new CategoryError(
           errorMessage,
-          results.failures.map((f) => `${f.item.input.name}: ${f.error.message}`)
+          results.failures.map((f) => `${f.item.input.name}: ${f.error.message}`),
         );
       }
 
@@ -228,7 +236,7 @@ export class CategoryService {
    * Each item includes the parent slug for lookup during creation.
    */
   private flattenByLevel(
-    categories: CategoryInput[]
+    categories: CategoryInput[],
   ): Map<number, Array<{ input: CategoryInput; parentSlug?: string }>> {
     const levels = new Map<number, Array<{ input: CategoryInput; parentSlug?: string }>>();
 
@@ -247,16 +255,18 @@ export class CategoryService {
     };
 
     traverse(categories, 0);
+
     return levels;
   }
 
   private async getOrCreateCategory(
     categoryInput: CategoryInput,
-    parentId?: string
+    parentId?: string,
   ): Promise<Category> {
     try {
       const existingCategory = await this.getExistingCategory(categoryInput);
       let category: Category;
+
       if (!existingCategory) {
         category = await this.createCategory(categoryInput, parentId);
       } else if (existingCategory.name !== categoryInput.name) {
@@ -268,7 +278,7 @@ export class CategoryService {
       await this.metadataService.syncMetadata(
         category.id,
         categoryInput.metadata,
-        existingCategory?.metadata
+        existingCategory?.metadata,
       );
 
       return category;
@@ -284,7 +294,7 @@ export class CategoryService {
 
   private async bootstrapCategory(
     categoryInput: CategoryInput,
-    parentId?: string
+    parentId?: string,
   ): Promise<Category> {
     return ServiceErrorWrapper.wrapServiceCall(
       "bootstrap category",
@@ -313,20 +323,20 @@ export class CategoryService {
             {
               sequential: true,
               delayMs: DelayConfig.CATEGORY_SEQUENTIAL_DELAY_MS,
-            }
+            },
           );
 
           if (subcategoryResults.failures.length > 0) {
             throw new CategoryError(
               `Failed to create subcategories for '${categoryInput.name}'`,
-              subcategoryResults.failures.map((f) => `${f.item.name}: ${f.error.message}`)
+              subcategoryResults.failures.map((f) => `${f.item.name}: ${f.error.message}`),
             );
           }
         }
 
         return category;
       },
-      CategoryCreationError
+      CategoryCreationError,
     );
   }
 }

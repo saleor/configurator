@@ -1,6 +1,7 @@
 import { Client, fetchExchange, type Operation } from "@urql/core";
 import { authExchange } from "@urql/exchange-auth";
 import { retryExchange } from "@urql/exchange-retry";
+
 import { logger } from "../logger";
 import { RetryConfig } from "../utils/bulk-operation-constants";
 import {
@@ -13,9 +14,9 @@ import {
 } from "../utils/error-classification";
 import { resilienceTracker } from "../utils/resilience-tracker";
 import {
+  getGraphQLGovernorConfigFromEnv,
   GraphQLGovernor,
   type GraphQLGovernorStats,
-  getGraphQLGovernorConfigFromEnv,
 } from "./governor";
 import { isRetryableTransportStatus, shouldRetryOperation } from "./retry-policy";
 
@@ -26,7 +27,7 @@ function getOperationDetails(operation: Operation): {
   operationKey: string;
 } {
   const operationDefinition = operation.query.definitions.find(
-    (definition) => definition.kind === "OperationDefinition"
+    (definition) => definition.kind === "OperationDefinition",
   );
   const fallbackOperationName =
     operationDefinition && "name" in operationDefinition && operationDefinition.name
@@ -35,6 +36,7 @@ function getOperationDetails(operation: Operation): {
   const retryOperationName = operation.context.operationName || fallbackOperationName;
   const operationKind = operation.kind;
   const operationName = retryOperationName || "anonymous";
+
   return {
     operationKind,
     operationName,
@@ -52,7 +54,7 @@ function logRetryEvent(
     retryAfterMs?: number | null;
     governorStats: GraphQLGovernorStats;
     error?: unknown;
-  }
+  },
 ): void {
   logger.warn(message, {
     operationKind: details.operationKind,
@@ -66,8 +68,8 @@ function logRetryEvent(
       details.error instanceof Error
         ? details.error.message
         : details.error
-          ? String(details.error)
-          : undefined,
+        ? String(details.error)
+        : undefined,
   });
 }
 
@@ -80,13 +82,16 @@ export const createClient = (token: string, url: string) => {
     fetch: (input, init) =>
       governor.schedule(async () => {
         const response = await globalThis.fetch(input, init);
+
         if (response.status === 429) {
           const retryAfterMs = parseRetryAfter(
-            response.headers.get("Retry-After") || response.headers.get("retry-after")
+            response.headers.get("Retry-After") || response.headers.get("retry-after"),
           );
+
           governor.registerRateLimit(retryAfterMs);
 
           const governorStats = governor.getStats();
+
           logger.warn("HTTP 429 received from GraphQL transport", {
             status: response.status,
             retryAfterMs,
@@ -95,6 +100,7 @@ export const createClient = (token: string, url: string) => {
             cooldownMs: governorStats.cooldownMs,
           });
         }
+
         return response;
       }),
     exchanges: [
@@ -106,6 +112,7 @@ export const createClient = (token: string, url: string) => {
           },
           addAuthToOperation(operation) {
             if (!token) return operation;
+
             return utils.appendHeaders(operation, {
               Authorization: `Bearer ${token}`,
             });
@@ -128,9 +135,11 @@ export const createClient = (token: string, url: string) => {
 
           if (hasResponseWithStatus(unknownError)) {
             const status = unknownError.response.status;
+
             if (isRetryableTransportStatus(status)) {
               if (status === 429) {
                 const retryAfterMs = extractRetryAfterMs(unknownError);
+
                 governor.registerRateLimit(retryAfterMs);
                 resilienceTracker.recordRateLimit(operationKey);
                 resilienceTracker.recordRetry(operationKey);
@@ -165,6 +174,7 @@ export const createClient = (token: string, url: string) => {
               retryAfterMs: null,
               governorStats: governor.getStats(),
             });
+
             return true;
           }
 
@@ -177,6 +187,7 @@ export const createClient = (token: string, url: string) => {
               governorStats: governor.getStats(),
               error: unknownError.networkError,
             });
+
             return true;
           }
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import {
   extractRetryAfterMs,
   isNetworkError,
@@ -31,6 +32,7 @@ describe("parseRetryAfter", () => {
   it("parses HTTP-date values", () => {
     vi.useFakeTimers();
     const now = new Date("2026-02-20T10:00:00.000Z");
+
     vi.setSystemTime(now);
 
     expect(parseRetryAfter("Fri, 20 Feb 2026 10:00:03 GMT")).toBe(3000);
@@ -47,6 +49,7 @@ describe("parseRetryAfter", () => {
 
     vi.useFakeTimers();
     const now = new Date("2026-02-20T10:00:00.000Z");
+
     vi.setSystemTime(now);
     expect(parseRetryAfter("Fri, 20 Feb 2026 10:30:01 GMT")).toBe(300_000);
   });
@@ -78,6 +81,7 @@ describe("extractRetryAfterMs", () => {
         },
       },
     };
+
     expect(extractRetryAfterMs(error)).toBe(10_000);
   });
 
@@ -90,6 +94,7 @@ describe("extractRetryAfterMs", () => {
         },
       },
     };
+
     expect(extractRetryAfterMs(error)).toBe(5000);
   });
 
@@ -102,6 +107,7 @@ describe("extractRetryAfterMs", () => {
         },
       },
     };
+
     expect(extractRetryAfterMs(error)).toBeNull();
   });
 });
@@ -115,7 +121,7 @@ describe("isRateLimitError", () => {
     expect(
       isRateLimitError({
         graphQLErrors: [{ extensions: { code: "TOO_MANY_REQUESTS" } }],
-      })
+      }),
     ).toBe(true);
   });
 

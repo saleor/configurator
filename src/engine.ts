@@ -2,28 +2,29 @@
 import { type ConfiguratorOptions, createConfigurator } from "./index";
 
 export type {
-  ConfiguratorErrorCode as EngineErrorCode,
-  ConfiguratorFailure as EngineError,
-  ConfiguratorOptions as EngineOptions,
   DeploymentResult,
   DiffChange,
   DiffOperation,
   DiffResult,
   DiffSummary,
+  ConfiguratorFailure as EngineError,
+  ConfiguratorErrorCode as EngineErrorCode,
+  ConfiguratorOptions as EngineOptions,
   Json,
   SaleorConfig,
   StageResult,
 } from "./index";
 export {
-  ConfiguratorError as EngineOperationError,
   classifyError,
-  SUPPORTED_SALEOR,
+  ConfiguratorError as EngineOperationError,
   serialize,
+  SUPPORTED_SALEOR,
   validate,
 } from "./index";
 
 export function createEngine(options: ConfiguratorOptions) {
   const configurator = createConfigurator(options);
+
   return { pull: configurator.introspect, diff: configurator.diff, deploy: configurator.deploy };
 }
 

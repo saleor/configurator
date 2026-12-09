@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache } from "../../modules/attribute/attribute-cache";
 import { getAllStages } from "./stages";
 import type { DeploymentContext } from "./types";
@@ -16,6 +17,7 @@ function context(results: Array<{ entityType: string; operation: string }>) {
     attributeCache: new AttributeCache(),
     config: { warehouses },
   } as unknown as DeploymentContext;
+
   return { ctx, syncWarehouseShippingZones, warehouses };
 }
 
@@ -25,6 +27,7 @@ describe("warehouse shipping zone links stage", () => {
 
   it("runs right after shipping zones are deployed", () => {
     const names = stages.map((s) => s.name);
+
     expect(names.indexOf(LINK_STAGE)).toBe(names.indexOf("Managing shipping zones") + 1);
   });
 

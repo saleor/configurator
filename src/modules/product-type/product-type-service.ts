@@ -25,7 +25,7 @@ interface BootstrapProductTypeOptions {
 
 /** Type guard to check if an attribute has variantSelection enabled */
 function hasVariantSelection(
-  attr: AttributeInput
+  attr: AttributeInput,
 ): attr is AttributeInput & { variantSelection: true } {
   return "variantSelection" in attr && attr.variantSelection === true;
 }
@@ -38,20 +38,20 @@ function getAttributeName(attr: AttributeInput): string {
 /** Build a map of attribute names to variantSelection for attributes with variantSelection: true */
 function buildVariantSelectionMap(
   attributes: AttributeInput[],
-  filterFn: (attr: AttributeInput) => boolean
+  filterFn: (attr: AttributeInput) => boolean,
 ): Map<string, true> {
   return new Map(
     attributes
       .filter(filterFn)
       .filter(hasVariantSelection)
-      .map((attr) => [getAttributeName(attr), true] as const)
+      .map((attr) => [getAttributeName(attr), true] as const),
   );
 }
 
 /** Build a map of ALL attribute names to their variantSelection value (true or false) */
 function buildFullVariantSelectionMap(attributes: AttributeInput[]): Map<string, boolean> {
   return new Map(
-    attributes.map((attr) => [getAttributeName(attr), hasVariantSelection(attr)] as const)
+    attributes.map((attr) => [getAttributeName(attr), hasVariantSelection(attr)] as const),
   );
 }
 
@@ -64,28 +64,29 @@ function getReferencedAttributeNames(attributes: AttributeInput[]): string[] {
 function validateVariantSelectionInputTypes(
   variantSelectionNames: string[],
   attributesByName: Map<string, Attribute>,
-  productTypeName: string
+  productTypeName: string,
 ): void {
   for (const attrName of variantSelectionNames) {
     const attr = attributesByName.get(attrName);
+
     if (!attr) {
       logger.warn(
         'Attribute "%s" referenced with variantSelection not found in resolved attributes for product type "%s"',
         attrName,
-        productTypeName
+        productTypeName,
       );
       continue;
     }
     if (!attr.inputType) {
       logger.debug(
         'Skipping variantSelection validation for attribute "%s" - no inputType available',
-        attrName
+        attrName,
       );
       continue;
     }
 
     const isSupported = VARIANT_SELECTION_SUPPORTED_TYPES.includes(
-      attr.inputType as (typeof VARIANT_SELECTION_SUPPORTED_TYPES)[number]
+      attr.inputType as (typeof VARIANT_SELECTION_SUPPORTED_TYPES)[number],
     );
 
     if (!isSupported) {
@@ -93,7 +94,7 @@ function validateVariantSelectionInputTypes(
         `Attribute "${attrName}" has variantSelection: true but input type "${attr.inputType}" does not support variant selection. ` +
           `Supported input types are: ${VARIANT_SELECTION_SUPPORTED_TYPES.join(", ")}`,
         productTypeName,
-        attrName
+        attrName,
       );
     }
   }
@@ -102,7 +103,7 @@ function validateVariantSelectionInputTypes(
 export class ProductTypeService {
   constructor(
     private repository: ProductTypeOperations,
-    private attributeService: AttributeService
+    private attributeService: AttributeService,
   ) {}
 
   private async upsert({
@@ -125,6 +126,7 @@ export class ProductTypeService {
             id: existingProductType.id,
             name: existingProductType.name,
           });
+
           return existingProductType;
         }
 
@@ -138,14 +140,14 @@ export class ProductTypeService {
           taxClass: null,
         });
       },
-      ProductTypeCreationError
+      ProductTypeCreationError,
     );
   }
 
   async updateProductType(
     productType: ProductType,
     input: ProductTypeInput,
-    options?: BootstrapProductTypeOptions
+    options?: BootstrapProductTypeOptions,
   ) {
     return ServiceErrorWrapper.wrapServiceCall(
       "update product type",
@@ -163,7 +165,7 @@ export class ProductTypeService {
             productType,
             input.productAttributes?.map((a) => ({ ...a, type: "PRODUCT_TYPE" })) ?? [],
             "PRODUCT",
-            options?.attributeCache
+            options?.attributeCache,
           );
 
         const { createdAttributes: createdVariantAttrs, updatedAttributes: updatedVariantAttrs } =
@@ -171,7 +173,7 @@ export class ProductTypeService {
             productType,
             input.variantAttributes?.map((a) => ({ ...a, type: "PRODUCT_TYPE" })) ?? [],
             "VARIANT",
-            options?.attributeCache
+            options?.attributeCache,
           );
 
         logger.debug("Product type update completed", {
@@ -182,7 +184,7 @@ export class ProductTypeService {
 
         return productType;
       },
-      ProductTypeUpdateError
+      ProductTypeUpdateError,
     );
   }
 
@@ -193,7 +195,7 @@ export class ProductTypeService {
   private async getExistingAttributesToAssign(
     productType: ProductType,
     inputAttributes: AttributeInput[],
-    attributeCache?: AttributeCache
+    attributeCache?: AttributeCache,
   ): Promise<AttributeAssignmentInput[]> {
     const referencedAttrNames = getReferencedAttributeNames(inputAttributes);
 
@@ -205,7 +207,7 @@ export class ProductTypeService {
       [
         ...(productType.productAttributes?.map((a) => a.name) ?? []),
         ...(productType.variantAttributes?.map((a) => a.name) ?? []),
-      ].filter((name): name is string => name !== null)
+      ].filter((name): name is string => name !== null),
     );
 
     const namesToResolve = referencedAttrNames.filter((name) => !existingAttributeNames.has(name));
@@ -219,7 +221,7 @@ export class ProductTypeService {
         `Cannot resolve attribute references for product type "${productType.name}" without attribute cache. ` +
           `The attributes stage must complete successfully before product types can be processed.`,
         productType.name ?? "unknown",
-        namesToResolve.join(", ")
+        namesToResolve.join(", "),
       );
     }
 
@@ -228,6 +230,7 @@ export class ProductTypeService {
 
     for (const name of namesToResolve) {
       const cached = attributeCache.get("product", name);
+
       if (cached) {
         resolvedAttributes.push({
           id: cached.id,
@@ -262,32 +265,36 @@ export class ProductTypeService {
           "product",
           "productTypes",
           productType.name ?? "unknown",
-          attributeCache
+          attributeCache,
         );
+
         if (!result.valid) {
           throw result.error;
         }
       }
 
       throw new ProductTypeAttributeValidationError(
-        `Failed to resolve referenced attributes for product type "${productType.name}": ${unresolvedNames.join(", ")}. ` +
+        `Failed to resolve referenced attributes for product type "${
+          productType.name
+        }": ${unresolvedNames.join(", ")}. ` +
           `Ensure all referenced attributes are defined in the productAttributes section.`,
         productType.name ?? "unknown",
-        unresolvedNames.join(", ")
+        unresolvedNames.join(", "),
       );
     }
 
     const attributesByName = new Map(
       resolvedAttributes
         .filter((attr): attr is Attribute & { name: string } => Boolean(attr.name))
-        .map((attr) => [attr.name, attr] as const)
+        .map((attr) => [attr.name, attr] as const),
     );
 
     const variantSelectionByName = buildVariantSelectionMap(inputAttributes, isReferencedAttribute);
+
     validateVariantSelectionInputTypes(
       [...variantSelectionByName.keys()],
       attributesByName,
-      productType.name ?? "unknown"
+      productType.name ?? "unknown",
     );
 
     return resolvedAttributes
@@ -302,7 +309,7 @@ export class ProductTypeService {
     productType: ProductType,
     inputAttributes: AttributeInput[],
     type: "PRODUCT" | "VARIANT",
-    attributeCache?: AttributeCache
+    attributeCache?: AttributeCache,
   ) {
     const updatedAttributes = await this.updateAttributes(productType, inputAttributes);
 
@@ -311,7 +318,7 @@ export class ProductTypeService {
     const existingAttributesToAssign = await this.getExistingAttributesToAssign(
       productType,
       inputAttributes,
-      attributeCache
+      attributeCache,
     );
 
     logger.debug("Existing attributes to assign", {
@@ -322,7 +329,7 @@ export class ProductTypeService {
 
     const variantSelectionByName = buildVariantSelectionMap(
       inputAttributes,
-      (attr) => !isReferencedAttribute(attr)
+      (attr) => !isReferencedAttribute(attr),
     );
 
     const createdAttributeAssignments: AttributeAssignmentInput[] = createdAttributes.map((a) => {
@@ -332,6 +339,7 @@ export class ProductTypeService {
           productTypeName: productType.name,
         });
       }
+
       return {
         id: a.id,
         variantSelection: a.name ? variantSelectionByName.get(a.name) : undefined,
@@ -357,14 +365,16 @@ export class ProductTypeService {
 
   private async updateExistingAttributeAssignments(
     productType: ProductType,
-    inputAttributes: AttributeInput[]
+    inputAttributes: AttributeInput[],
   ): Promise<void> {
     if (!this.repository.updateAttributeAssignments) {
       logger.debug("Repository does not support updateAttributeAssignments, skipping");
+
       return;
     }
 
     const existingVariantAttrs = productType.variantAttributes ?? [];
+
     if (existingVariantAttrs.length === 0) {
       return;
     }
@@ -377,6 +387,7 @@ export class ProductTypeService {
       if (!existingAttr.name) continue;
 
       const desiredValue = desiredVariantSelection.get(existingAttr.name);
+
       if (desiredValue === undefined) continue;
 
       attributesToUpdate.push({
@@ -387,6 +398,7 @@ export class ProductTypeService {
 
     if (attributesToUpdate.length === 0) {
       logger.debug("No existing attribute assignments need variantSelection updates");
+
       return;
     }
 
@@ -406,7 +418,7 @@ export class ProductTypeService {
 
   private async updateAttributes(
     productType: ProductType,
-    inputAttributes: AttributeInput[]
+    inputAttributes: AttributeInput[],
   ): Promise<Attribute[]> {
     const existingAttributeNames = new Set([
       ...(productType.productAttributes?.map((attr) => attr.name) ?? []),
@@ -414,7 +426,7 @@ export class ProductTypeService {
     ]);
 
     const attributesToUpdate = inputAttributes.filter(
-      (a): a is SimpleAttribute => !isReferencedAttribute(a) && existingAttributeNames.has(a.name)
+      (a): a is SimpleAttribute => !isReferencedAttribute(a) && existingAttributeNames.has(a.name),
     );
 
     if (attributesToUpdate.length === 0) {
@@ -429,13 +441,16 @@ export class ProductTypeService {
     });
 
     const updatedAttributes: Attribute[] = [];
+
     for (const inputAttr of attributesToUpdate) {
       const existingAttr = existingAttributes.find((attr) => attr.name === inputAttr.name);
+
       if (existingAttr) {
         const updated = await this.attributeService.updateAttribute(
           { ...inputAttr, type: "PRODUCT_TYPE" },
-          existingAttr
+          existingAttr,
         );
+
         updatedAttributes.push(updated);
       }
     }
@@ -445,7 +460,7 @@ export class ProductTypeService {
 
   private async createAttributes(
     productType: ProductType,
-    inputAttributes: AttributeInput[]
+    inputAttributes: AttributeInput[],
   ): Promise<Attribute[]> {
     const existingAttributeNames = new Set([
       ...(productType.productAttributes?.map((attr) => attr.name) ?? []),
@@ -453,7 +468,7 @@ export class ProductTypeService {
     ]);
 
     const attributesToProcess = inputAttributes.filter(
-      (a): a is SimpleAttribute => !isReferencedAttribute(a) && !existingAttributeNames.has(a.name)
+      (a): a is SimpleAttribute => !isReferencedAttribute(a) && !existingAttributeNames.has(a.name),
     );
 
     if (attributesToProcess.length === 0) {
@@ -468,13 +483,14 @@ export class ProductTypeService {
     const existingMap = new Map(
       existingGlobal
         .filter((a): a is typeof a & { name: string } => typeof a.name === "string")
-        .map((a) => [a.name, a] as const)
+        .map((a) => [a.name, a] as const),
     );
 
     const newAttributes: Attribute[] = [];
 
     for (const attributeInput of attributesToProcess) {
       const existing = existingMap.get(attributeInput.name);
+
       if (existing) {
         logger.debug("Reusing existing global attribute", {
           attributeName: attributeInput.name,
@@ -488,6 +504,7 @@ export class ProductTypeService {
       const createdAttributes = await this.attributeService.bootstrapAttributes({
         attributeInputs: [{ ...attributeInput, type: "PRODUCT_TYPE" }],
       });
+
       if (createdAttributes[0]) {
         newAttributes.push(createdAttributes[0]);
       } else {
@@ -509,6 +526,7 @@ export class ProductTypeService {
     });
 
     const allAttributes = [...(input.productAttributes || []), ...(input.variantAttributes || [])];
+
     for (const attr of allAttributes) {
       if (!isReferencedAttribute(attr) && "inputType" in attr && attr.inputType === "REFERENCE") {
         if (!("entityType" in attr) || !attr.entityType) {
@@ -516,7 +534,7 @@ export class ProductTypeService {
             `Attribute "${attr.name}" is a REFERENCE type but missing required 'entityType'. ` +
               `Please specify entityType as "PAGE", "PRODUCT", "PRODUCT_VARIANT", "CATEGORY", or "COLLECTION" in your config.`,
             input.name,
-            attr.name
+            attr.name,
           );
         }
       }
@@ -528,7 +546,7 @@ export class ProductTypeService {
       if (!("inputType" in attr)) continue;
 
       const isSupported = VARIANT_SELECTION_SUPPORTED_TYPES.includes(
-        attr.inputType as (typeof VARIANT_SELECTION_SUPPORTED_TYPES)[number]
+        attr.inputType as (typeof VARIANT_SELECTION_SUPPORTED_TYPES)[number],
       );
 
       if (!isSupported) {
@@ -536,7 +554,7 @@ export class ProductTypeService {
           `Attribute "${attr.name}" has variantSelection: true but input type "${attr.inputType}" does not support variant selection. ` +
             `Supported input types are: ${VARIANT_SELECTION_SUPPORTED_TYPES.join(", ")}`,
           input.name,
-          attr.name
+          attr.name,
         );
       }
     }

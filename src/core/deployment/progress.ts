@@ -8,6 +8,7 @@ export class ProgressIndicator {
 
   startSpinner(text: string): () => void {
     this.reporter.start(text);
+
     return () => this.reporter.succeed();
   }
 

@@ -1,5 +1,7 @@
 import { promises as fs } from "node:fs";
+
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
 import type { ServiceContainer } from "../service-container";
 import { type DiffSummary, formatDiff, formatDiffSummary } from ".";
 import { DiffService } from "./service";
@@ -47,6 +49,7 @@ productTypes:
     it("should load YAML configuration correctly", async () => {
       // Test YAML loading without full configurator
       const content = await fs.readFile(testConfigPath, "utf-8");
+
       expect(content).toBeDefined();
       expect(content).toContain("Test Store");
       expect(content).toContain("Test Channel");
@@ -94,6 +97,7 @@ productTypes:
 
       try {
         const content = await fs.readFile(complexConfigPath, "utf-8");
+
         expect(content).toContain("Complex Store");
         expect(content).toContain("PRIORITIZE_SORTING_ORDER");
         expect(content).toContain("Warranty");
@@ -342,7 +346,7 @@ productTypes:
       const diffService = new DiffService(mockServices);
 
       await expect(diffService.compare()).rejects.toThrow(
-        "Failed to retrieve remote configuration"
+        "Failed to retrieve remote configuration",
       );
     });
 
@@ -416,6 +420,7 @@ productTypes:
 
       // Should detect entities
       const entityTypes = summary.results.map((r) => r.entityType);
+
       expect(entityTypes.length).toBeGreaterThan(0);
     });
 
@@ -466,6 +471,7 @@ productTypes:
 
       // Should detect deletions
       const deleteOperations = summary.results.filter((r) => r.operation === "DELETE");
+
       expect(deleteOperations.length).toBeGreaterThan(0);
     });
   });

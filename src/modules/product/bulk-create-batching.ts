@@ -20,30 +20,36 @@ export interface ProductBulkCreateBatchOptions {
 
 export function getProductBulkBatchSize(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env[PRODUCT_BULK_BATCH_SIZE_ENV];
+
   if (raw === undefined) {
     return DEFAULT_PRODUCT_BULK_BATCH_SIZE;
   }
 
   const trimmed = raw.trim();
+
   if (/^\d+$/.test(trimmed)) {
     const parsed = Number.parseInt(trimmed, 10);
+
     if (parsed > 0) {
       return parsed;
     }
   }
 
   logger.warn(
-    `Invalid positive integer "${raw}" for ${PRODUCT_BULK_BATCH_SIZE_ENV}, using default ${DEFAULT_PRODUCT_BULK_BATCH_SIZE}`
+    `Invalid positive integer "${raw}" for ${PRODUCT_BULK_BATCH_SIZE_ENV}, using default ${DEFAULT_PRODUCT_BULK_BATCH_SIZE}`,
   );
+
   return DEFAULT_PRODUCT_BULK_BATCH_SIZE;
 }
 
 export function splitIntoBatches<T>(items: readonly T[], batchSize: number): T[][] {
   const size = Math.max(1, Math.floor(batchSize));
   const batches: T[][] = [];
+
   for (let i = 0; i < items.length; i += size) {
     batches.push(items.slice(i, i + size));
   }
+
   return batches;
 }
 

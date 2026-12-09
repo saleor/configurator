@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { CategoryInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
 import { CategoryService } from "./category-service";
@@ -16,7 +17,7 @@ const mockRepository: CategoryOperations = {
 describe("CategoryService - Nested Categories", () => {
   const categoryService = new CategoryService(
     mockRepository,
-    new MetadataService({ updateMetadata: vi.fn() })
+    new MetadataService({ updateMetadata: vi.fn() }),
   );
 
   beforeEach(() => {
@@ -84,7 +85,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Electronics",
         slug: "electronics",
       },
-      undefined
+      undefined,
     );
 
     // Level 1 (parent: root)
@@ -94,7 +95,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Computers",
         slug: "computers",
       },
-      "root-id"
+      "root-id",
     );
 
     // Level 2 (parent: level 1)
@@ -104,7 +105,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Laptops",
         slug: "laptops",
       },
-      "l1-id"
+      "l1-id",
     );
 
     // Level 3 (parent: level 2)
@@ -114,7 +115,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Gaming Laptops",
         slug: "gaming-laptops",
       },
-      "l2-id"
+      "l2-id",
     );
   });
 
@@ -168,7 +169,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Electronics",
         slug: "electronics",
       },
-      undefined
+      undefined,
     );
 
     expect(mockCreateCategory).toHaveBeenNthCalledWith(
@@ -177,7 +178,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Clothing",
         slug: "clothing",
       },
-      undefined
+      undefined,
     );
 
     // Two subcategories with correct parents
@@ -187,7 +188,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Phones",
         slug: "phones",
       },
-      "electronics-id"
+      "electronics-id",
     );
 
     expect(mockCreateCategory).toHaveBeenNthCalledWith(
@@ -196,7 +197,7 @@ describe("CategoryService - Nested Categories", () => {
         name: "Shirts",
         slug: "shirts",
       },
-      "clothing-id"
+      "clothing-id",
     );
   });
 });
@@ -204,7 +205,7 @@ describe("CategoryService - Nested Categories", () => {
 describe("CategoryService - Optimized Processing", () => {
   const categoryService = new CategoryService(
     mockRepository,
-    new MetadataService({ updateMetadata: vi.fn() })
+    new MetadataService({ updateMetadata: vi.fn() }),
   );
 
   beforeEach(() => {
@@ -319,8 +320,10 @@ describe("CategoryService - Optimized Processing", () => {
 
       // Track creation order
       const creationOrder: string[] = [];
+
       mockCreateCategory.mockImplementation(async (input) => {
         creationOrder.push(input.slug);
+
         return {
           id: `${input.slug}-id`,
           name: input.name,
@@ -352,8 +355,9 @@ describe("CategoryService - Optimized Processing", () => {
 
       // Children should have correct parent ID
       const childCalls = mockCreateCategory.mock.calls.filter(
-        (call) => call[0].slug === "child1" || call[0].slug === "child2"
+        (call) => call[0].slug === "child1" || call[0].slug === "child2",
       );
+
       childCalls.forEach((call) => {
         expect(call[1]).toBe("root-id");
       });
@@ -372,9 +376,11 @@ describe("CategoryService - Optimized Processing", () => {
         level: 0,
         parent: null,
       };
+
       mockGetAllCategories.mockResolvedValue([existingCategory]);
       mockGetCategoryBySlug.mockImplementation(async (slug) => {
         if (slug === "existing") return existingCategory;
+
         return null;
       });
 
@@ -400,7 +406,7 @@ describe("CategoryService - Optimized Processing", () => {
     beforeEach(() => {
       vi.mocked(mockRepository.getAllCategories).mockResolvedValue([existingCategory]);
       vi.mocked(mockRepository.getCategoryBySlug).mockImplementation(async (slug) =>
-        slug === "existing" ? existingCategory : null
+        slug === "existing" ? existingCategory : null,
       );
       vi.mocked(mockRepository.updateCategory).mockImplementation(async (id, input) => ({
         ...existingCategory,
@@ -445,6 +451,7 @@ describe("CategoryService - metadata", () => {
   it("writes changed metadata keys on an existing category and keeps unlisted keys", async () => {
     const updateMetadata = vi.fn().mockResolvedValue(undefined);
     const service = new CategoryService(mockRepository, new MetadataService({ updateMetadata }));
+
     (mockRepository.getAllCategories as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (mockRepository.getCategoryBySlug as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "cat-1",
@@ -467,6 +474,7 @@ describe("CategoryService - metadata", () => {
   it("writes metadata on a newly created category", async () => {
     const updateMetadata = vi.fn().mockResolvedValue(undefined);
     const service = new CategoryService(mockRepository, new MetadataService({ updateMetadata }));
+
     (mockRepository.getAllCategories as ReturnType<typeof vi.fn>).mockResolvedValue([]);
     (mockRepository.getCategoryBySlug as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     (mockRepository.createCategory as ReturnType<typeof vi.fn>).mockResolvedValue({

@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import { beforeAll, describe, expect, it } from "vitest";
+
 import { type CliRun, runCli } from "./lib/cli";
 import { installCli, packCheckout } from "./lib/package";
 import { workspace } from "./lib/store";
@@ -12,7 +14,7 @@ const parseJson = <T>(run: CliRun): T => {
     return JSON.parse(run.stdout) as T;
   } catch {
     throw new Error(
-      `recipe exited ${run.exitCode} without JSON.\nstdout:\n${run.stdout}\nstderr:\n${run.stderr}`
+      `recipe exited ${run.exitCode} without JSON.\nstdout:\n${run.stdout}\nstderr:\n${run.stderr}`,
     );
   }
 };
@@ -30,18 +32,20 @@ describe("recipes in the published package", () => {
 
   it("lists every recipe in the manifest", () => {
     const list = parseJson<{ recipes: { name: string }[] }>(
-      runCli(["recipe", "list", "--json"], { cwd: dir, bin })
+      runCli(["recipe", "list", "--json"], { cwd: dir, bin }),
     );
+
     expect(list.recipes.map((recipe) => recipe.name)).toEqual(
-      manifest.recipes.map((recipe) => recipe.name)
+      manifest.recipes.map((recipe) => recipe.name),
     );
   });
 
   it("shows a recipe's metadata and config", () => {
     const [first] = manifest.recipes;
     const show = parseJson<{ metadata: { name: string }; config: Record<string, unknown> }>(
-      runCli(["recipe", "show", first.name, "--json"], { cwd: dir, bin })
+      runCli(["recipe", "show", first.name, "--json"], { cwd: dir, bin }),
     );
+
     expect(show.metadata.name).toBe(first.name);
     expect(Object.keys(show.config).length).toBeGreaterThan(0);
   });

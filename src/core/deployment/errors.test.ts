@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { COMMAND_NAME } from "../../meta";
 import {
   AuthenticationDeploymentError,
@@ -30,6 +31,7 @@ describe("DeploymentError Classes", () => {
       });
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Network Error");
       expect(message).toContain("Connection refused");
       expect(message).toContain("url: https://store.saleor.cloud");
@@ -42,6 +44,7 @@ describe("DeploymentError Classes", () => {
       const error = new NetworkDeploymentError("Connection failed", {}, originalError);
 
       const verboseMessage = error.getUserMessage(true);
+
       expect(verboseMessage).toContain("Original error:");
       expect(verboseMessage).toContain("ECONNREFUSED");
     });
@@ -62,6 +65,7 @@ describe("DeploymentError Classes", () => {
       });
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Authentication Error");
       expect(message).toContain("Token validation failed");
       expect(message).toContain("Check token permissions in Saleor dashboard");
@@ -82,10 +86,11 @@ describe("DeploymentError Classes", () => {
       const error = new ValidationDeploymentError(
         "Invalid configuration",
         ["Missing required field: slug", "Invalid enum value: currencyCode"],
-        { file: "config.yml" }
+        { file: "config.yml" },
       );
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Validation Error");
       expect(message).toContain("file: config.yml");
       expect(message).toContain("Missing required field: slug");
@@ -115,10 +120,11 @@ describe("DeploymentError Classes", () => {
         [
           { operation: "Product type creation", error: "Duplicate name" },
           { operation: "Attribute assignment", error: "Not found" },
-        ]
+        ],
       );
 
       const message = error.getUserMessage();
+
       expect(message).toContain("❌ Deployment failed: Partial Deployment Failure");
       expect(message).toContain("✅ Completed operations:");
       expect(message).toContain("• Shop settings updated");
@@ -242,13 +248,13 @@ describe("DeploymentError Classes", () => {
 
       // Check that recovery suggestions are included
       expect(message).toContain(
-        "→ Fix: Create the attribute 'size' first or reference an existing one"
+        "→ Fix: Create the attribute 'size' first or reference an existing one",
       );
       expect(message).toContain("→ Check: View available attributes");
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
 
       expect(message).toContain(
-        "→ Fix: Create the channel 'default-channel' in the channels section first"
+        "→ Fix: Create the channel 'default-channel' in the channels section first",
       );
       expect(message).toContain("→ Check: View existing channels");
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=channels`);
@@ -266,7 +272,7 @@ describe("DeploymentError Classes", () => {
       // Check that permission-specific recovery suggestions are included
       expect(message).toContain("→ Fix: Check your Saleor API token has the required permissions");
       expect(message).toContain(
-        "→ Check: Ensure you have admin permissions for the operations you're trying to perform"
+        "→ Check: Ensure you have admin permissions for the operations you're trying to perform",
       );
       expect(message).toContain(`→ Run: ${COMMAND_NAME} introspect --include=shop`);
     });
@@ -283,7 +289,7 @@ describe("DeploymentError Classes", () => {
       // Check that network-specific recovery suggestions are included
       expect(message).toContain("→ Fix: Check your Saleor API URL and network connection");
       expect(message).toContain(
-        "→ Check: Verify the SALEOR_API_URL environment variable is correct"
+        "→ Check: Verify the SALEOR_API_URL environment variable is correct",
       );
       expect(message).toContain("→ Run: curl -I $SALEOR_API_URL/graphql/");
     });
@@ -302,7 +308,7 @@ describe("DeploymentError Classes", () => {
       // Check that fallback recovery suggestions are included
       expect(message).toContain("→ Fix: Review the error message for details");
       expect(message).toContain(
-        "→ Check: Check your configuration against the current Saleor state"
+        "→ Check: Check your configuration against the current Saleor state",
       );
       expect(message).toContain(`→ Run: ${COMMAND_NAME} diff`);
     });
@@ -316,10 +322,10 @@ describe("DeploymentError Classes", () => {
       const verboseMessage = error.getUserMessage(true);
 
       expect(normalMessage).toContain(
-        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`
+        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`,
       );
       expect(verboseMessage).toContain(
-        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`
+        `Run '${COMMAND_NAME} deploy --verbose' for detailed error traces`,
       );
     });
 
@@ -359,17 +365,17 @@ describe("DeploymentError Classes", () => {
       // Verify failures with specific recovery suggestions
       expect(message).toContain("• Product Type T-Shirt");
       expect(message).toContain(
-        "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)"
+        "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)",
       );
 
       expect(message).toContain("• Product Basic Tee");
       expect(message).toContain(
-        "→ Fix: Create the product type 'T-Shirt' in the productTypes section first"
+        "→ Fix: Create the product type 'T-Shirt' in the productTypes section first",
       );
 
       expect(message).toContain("• Product Premium Tee");
       expect(message).toContain(
-        "→ Fix: Ensure category 'Clothing/T-Shirts' exists or will be created earlier in deployment"
+        "→ Fix: Ensure category 'Clothing/T-Shirts' exists or will be created earlier in deployment",
       );
 
       // Verify general suggestions
@@ -394,7 +400,7 @@ describe("DeploymentError Classes", () => {
       // Should contain different types of recovery suggestions
       expect(message).toContain("→ Fix: Check your Saleor API token has the required permissions");
       expect(message).toContain(
-        "→ Fix: Create the attribute 'processor' first or reference an existing one"
+        "→ Fix: Create the attribute 'processor' first or reference an existing one",
       );
       expect(message).toContain("→ Fix: Check your Saleor API URL and network connection");
       expect(message).toContain("→ Fix: Add the required field to your configuration");
@@ -403,6 +409,7 @@ describe("DeploymentError Classes", () => {
     it("should handle edge cases gracefully", () => {
       // Empty failures array
       const error1 = new StageAggregateError("Empty Stage", [], ["Success"]);
+
       expect(error1.getUserMessage()).toContain("0 of 1 failed");
 
       // Error with empty message
@@ -410,6 +417,7 @@ describe("DeploymentError Classes", () => {
         { entity: "Test Entity", error: new Error("") },
       ]);
       const message2 = error2.getUserMessage();
+
       expect(message2).toContain("• Test Entity");
       expect(message2).toContain("Error: ");
 
@@ -418,6 +426,7 @@ describe("DeploymentError Classes", () => {
         { entity: "", error: new Error("Test error") },
       ]);
       const message3 = error3.getUserMessage();
+
       expect(message3).toContain("• ");
       expect(message3).toContain("Error: Test error");
     });
@@ -442,6 +451,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(NetworkDeploymentError);
         expect(result.originalError).toBe(error);
       }
@@ -458,6 +468,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(AuthenticationDeploymentError);
       }
     });
@@ -471,6 +482,7 @@ describe("DeploymentError Classes", () => {
 
       for (const error of errors) {
         const result = toDeploymentError(error);
+
         expect(result).toBeInstanceOf(ValidationDeploymentError);
       }
     });
@@ -512,6 +524,7 @@ describe("DeploymentError Classes", () => {
 
     it("should preserve stack trace from original error", () => {
       const originalError = new Error("Original");
+
       originalError.stack = "Error: Original\n    at test.js:10:5";
 
       const error = new NetworkDeploymentError("Wrapped", {}, originalError);

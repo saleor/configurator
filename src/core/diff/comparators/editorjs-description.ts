@@ -29,8 +29,10 @@ function collectText(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(collectText);
   if (value && typeof value === "object") {
     const item = value as { content?: unknown; items?: unknown };
+
     return [...collectText(item.content), ...collectText(item.items)];
   }
+
   return [];
 }
 
@@ -38,12 +40,14 @@ const TEXT_FIELDS = ["text", "items", "content", "caption", "code"] as const;
 
 function blockText(block: EditorJsBlock): string {
   const data = block?.data ?? {};
+
   return normalizeText(TEXT_FIELDS.flatMap((field) => collectText(data[field])).join(" "));
 }
 
 function parseEditorJsBlocks(raw: string): EditorJsBlock[] | undefined {
   try {
     const json = JSON.parse(raw);
+
     return json && Array.isArray(json.blocks) ? json.blocks : undefined;
   } catch {
     return undefined;
@@ -87,5 +91,6 @@ export function descriptionsEqual(local: unknown, remote: unknown): boolean {
   if ((l?.text ?? "") !== (r?.text ?? "")) return false;
   // Plain text vs EditorJS: only visible text can be compared
   if (!l?.blocks || !r?.blocks) return true;
+
   return l.blocks.length === r.blocks.length && l.blocks.every((b, i) => b === r.blocks?.[i]);
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { delay } from "./resilience";
 
 describe("delay", () => {
@@ -6,8 +7,9 @@ describe("delay", () => {
     vi.useFakeTimers();
 
     const promise = delay(100);
+
     vi.advanceTimersByTime(100);
-    await promise;
+    await expect(promise).resolves.toBeUndefined();
 
     vi.useRealTimers();
   });
@@ -16,8 +18,10 @@ describe("delay", () => {
     vi.useFakeTimers();
 
     const promise = delay(0);
+
     vi.advanceTimersByTime(0);
     const result = await promise;
+
     expect(result).toBeUndefined();
 
     vi.useRealTimers();

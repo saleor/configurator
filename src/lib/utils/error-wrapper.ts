@@ -1,4 +1,5 @@
 import type { CombinedError } from "@urql/core";
+
 import { GraphQLError } from "../errors/graphql";
 import {
   AttributeNotFoundError,
@@ -12,6 +13,7 @@ function isCombinedError(error: unknown): error is CombinedError {
   if (typeof error !== "object" || error === null || !("graphQLErrors" in error)) {
     return false;
   }
+
   return Array.isArray(error.graphQLErrors);
 }
 
@@ -22,14 +24,16 @@ async function wrapServiceCall<T>(
   entityType: string,
   entityIdentifier: string | undefined,
   fn: () => Promise<T>,
-  ErrorClass?: ErrorConstructor
+  ErrorClass?: ErrorConstructor,
 ): Promise<T> {
   const context = entityIdentifier ? `${entityType} '${entityIdentifier}'` : entityType;
 
   try {
     logger.debug(`Starting ${operation}`, { entityType, entityIdentifier });
     const result = await fn();
+
     logger.debug(`Completed ${operation}`, { entityType, entityIdentifier });
+
     return result;
   } catch (error) {
     if (isTransientError(error)) {
@@ -42,8 +46,10 @@ async function wrapServiceCall<T>(
       error: error instanceof Error ? error.message : String(error),
     });
 
-    // Preserve structured validation errors that carry recovery suggestions, similar names, etc.
-    // These should not be wrapped into generic service errors as that loses their structured data.
+    /*
+     * Preserve structured validation errors that carry recovery suggestions, similar names, etc.
+     * These should not be wrapped into generic service errors as that loses their structured data.
+     */
     if (
       error instanceof AttributeNotFoundError ||
       error instanceof WrongAttributeTypeError ||
@@ -65,6 +71,7 @@ async function wrapServiceCall<T>(
         error instanceof Error ? error.message : String(error)
       }`;
       const wrapped = new ErrorClass(message, entityIdentifier);
+
       if (error instanceof Error) {
         wrapped.cause = error;
       }
@@ -74,6 +81,7 @@ async function wrapServiceCall<T>(
     const message = `Failed to ${operation} for ${context}: ${
       error instanceof Error ? error.message : String(error)
     }`;
+
     throw new Error(message, { cause: error instanceof Error ? error : undefined });
   }
 }
@@ -86,7 +94,7 @@ async function wrapBatch<T, R>(
   options?: {
     sequential?: boolean;
     delayMs?: number;
-  }
+  },
 ): Promise<{
   successes: Array<{ item: T; result: R }>;
   failures: Array<{ item: T; error: Error }>;
@@ -101,11 +109,13 @@ async function wrapBatch<T, R>(
     results = [];
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
+
       if (i > 0 && delayMs > 0) {
         await new Promise((resolve) => setTimeout(resolve, delayMs));
       }
       try {
         const result = await processFn(item);
+
         results.push({
           status: "fulfilled" as const,
           value: { item, success: true as const, result },
@@ -129,18 +139,20 @@ async function wrapBatch<T, R>(
       items.map(async (item) => {
         try {
           const result = await processFn(item);
+
           return { item, success: true as const, result };
         } catch (error) {
           if (isTransientError(error)) {
             throw error;
           }
+
           return {
             item,
             success: false as const,
             error: error instanceof Error ? error : new Error(String(error)),
           };
         }
-      })
+      }),
     );
   }
 
@@ -149,6 +161,7 @@ async function wrapBatch<T, R>(
 
   for (let i = 0; i < results.length; i++) {
     const result = results[i];
+
     if (result.status === "fulfilled") {
       if (result.value.success) {
         successes.push({ item: result.value.item, result: result.value.result });
@@ -161,6 +174,7 @@ async function wrapBatch<T, R>(
         throw result.reason;
       }
       const item = items[i];
+
       logger.error(`Unexpected rejection in ${operation} batch`, {
         identifier: getIdentifier(item),
         reason: result.reason instanceof Error ? result.reason.message : String(result.reason),

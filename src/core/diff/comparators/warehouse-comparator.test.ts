@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { WarehouseInput } from "../../../modules/config/schema/schema";
 import { warehouseComparator } from "./warehouse-comparator";
 
@@ -109,14 +110,14 @@ describe("WarehouseComparator", () => {
           field: "name",
           currentValue: "Main Warehouse",
           desiredValue: "Updated Warehouse Name",
-        })
+        }),
       );
       expect(results[0].changes).toContainEqual(
         expect.objectContaining({
           field: "email",
           currentValue: "warehouse@example.com",
           desiredValue: "newemail@example.com",
-        })
+        }),
       );
     });
 
@@ -141,14 +142,14 @@ describe("WarehouseComparator", () => {
           field: "address.streetAddress1",
           currentValue: "123 Main St",
           desiredValue: "456 New St",
-        })
+        }),
       );
       expect(results[0].changes).toContainEqual(
         expect.objectContaining({
           field: "address.city",
           currentValue: "New York",
           desiredValue: "Los Angeles",
-        })
+        }),
       );
     });
 
@@ -177,6 +178,7 @@ describe("WarehouseComparator", () => {
       // Should not show any changes due to case normalization
       if (results.length > 0) {
         const cityChange = results[0].changes?.find((c) => c.field === "address.city");
+
         expect(cityChange).toBeUndefined();
       }
     });
@@ -205,6 +207,7 @@ describe("WarehouseComparator", () => {
 
       expect(results).toHaveLength(1);
       const cityChange = results[0].changes?.find((c) => c.field === "address.city");
+
       expect(cityChange).toBeDefined();
       expect(cityChange?.currentValue).toBe("NEW YORK");
       expect(cityChange?.desiredValue).toBe("los angeles");
@@ -303,8 +306,9 @@ describe("WarehouseComparator", () => {
 
     it("should throw error when slug is missing", () => {
       const warehouseWithoutSlug = { ...mockLocalWarehouse, slug: "" };
+
       expect(() => comparator.compare([warehouseWithoutSlug], [])).toThrow(
-        "Warehouse must have a valid slug"
+        "Warehouse must have a valid slug",
       );
     });
   });
@@ -314,7 +318,7 @@ describe("WarehouseComparator", () => {
       const warehouses = [mockLocalWarehouse, { ...mockLocalWarehouse, name: "Another Warehouse" }];
 
       expect(() => comparator.compare(warehouses, [])).toThrow(
-        "Duplicate entity identifiers found in Warehouses: main-warehouse"
+        "Duplicate entity identifiers found in Warehouses: main-warehouse",
       );
     });
   });

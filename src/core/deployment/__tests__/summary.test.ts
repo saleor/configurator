@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { cliConsole } from "../../../cli/console";
 import type { DiffSummary } from "../../diff";
 import { DeploymentSummaryReport } from "../summary";
@@ -18,6 +19,7 @@ describe("DeploymentSummaryReport", () => {
     vi.clearAllMocks();
 
     const now = new Date("2024-01-01T10:00:00Z");
+
     mockMetrics = {
       duration: 5000,
       startTime: now,
@@ -50,12 +52,15 @@ describe("DeploymentSummaryReport", () => {
   describe("display", () => {
     it("displays timing information", () => {
       const report = new DeploymentSummaryReport(mockMetrics, mockSummary);
+
       report.display();
 
       const boxCalls = vi.mocked(cliConsole.box).mock.calls;
+
       expect(boxCalls).toHaveLength(1);
 
       const [lines, title] = boxCalls[0];
+
       expect(title).toBe("📊 Deployment Summary");
       expect(lines).toContain("Duration: 5.0s");
       expect(lines.some((line) => line.includes("Started:"))).toBe(true);
@@ -64,9 +69,11 @@ describe("DeploymentSummaryReport", () => {
 
     it("displays stage timing breakdown", () => {
       const report = new DeploymentSummaryReport(mockMetrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("Stage Timing:");
       expect(lines).toContain("• Stage 1: 2.0s");
       expect(lines).toContain("• Stage 2: 3.0s");
@@ -74,9 +81,11 @@ describe("DeploymentSummaryReport", () => {
 
     it("displays changes summary", () => {
       const report = new DeploymentSummaryReport(mockMetrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("Changes Applied:");
       expect(lines).toContain("• Created: 5 entities");
       expect(lines).toContain("• Updated: 3 entities");
@@ -85,9 +94,11 @@ describe("DeploymentSummaryReport", () => {
 
     it("displays entity breakdown", () => {
       const report = new DeploymentSummaryReport(mockMetrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("By Entity Type:");
       expect(lines).toContain("• Product: 5 created, 2 updated");
       expect(lines).toContain("• Category: 1 updated, 1 only in Saleor");
@@ -103,9 +114,11 @@ describe("DeploymentSummaryReport", () => {
       };
 
       const report = new DeploymentSummaryReport(mockMetrics, noChangesSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("No changes were applied");
     });
 
@@ -116,9 +129,11 @@ describe("DeploymentSummaryReport", () => {
       };
 
       const report = new DeploymentSummaryReport(metrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("Duration: 1m 6s");
     });
 
@@ -129,9 +144,11 @@ describe("DeploymentSummaryReport", () => {
       };
 
       const report = new DeploymentSummaryReport(metrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("Duration: 500ms");
     });
 
@@ -143,9 +160,11 @@ describe("DeploymentSummaryReport", () => {
       };
 
       const report = new DeploymentSummaryReport(emptyMetrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).not.toContain("Stage Timing:");
       expect(lines).not.toContain("By Entity Type:");
     });
@@ -157,9 +176,11 @@ describe("DeploymentSummaryReport", () => {
       };
 
       const report = new DeploymentSummaryReport(metrics, mockSummary);
+
       report.display();
 
       const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
       expect(lines).toContain("• Product: 5 created");
       expect(lines).not.toContain("updated");
       expect(lines).not.toContain("deleted");
@@ -175,6 +196,7 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     vi.clearAllMocks();
 
     const now = new Date("2024-01-01T10:00:00Z");
+
     mockMetrics = {
       duration: 5000,
       startTime: now,
@@ -205,9 +227,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Resilience Stats:");
     expect(lines).toContain("• Rate Limits: 5 handled");
   });
@@ -219,9 +243,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Resilience Stats:");
     expect(lines).toContain("• Retries: 12 attempts");
   });
@@ -233,9 +259,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Resilience Stats:");
     expect(lines).toContain("• GraphQL Errors: 3");
   });
@@ -247,9 +275,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Resilience Stats:");
     expect(lines).toContain("• Network Errors: 2");
   });
@@ -264,9 +294,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Resilience Stats:");
     expect(lines).toContain("• Rate Limits: 5 handled");
     expect(lines).toContain("• Retries: 12 attempts");
@@ -292,9 +324,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
     };
 
     const report = new DeploymentSummaryReport(metrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).toContain("Top Throttle Hotspots:");
     expect(lines).toContain("• query products: 2 rate limits, 3 retries");
     expect(lines).toContain("• query categories: 1 rate limits, 1 retries");
@@ -302,9 +336,11 @@ describe("DeploymentSummaryReport - Resilience Display", () => {
 
   it("does not display resilience section when no events occurred", () => {
     const report = new DeploymentSummaryReport(mockMetrics, mockSummary);
+
     report.display();
 
     const [lines] = vi.mocked(cliConsole.box).mock.calls[0];
+
     expect(lines).not.toContain("Resilience Stats:");
   });
 });

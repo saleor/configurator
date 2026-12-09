@@ -33,23 +33,29 @@ export function createTempDirectory(prefix = "configurator-test"): TempDirectory
 
     createFile(filename: string, content: string): string {
       const filePath = join(dirPath, filename);
+
       writeFileSync(filePath, content, "utf8");
+
       return filePath;
     },
 
     createSubDir(dirname: string): string {
       const subDirPath = join(dirPath, dirname);
+
       mkdirSync(subDirPath, { recursive: true });
+
       return subDirPath;
     },
 
     exists(path: string): boolean {
       const fullPath = join(dirPath, path);
+
       return existsSync(fullPath);
     },
 
     readFile(filename: string): string {
       const filePath = join(dirPath, filename);
+
       return readFileSync(filePath, "utf8");
     },
   };

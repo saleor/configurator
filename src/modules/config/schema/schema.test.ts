@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
 import {
   type ChannelCreateInput,
   type ChannelUpdateInput,
-  type CountryCode,
   configSchema,
+  type CountryCode,
   type ProductTypeInput,
   type ShopInput,
 } from "./schema";
@@ -193,7 +195,7 @@ describe("Schema Union Types", () => {
         expect(result.success).toBe(false);
         expect(result.error?.issues[0]?.path).toEqual(["shop", field]);
         expect(result.error?.issues[0]?.message).toBe(
-          "Removed in Saleor 3.23. Delete this field from config.yml."
+          "Removed in Saleor 3.23. Delete this field from config.yml.",
         );
       }
     });
@@ -420,6 +422,7 @@ describe("Schema Union Types", () => {
 
       // This should pass validation as it uses reference syntax
       const result = configSchema.parse(validInput);
+
       expect(result.productTypes).toHaveLength(1);
       expect(result.productTypes?.[0].productAttributes).toHaveLength(2);
       expect(result.productTypes?.[0].productAttributes?.[0]).toEqual({
@@ -684,7 +687,6 @@ describe("ShopConfigurationSchema", () => {
   });
 
   describe("CountryCode validation", () => {
-    const { z } = require("zod");
     const countryCodeSchema = z.enum([
       "US",
       "GB",
@@ -741,6 +743,7 @@ describe("ShopConfigurationSchema", () => {
       // Act & Assert
       originalCodes.forEach((code) => {
         const result = countryCodeSchema.safeParse(code);
+
         expect(result.success).toBe(true);
       });
     });
@@ -774,6 +777,7 @@ describe("ShopConfigurationSchema", () => {
       // Act & Assert
       newCodes.forEach((code) => {
         const result = countryCodeSchema.safeParse(code);
+
         expect(result.success).toBe(true);
       });
     });
@@ -785,6 +789,7 @@ describe("ShopConfigurationSchema", () => {
       // Act & Assert
       invalidCodes.forEach((code) => {
         const result = countryCodeSchema.safeParse(code);
+
         expect(result.success).toBe(false);
       });
     });

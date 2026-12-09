@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { AttributeCache, type CachedAttribute } from "../attribute/attribute-cache";
 import type { CustomerTypeInput } from "../config/schema/schema";
 import { CustomerTypeService } from "./customer-type-service";
@@ -40,7 +41,9 @@ function createOperations(overrides: Partial<CustomerTypeOperations> = {}) {
 
 function createCacheWithCustomerAttribute() {
   const cache = new AttributeCache();
+
   cache.populate("customer", [cachedAttribute]);
+
   return cache;
 }
 
@@ -108,7 +111,7 @@ describe("CustomerTypeService", () => {
       const service = new CustomerTypeService(operations);
 
       await expect(
-        service.bootstrapCustomerTypes([retailInput, { ...retailInput, name: "Retail copy" }])
+        service.bootstrapCustomerTypes([retailInput, { ...retailInput, name: "Retail copy" }]),
       ).rejects.toThrow(CustomerTypeValidationError);
 
       expect(operations.getCustomerTypes).not.toHaveBeenCalled();
@@ -121,7 +124,7 @@ describe("CustomerTypeService", () => {
       const service = new CustomerTypeService(operations);
 
       await expect(service.bootstrapCustomerTypes([retailInput])).rejects.toThrow(
-        CustomerTypeOperationError
+        CustomerTypeOperationError,
       );
     });
   });
@@ -133,7 +136,7 @@ describe("CustomerTypeService", () => {
 
       await service.bootstrapCustomerTypes(
         [{ ...retailInput, attributes: [{ attribute: "Loyalty Tier" }] }],
-        { attributeCache: createCacheWithCustomerAttribute() }
+        { attributeCache: createCacheWithCustomerAttribute() },
       );
 
       expect(operations.assignAttributes).toHaveBeenCalledWith("ct-1", ["attr-1"]);
@@ -150,7 +153,7 @@ describe("CustomerTypeService", () => {
 
       await service.bootstrapCustomerTypes(
         [{ ...retailInput, attributes: [{ attribute: "Loyalty Tier" }] }],
-        { attributeCache: createCacheWithCustomerAttribute() }
+        { attributeCache: createCacheWithCustomerAttribute() },
       );
 
       expect(operations.assignAttributes).not.toHaveBeenCalled();
@@ -158,14 +161,15 @@ describe("CustomerTypeService", () => {
 
     it("fails when an attribute lives in another section", async () => {
       const cache = new AttributeCache();
+
       cache.populate("content", [cachedAttribute]);
       const service = new CustomerTypeService(createOperations());
 
       await expect(
         service.bootstrapCustomerTypes(
           [{ ...retailInput, attributes: [{ attribute: "Loyalty Tier" }] }],
-          { attributeCache: cache }
-        )
+          { attributeCache: cache },
+        ),
       ).rejects.toThrow(/is a content attribute, not a customer attribute/);
     });
 
@@ -178,7 +182,7 @@ describe("CustomerTypeService", () => {
             ...retailInput,
             attributes: [{ name: "Loyalty Tier", inputType: "DROPDOWN", values: [] }],
           },
-        ])
+        ]),
       ).rejects.toThrow(/customerAttributes section/);
     });
 
@@ -188,7 +192,7 @@ describe("CustomerTypeService", () => {
       await expect(
         service.bootstrapCustomerTypes([
           { ...retailInput, attributes: [{ attribute: "Loyalty Tier" }] },
-        ])
+        ]),
       ).rejects.toThrow(/attribute cache/);
     });
   });

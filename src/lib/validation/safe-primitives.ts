@@ -1,7 +1,8 @@
 import path from "node:path";
+
 import { z } from "zod";
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: intentional control character stripping for input sanitization
+// oxlint-disable-next-line no-control-regex -- strips control characters from input on purpose
 const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/g;
 
 function hasParentSegment(p: string): boolean {
@@ -10,6 +11,7 @@ function hasParentSegment(p: string): boolean {
 
 function isWithinWorkingDirectory(p: string): boolean {
   const relative = path.relative(process.cwd(), p);
+
   return relative === "" || (!hasParentSegment(relative) && !path.isAbsolute(relative));
 }
 
@@ -20,7 +22,7 @@ export function safePath() {
     .refine((p) => !hasParentSegment(p), "Path traversal not allowed")
     .refine(
       (p) => !path.isAbsolute(p) || isWithinWorkingDirectory(p),
-      "Path must be within working directory"
+      "Path must be within working directory",
     );
 }
 
@@ -30,6 +32,7 @@ const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
 function usesAllowedProtocol(u: string): boolean {
   try {
     const { protocol, hostname } = new URL(u);
+
     return protocol === "https:" || (protocol === "http:" && LOOPBACK_HOSTNAMES.has(hostname));
   } catch {
     return false;
@@ -42,6 +45,7 @@ export function saleorUrl() {
     .refine((u) => {
       try {
         new URL(u);
+
         return true;
       } catch {
         return false;
@@ -50,11 +54,12 @@ export function saleorUrl() {
     .refine(usesAllowedProtocol, "Must use HTTPS (HTTP is only allowed for localhost)")
     .refine((u) => {
       const withoutQuery = u.split("?")[0].split("#")[0];
+
       return withoutQuery.endsWith("/graphql/") || withoutQuery.endsWith("/graphql");
     }, "Must point to Saleor GraphQL endpoint")
     .refine(
       (u) => !u.includes("?") && !u.includes("#"),
-      "URL must not contain query parameters or fragments"
+      "URL must not contain query parameters or fragments",
     )
     .transform((u) => (u.endsWith("/") ? u : `${u}/`));
 }

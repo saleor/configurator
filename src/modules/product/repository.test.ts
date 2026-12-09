@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { describe, expect, it, vi } from "vitest";
+
 import { ProductRepository } from "./repository";
 
 const createMockClient = (): Client =>
@@ -28,6 +29,7 @@ describe("ProductRepository", () => {
     const secondChunkSlugs = slugs.slice(100);
 
     const queryMock = vi.mocked(client.query);
+
     queryMock
       .mockResolvedValueOnce({
         data: {

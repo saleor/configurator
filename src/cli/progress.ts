@@ -1,5 +1,6 @@
 import chalk from "chalk";
 import ora, { type Ora } from "ora";
+
 import { trackSpinner } from "../lib/terminal-output";
 
 export interface ProgressReporter {
@@ -16,7 +17,9 @@ export interface ProgressReporter {
  */
 export function startSpinner(text: string): Ora {
   const spinner = ora({ text, spinner: "dots" }).start();
+
   trackSpinner(spinner);
+
   return spinner;
 }
 

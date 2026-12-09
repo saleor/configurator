@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { matchLists } from "./match-lists";
 
 const byName = (item: { name: string }) => item.name;
@@ -12,7 +13,7 @@ describe("matchLists", () => {
         { name: "b", id: 2 },
       ],
       byName,
-      byName
+      byName,
     );
 
     expect(result.desired).toEqual([

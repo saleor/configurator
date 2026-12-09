@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   AVAILABLE_SECTIONS,
   type ConfigurationSection,
@@ -56,7 +57,9 @@ describe("selective-options utility", () => {
 
       // Act & Assert
       expect(() => parseSelectiveOptions(options)).toThrow(
-        `Invalid sections specified in --only: invalid. Available sections: ${AVAILABLE_SECTIONS.join(", ")}`
+        `Invalid sections specified in --only: invalid. Available sections: ${AVAILABLE_SECTIONS.join(
+          ", ",
+        )}`,
       );
     });
 
@@ -77,7 +80,9 @@ describe("selective-options utility", () => {
 
       // Act & Assert
       expect(() => parseSelectiveOptions(options)).toThrow(
-        `Invalid sections specified in --only: invalid, unknown. Available sections: ${AVAILABLE_SECTIONS.join(", ")}`
+        `Invalid sections specified in --only: invalid, unknown. Available sections: ${AVAILABLE_SECTIONS.join(
+          ", ",
+        )}`,
       );
     });
 
@@ -87,25 +92,27 @@ describe("selective-options utility", () => {
 
       // Act & Assert
       expect(() => parseSelectiveOptions(options)).toThrow(
-        `Invalid sections specified in --exclude: invalid, unknown. Available sections: ${AVAILABLE_SECTIONS.join(", ")}`
+        `Invalid sections specified in --exclude: invalid, unknown. Available sections: ${AVAILABLE_SECTIONS.join(
+          ", ",
+        )}`,
       );
     });
 
     it("should reject include and exclude together", () => {
       expect(() => parseSelectiveOptions({ include: "shop", exclude: "channels" })).toThrow(
-        "Cannot specify both --include/--only and --exclude"
+        "Cannot specify both --include/--only and --exclude",
       );
     });
 
     it("should reject only and exclude together", () => {
       expect(() => parseSelectiveOptions({ only: "shop", exclude: "channels" })).toThrow(
-        "Cannot specify both --include/--only and --exclude"
+        "Cannot specify both --include/--only and --exclude",
       );
     });
 
     it("should reject include and only together", () => {
       expect(() => parseSelectiveOptions({ include: "shop", only: "channels" })).toThrow(
-        "Cannot specify both --include and --only"
+        "Cannot specify both --include and --only",
       );
     });
   });

@@ -26,9 +26,10 @@ export class TaxService {
       undefined,
       async () => {
         logger.info("Fetching all tax classes");
+
         return await this.repository.getAllTaxClasses();
       },
-      TaxClassValidationError
+      TaxClassValidationError,
     );
   }
 
@@ -39,9 +40,10 @@ export class TaxService {
       name,
       async () => {
         const taxClasses = await this.getAllTaxClasses();
+
         return taxClasses.find((taxClass) => taxClass.name === name);
       },
-      TaxClassValidationError
+      TaxClassValidationError,
     );
   }
 
@@ -56,6 +58,7 @@ export class TaxService {
         this.validateTaxClass(input);
 
         const existing = await this.getExistingTaxClass(input.name);
+
         if (existing) {
           throw new DuplicateTaxClassError(input.name);
         }
@@ -70,7 +73,7 @@ export class TaxService {
 
         return await this.repository.createTaxClass(createInput);
       },
-      DuplicateTaxClassError
+      DuplicateTaxClassError,
     );
   }
 
@@ -94,7 +97,7 @@ export class TaxService {
 
         return await this.repository.updateTaxClass(id, updateInput);
       },
-      TaxClassValidationError
+      TaxClassValidationError,
     );
   }
 
@@ -108,10 +111,12 @@ export class TaxService {
 
     if (existing) {
       logger.info(`Tax class '${input.name}' already exists`);
+
       return { ...existing, ...input };
     }
 
     const created = await this.createTaxClass(input);
+
     return { ...created, ...input };
   }
 
@@ -122,11 +127,12 @@ export class TaxService {
       taxClasses,
       "Bootstrap tax classes",
       (taxClass) => taxClass.name,
-      (taxClass) => this.bootstrapTaxClass(taxClass)
+      (taxClass) => this.bootstrapTaxClass(taxClass),
     );
 
     if (batchResults.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${batchResults.failures.length} of ${taxClasses.length} tax classes`;
+
       logger.error(errorMessage, {
         failures: batchResults.failures.map((f) => ({
           taxClass: f.item.name,
@@ -134,7 +140,9 @@ export class TaxService {
         })),
       });
       throw new TaxClassValidationError(
-        `${errorMessage}: ${batchResults.failures.map((f) => `${f.item.name}: ${f.error.message}`).join("; ")}`
+        `${errorMessage}: ${batchResults.failures
+          .map((f) => `${f.item.name}: ${f.error.message}`)
+          .join("; ")}`,
       );
     }
 
@@ -147,6 +155,7 @@ export class TaxService {
     if (!existing) {
       logger.info(`Creating new tax class: ${input.name}`);
       const created = await this.createTaxClass(input);
+
       return { ...created, ...input };
     }
 
@@ -156,10 +165,12 @@ export class TaxService {
 
     if (needsUpdate) {
       const updated = await this.updateTaxClass(existing.id, input);
+
       return { ...updated, ...input };
     }
 
     logger.info(`Tax class '${input.name}' is up to date`);
+
     return { ...existing, ...input };
   }
 
@@ -170,15 +181,16 @@ export class TaxService {
       undefined,
       async () => {
         logger.info("Fetching all tax configurations");
+
         return await this.repository.getAllTaxConfigurations();
       },
-      TaxClassValidationError
+      TaxClassValidationError,
     );
   }
 
   async updateChannelTaxConfiguration(
     channelId: string,
-    input: TaxConfigurationInput
+    input: TaxConfigurationInput,
   ): Promise<TaxConfiguration> {
     return ServiceErrorWrapper.wrapServiceCall(
       "update channel tax configuration",
@@ -196,7 +208,7 @@ export class TaxService {
 
         return await this.repository.updateTaxConfiguration(config.id, input);
       },
-      TaxClassValidationError
+      TaxClassValidationError,
     );
   }
 
@@ -228,7 +240,7 @@ export class TaxService {
       for (const rate of input.countryRates) {
         if (countryCodesSeen.has(rate.countryCode)) {
           throw new TaxClassValidationError(
-            `Duplicate country code '${rate.countryCode}' in tax class '${input.name}'`
+            `Duplicate country code '${rate.countryCode}' in tax class '${input.name}'`,
           );
         }
         countryCodesSeen.add(rate.countryCode);
@@ -242,7 +254,7 @@ export class TaxService {
 
   private taxClassNeedsUpdate(
     existing: { name: string; countryRates?: Array<{ countryCode: string; rate: number }> },
-    input: TaxClassInput
+    input: TaxClassInput,
   ): boolean {
     if (existing.name !== input.name) {
       return true;
@@ -261,11 +273,12 @@ export class TaxService {
     }
 
     const existingRatesMap = new Map(
-      existing.countryRates.map((rate) => [rate.countryCode, rate.rate])
+      existing.countryRates.map((rate) => [rate.countryCode, rate.rate]),
     );
 
     for (const inputRate of input.countryRates) {
       const existingRate = existingRatesMap.get(inputRate.countryCode);
+
       if (existingRate === undefined || existingRate !== inputRate.rate) {
         return true;
       }
@@ -288,7 +301,7 @@ export class TaxService {
 
     if (duplicates.length > 0) {
       throw new TaxClassValidationError(
-        `Duplicate tax class names found: ${duplicates.join(", ")}`
+        `Duplicate tax class names found: ${duplicates.join(", ")}`,
       );
     }
   }

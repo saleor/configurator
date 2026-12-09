@@ -9,6 +9,7 @@ export const taxClassComparator = entityComparator<TaxClassInput>({
     if (!taxClass.name) {
       throw new Error("Tax class must have a valid name");
     }
+
     return taxClass.name;
   },
 
@@ -22,6 +23,7 @@ export const taxClassComparator = entityComparator<TaxClassInput>({
 
     for (const { countryCode, rate } of desiredRates) {
       const currentRate = currentByCountry.get(countryCode);
+
       if (currentRate === undefined) {
         changes.record(["countryRates", countryCode], {
           kind: "added",

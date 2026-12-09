@@ -11,7 +11,7 @@ export function getSupportedSaleorMinor(): string {
 
   if (!SALEOR_MINOR_VERSION_PATTERN.test(schemaVersion)) {
     throw new Error(
-      `package.json saleor.schemaVersion must be a Saleor minor version like "3.23", received "${schemaVersion}"`
+      `package.json saleor.schemaVersion must be a Saleor minor version like "3.23", received "${schemaVersion}"`,
     );
   }
 

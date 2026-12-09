@@ -52,14 +52,17 @@ class FakeWarehouse {
     createWarehouse: unexpected("createWarehouse"),
     updateWarehouse: async (_id, input) => {
       if (input.name) this.name = input.name;
+
       return this.read();
     },
     assignShippingZones: async (_id, ids) => {
       this.shippingZones = [...new Set([...this.shippingZones, ...ids])];
+
       return this.read();
     },
     unassignShippingZones: async (_id, ids) => {
       this.shippingZones = this.shippingZones.filter((id) => !ids.includes(id));
+
       return this.read();
     },
   };
@@ -69,7 +72,7 @@ async function deployWarehouse(change: (warehouse: WarehouseInput) => WarehouseI
   const warehouse = new FakeWarehouse();
   const service = new WarehouseService(
     warehouse.repository,
-    new MetadataService({ updateMetadata: async () => {} })
+    new MetadataService({ updateMetadata: async () => {} }),
   );
 
   const config: WarehouseInput = {
@@ -85,7 +88,9 @@ async function deployWarehouse(change: (warehouse: WarehouseInput) => WarehouseI
     },
     shippingZones: ["EU", "UK"],
   };
+
   await service.bootstrapWarehouses([change(config)]);
+
   return warehouse;
 }
 
@@ -109,13 +114,14 @@ class FakeTaxClass {
     createTaxClass: unexpected("createTaxClass"),
     updateTaxClass: async (
       _id: string,
-      input: Parameters<TaxRepository["updateTaxClass"]>[1]
+      input: Parameters<TaxRepository["updateTaxClass"]>[1],
     ): Promise<TaxClass> => {
       for (const { countryCode, rate } of input.updateCountryRates ?? []) {
         if (rate == null) this.rates.delete(countryCode);
         else this.rates.set(countryCode, rate);
       }
       for (const countryCode of input.removeCountryRates ?? []) this.rates.delete(countryCode);
+
       return this.read();
     },
     deleteTaxClass: unexpected("deleteTaxClass"),
@@ -136,7 +142,9 @@ async function deployTaxClass(change: (taxClass: TaxClassInput) => TaxClassInput
       { countryCode: "PL", rate: 23 },
     ],
   };
+
   await service.bootstrapTaxClasses([change(config)]);
+
   return taxClass;
 }
 
@@ -148,6 +156,7 @@ export const warehouseTaxScenarios = {
       name: "Main Renamed",
       shippingZones: ["EU"],
     }));
+
     return {
       droppedSurvived: warehouse.shippingZones.includes("UK"),
       controlLanded: warehouse.name === "Main Renamed",
@@ -161,6 +170,7 @@ export const warehouseTaxScenarios = {
         { countryCode: "SE", rate: 25 },
       ],
     }));
+
     return {
       droppedSurvived: taxClass.rates.has("PL"),
       controlLanded: taxClass.rates.get("SE") === 25,

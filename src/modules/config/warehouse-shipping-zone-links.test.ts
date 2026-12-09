@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { parseConfiguration } from "./parse-configuration";
 
 const address = { streetAddress1: "1 Main Street", city: "New York", country: "US" };

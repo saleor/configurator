@@ -144,7 +144,7 @@ export const BulkOperationMessages = {
     entityType: string,
     chunkCount: number,
     chunkSize: number,
-    delayMs: number
+    delayMs: number,
   ) =>
     `Processing ${itemCount} ${entityType} in ${chunkCount} chunks of ${chunkSize} with ${delayMs}ms delay`,
   CHUNK_COMPLETE: (chunkNumber: number, totalChunks: number, successCount: number) =>
@@ -154,7 +154,7 @@ export const BulkOperationMessages = {
   PROCESSING_COMPLETE_WITH_FAILURES: (
     successCount: number,
     failureCount: number,
-    chunksProcessed: number
+    chunksProcessed: number,
   ) =>
     `Chunked processing completed with ${failureCount} failures (${successCount} successes, ${chunksProcessed} chunks)`,
 } as const;

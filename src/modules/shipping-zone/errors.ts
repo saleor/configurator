@@ -10,7 +10,7 @@ export class ShippingZoneValidationError extends ShippingZoneError {
   constructor(message: string, field?: string) {
     super(
       `Shipping zone validation failed: ${message}`,
-      field ? [`Check the '${field}' field in your configuration`] : undefined
+      field ? [`Check the '${field}' field in your configuration`] : undefined,
     );
   }
 }
@@ -30,7 +30,7 @@ export class ShippingMethodValidationError extends ShippingMethodError {
   constructor(message: string, field?: string) {
     super(
       `Shipping method validation failed: ${message}`,
-      field ? [`Check the '${field}' field in your shipping method configuration`] : undefined
+      field ? [`Check the '${field}' field in your shipping method configuration`] : undefined,
     );
   }
 }

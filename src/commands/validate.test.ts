@@ -2,7 +2,9 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+
 import { validateHandler } from "./validate";
 
 vi.mock("node:fs/promises");
@@ -42,10 +44,11 @@ describe("validate command", () => {
 
       try {
         await expect(validateHandler(createDefaultArgs({ jsonFile }))).rejects.toThrow(
-          "process.exit(1)"
+          "process.exit(1)",
         );
 
         const envelope = JSON.parse(readFileSync(jsonFile, "utf-8"));
+
         expect(envelope).toMatchObject({ command: "validate", exitCode: 1 });
         expect(envelope.result.valid).toBe(false);
         expect(mockConsoleError).toHaveBeenCalledWith(expect.stringContaining("not valid YAML"));
@@ -70,12 +73,13 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("shop:\n  headerText: My Shop\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       expect(mockExit).toHaveBeenCalledWith(0);
       const logCall = mockConsoleLog.mock.calls[0][0];
       const parsed = JSON.parse(logCall);
+
       expect(parsed.command).toBe("validate");
       expect(parsed.exitCode).toBe(0);
       expect(parsed.result).toEqual({ valid: true, errors: [], warnings: [] });
@@ -95,12 +99,13 @@ describe("validate command", () => {
 
     it("should exit 0 and warn about the unknown key", async () => {
       const mockConsoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
       vi.mocked(readFile).mockResolvedValue(configWithUnknownKey as never);
 
       await expect(validateHandler(createDefaultArgs())).rejects.toThrow("process.exit(0)");
 
       expect(mockConsoleWarn).toHaveBeenCalledWith(
-        '  Unknown key "shop.headrText" is not supported and was ignored'
+        '  Unknown key "shop.headrText" is not supported and was ignored',
       );
       expect(mockConsoleLog).toHaveBeenCalledWith("Configuration is valid");
     });
@@ -109,10 +114,11 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue(configWithUnknownKey as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(0)"
+        "process.exit(0)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
+
       expect(parsed.result).toEqual({
         valid: true,
         errors: [],
@@ -127,14 +133,15 @@ describe("validate command", () => {
 
     it("should still fail on invalid values", async () => {
       vi.mocked(readFile).mockResolvedValue(
-        "shop:\n  headrText: Typo\n  trackInventoryByDefault: maybe\n" as never
+        "shop:\n  headrText: Typo\n  trackInventoryByDefault: maybe\n" as never,
       );
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
+
       expect(parsed.result.valid).toBe(false);
       expect(parsed.result.errors).toEqual([
         expect.objectContaining({ path: "shop.trackInventoryByDefault" }),
@@ -149,10 +156,11 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue(multiDocumentYaml as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(1)"
+        "process.exit(1)",
       );
 
       const parsed = JSON.parse(mockConsoleLog.mock.calls[0][0]);
+
       expect(parsed.command).toBe("validate");
       expect(parsed.exitCode).toBe(1);
       expect(parsed.result.valid).toBe(false);
@@ -188,6 +196,7 @@ describe("validate command", () => {
         ...mockConsoleError.mock.calls.map((c) => c.join(" ")),
         ...mockConsoleLog.mock.calls.map((c) => c.join(" ")),
       ].join("\n");
+
       expect(allOutput.length).toBeGreaterThan(0);
     });
 
@@ -195,12 +204,13 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("channels: not-an-array\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       expect(mockExit).toHaveBeenCalledWith(2);
       const logCall = mockConsoleLog.mock.calls[0][0];
       const parsed = JSON.parse(logCall);
+
       expect(parsed.command).toBe("validate");
       expect(parsed.exitCode).toBe(2);
       expect(parsed.result.valid).toBe(false);
@@ -214,12 +224,13 @@ describe("validate command", () => {
       vi.mocked(readFile).mockResolvedValue("channels: not-an-array\n" as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const logCall = mockConsoleLog.mock.calls[0][0];
       const parsed = JSON.parse(logCall);
       const error = parsed.result.errors[0];
+
       expect(typeof error.path).toBe("string");
       expect(typeof error.message).toBe("string");
     });
@@ -230,6 +241,7 @@ describe("validate command", () => {
       const error = Object.assign(new Error("ENOENT: no such file or directory"), {
         code: "ENOENT",
       });
+
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(validateHandler(createDefaultArgs())).rejects.toThrow("process.exit(2)");
@@ -241,6 +253,7 @@ describe("validate command", () => {
       const error = Object.assign(new Error("ENOENT: no such file or directory"), {
         code: "ENOENT",
       });
+
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(validateHandler(createDefaultArgs())).rejects.toThrow("process.exit(2)");
@@ -249,6 +262,7 @@ describe("validate command", () => {
         ...mockConsoleError.mock.calls.map((c) => c.join(" ")),
         ...mockConsoleLog.mock.calls.map((c) => c.join(" ")),
       ].join("\n");
+
       expect(allOutput).toMatch(/config\.yml|file|not found/i);
     });
 
@@ -256,14 +270,16 @@ describe("validate command", () => {
       const error = Object.assign(new Error("ENOENT: no such file or directory"), {
         code: "ENOENT",
       });
+
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(validateHandler(createDefaultArgs({ json: true, text: false }))).rejects.toThrow(
-        "process.exit(2)"
+        "process.exit(2)",
       );
 
       const logCall = mockConsoleLog.mock.calls[0][0];
       const parsed = JSON.parse(logCall);
+
       expect(parsed.command).toBe("validate");
       expect(parsed.result.valid).toBe(false);
       expect(Array.isArray(parsed.result.errors)).toBe(true);
@@ -272,10 +288,11 @@ describe("validate command", () => {
 
     it("should use the config path specified in args", async () => {
       const error = Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+
       vi.mocked(readFile).mockRejectedValue(error as never);
 
       await expect(
-        validateHandler(createDefaultArgs({ config: "custom/path/config.yml" }))
+        validateHandler(createDefaultArgs({ config: "custom/path/config.yml" })),
       ).rejects.toThrow("process.exit(2)");
 
       expect(vi.mocked(readFile)).toHaveBeenCalledWith("custom/path/config.yml", "utf-8");

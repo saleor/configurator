@@ -1,5 +1,7 @@
 import * as fs from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { createConfigurator } from "../core/configurator";
 import { loadRecipeConfig } from "../modules/recipe/recipe-service";
 import { createRecipeCommand } from "./recipe";
@@ -52,11 +54,12 @@ describe("recipe apply credentials", () => {
   it.each(["SALEOR_URL", "SALEOR_TOKEN"])("still requires missing %s", async (variable) => {
     vi.stubEnv(variable, undefined);
     const command = createRecipeCommand().exitOverride();
+
     for (const subcommand of command.commands) {
       subcommand.exitOverride().configureOutput({ writeErr: () => {} });
     }
     await expect(
-      command.parseAsync(["apply", "test", "--json"], { from: "user" })
+      command.parseAsync(["apply", "test", "--json"], { from: "user" }),
     ).rejects.toMatchObject({ code: "commander.missingMandatoryOptionValue", exitCode: 1 });
   });
 });
@@ -66,8 +69,9 @@ describe("recipe apply deployment", () => {
 
   const realRecipe = async (name: string) => {
     const actual = await vi.importActual<typeof import("../modules/recipe/recipe-service")>(
-      "../modules/recipe/recipe-service"
+      "../modules/recipe/recipe-service",
     );
+
     return actual.loadRecipeConfig(name);
   };
 
@@ -83,9 +87,10 @@ describe("recipe apply deployment", () => {
     recipeName: string,
     results: Result[],
     services: Record<string, unknown>,
-    flags: string[] = []
+    flags: string[] = [],
   ) {
     const recipe = await realRecipe(recipeName);
+
     vi.mocked(loadRecipeConfig).mockReturnValue(recipe);
     vi.mocked(createConfigurator).mockReturnValue({
       diff: vi.fn().mockResolvedValue({ summary: summaryOf(results), output: "" }),
@@ -94,8 +99,10 @@ describe("recipe apply deployment", () => {
 
     let exitCode: number | undefined;
     const stdout: string[] = [];
+
     vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
       stdout.push(String(chunk));
+
       return true;
     });
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -112,6 +119,7 @@ describe("recipe apply deployment", () => {
       });
 
     const json = stdout.join("").trim();
+
     return { exitCode, output: json ? JSON.parse(json) : undefined };
   }
 
@@ -136,7 +144,7 @@ describe("recipe apply deployment", () => {
 
     const { exitCode, output } = await apply("click-and-collect", clickAndCollectChanges, {
       warehouse: { bootstrapWarehouses },
-      shippingZone: { bootstrapShippingZones },
+      shippingZone: { bootstrapShippingZones, syncWarehouseShippingZones: vi.fn() },
     });
 
     expect(bootstrapWarehouses).toHaveBeenCalled();
@@ -150,6 +158,7 @@ describe("recipe apply deployment", () => {
       warehouse: { bootstrapWarehouses: vi.fn().mockResolvedValue([]) },
       shippingZone: {
         bootstrapShippingZones: vi.fn().mockRejectedValue(new Error("Invalid shipping zone")),
+        syncWarehouseShippingZones: vi.fn(),
       },
     });
 
@@ -164,7 +173,7 @@ describe("recipe apply deployment", () => {
     const { exitCode, output } = await apply(
       "click-and-collect",
       [{ operation: "DELETE", entityType: "Warehouses", entityName: "main-warehouse" }],
-      { warehouse: { bootstrapWarehouses } }
+      { warehouse: { bootstrapWarehouses } },
     );
 
     expect(bootstrapWarehouses).not.toHaveBeenCalled();
@@ -175,9 +184,11 @@ describe("recipe apply deployment", () => {
   it("removes the temporary config before exiting", async () => {
     let tempConfigPath = "";
     let tempFileAtExit: boolean | undefined;
+
     vi.mocked(loadRecipeConfig).mockReturnValue(await realRecipe("click-and-collect"));
     vi.mocked(createConfigurator).mockImplementation(((args: { config: string }) => {
       tempConfigPath = args.config;
+
       return { diff: vi.fn().mockResolvedValue({ summary: summaryOf(clickAndCollectChanges) }) };
     }) as never);
     vi.spyOn(process.stdout, "write").mockReturnValue(true);

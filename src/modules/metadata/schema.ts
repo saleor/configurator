@@ -9,7 +9,7 @@ import { z } from "zod";
 export const metadataSchema = z
   .record(z.string().min(1), z.string())
   .describe(
-    "Public metadata managed by the configurator. Only listed keys are written; other keys on Saleor are left untouched."
+    "Public metadata managed by the configurator. Only listed keys are written; other keys on Saleor are left untouched.",
   );
 
 export type MetadataInput = z.infer<typeof metadataSchema>;

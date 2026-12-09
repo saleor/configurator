@@ -56,7 +56,7 @@ export class DeploymentResultCollector {
     startTime: Date,
     endTime?: Date,
     entities?: readonly EntityResult[],
-    error?: string
+    error?: string,
   ): StageResult {
     const successCount = entities?.filter((e) => e.success).length ?? 0;
     const failureCount = entities?.filter((e) => !e.success).length ?? 0;
@@ -87,6 +87,7 @@ export class DeploymentResultCollector {
     const skippedStages = this.stages.filter((s) => s.status === "skipped").length;
 
     let overallStatus: "success" | "partial" | "failed";
+
     if (failedStages > 0 && successStages === 0) {
       overallStatus = "failed";
     } else if (failedStages > 0 || partialStages > 0) {
@@ -150,6 +151,7 @@ export class DeploymentResultFormatter {
 
     // Stage details
     const processedStages = result.stages.filter((s) => s.status !== "skipped");
+
     if (processedStages.length > 0) {
       lines.push("📋 Stage Results:");
 
@@ -193,6 +195,7 @@ export class DeploymentResultFormatter {
 
     // Skipped stages summary
     const skippedStages = result.stages.filter((s) => s.status === "skipped");
+
     if (skippedStages.length > 0) {
       lines.push("⏭️  Skipped Stages (no changes detected):");
       skippedStages.forEach((stage) => {
@@ -259,7 +262,7 @@ export class DeploymentResultFormatter {
 
 /** Each stage error and each failed entity, for the errors list of machine-readable output. */
 export function listDeploymentFailures(
-  result: DeploymentResult
+  result: DeploymentResult,
 ): Array<{ stage: string; entity?: string; message: string }> {
   return result.stages.flatMap((stage) => [
     ...(stage.error ? [{ stage: stage.name, message: stage.error }] : []),

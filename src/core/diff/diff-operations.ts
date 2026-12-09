@@ -12,6 +12,7 @@ export function calculateDiffStatistics(summary: DiffSummary): DiffStatistics {
   // Count by entity type
   for (const result of summary.results) {
     const current = byEntityType.get(result.entityType) || 0;
+
     byEntityType.set(result.entityType, current + 1);
   }
 
@@ -41,10 +42,10 @@ export function calculateDiffStatistics(summary: DiffSummary): DiffStatistics {
  */
 export function filterDiffByEntityType(
   summary: DiffSummary,
-  entityTypes: readonly EntityType[]
+  entityTypes: readonly EntityType[],
 ): DiffSummary {
   const filteredResults = summary.results.filter((result) =>
-    entityTypes.includes(result.entityType)
+    entityTypes.includes(result.entityType),
   );
 
   return recalculateDiffSummary(filteredResults);
@@ -58,7 +59,7 @@ export function filterDiffByEntityType(
  */
 export function filterDiffByOperation(
   summary: DiffSummary,
-  operations: readonly DiffOperation[]
+  operations: readonly DiffOperation[],
 ): DiffSummary {
   const filteredResults = summary.results.filter((result) => operations.includes(result.operation));
 
@@ -125,12 +126,15 @@ interface DeployRemoval {
  */
 export function listDeployRemovals(summary: Pick<DiffSummary, "results">): DeployRemoval[] {
   const removals: DeployRemoval[] = [];
+
   for (const result of summary.results) {
     if (result.operation !== "UPDATE") continue;
     const membersByList = new Map<string, string[]>();
+
     for (const change of result.changes ?? []) {
       if (change.kind !== "removed" || change.deployRemoves !== true) continue;
       const list = change.path.slice(0, -1).join(".");
+
       membersByList.set(list, [...(membersByList.get(list) ?? []), String(change.path.at(-1))]);
     }
     for (const [list, members] of membersByList) {
@@ -142,6 +146,7 @@ export function listDeployRemovals(summary: Pick<DiffSummary, "results">): Deplo
       });
     }
   }
+
   return removals;
 }
 
@@ -149,6 +154,8 @@ export function listDeployRemovals(summary: Pick<DiffSummary, "results">): Deplo
 export function formatDeployRemovals(removals: readonly DeployRemoval[]): string[] {
   return removals.map(
     (removal) =>
-      `${removal.entityType} "${removal.entityName}" › ${removal.list}: ${removal.members.join(", ")}`
+      `${removal.entityType} "${removal.entityName}" › ${removal.list}: ${removal.members.join(
+        ", ",
+      )}`,
   );
 }

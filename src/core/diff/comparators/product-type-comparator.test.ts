@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { productTypeComparator } from "./product-type-comparator";
 
 describe("ProductTypeComparator", () => {

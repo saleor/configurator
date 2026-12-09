@@ -12,10 +12,10 @@ Requests are paced to the Saleor Cloud sandbox limit of 120 per minute, so large
 
 ```bash
 pnpm schema:check   # after config schema changes, run `pnpm schema:sync`
-pnpm check:ci
+pnpm check:ci       # oxlint and prettier; `pnpm check:fix` fixes what it can
 pnpm knip           # unused exports fail CI
 pnpm test:ci        # `pnpm test` starts watch mode
-pnpm typecheck      # not in CI
+pnpm check-types
 ```
 
 The `pre-push` hook regenerates `SCHEMA.md`; commit it when it changes. Every PR needs a changeset, or the `skip changeset` label if it touches nothing under `src/`, the schema files, the lockfile or dependencies.

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { EXIT_CODES } from "../core/deployment/errors";
 import type { DiffCommandArgs } from "./diff";
 import { diffCommandConfig, diffCommandSchema, handleDiff } from "./diff";
@@ -179,7 +180,7 @@ describe("diff command", () => {
 
     it("should pass include and exclude options to configurator.diff()", async () => {
       await expect(handleDiff({ ...mockArgs, include: "menus,products" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       expect(mockConfigurator.diff).toHaveBeenCalledWith({
@@ -193,7 +194,7 @@ describe("diff command", () => {
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.muted).toHaveBeenCalledWith(
-        "⏳ Preparing a diff between the configuration and the Saleor instance..."
+        "⏳ Preparing a diff between the configuration and the Saleor instance...",
       );
       expect(mockConsole.status).toHaveBeenCalledWith("Mock diff output");
     });
@@ -207,7 +208,7 @@ describe("diff command", () => {
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        "\n✅ No differences found - configurations are in sync"
+        "\n✅ No differences found - configurations are in sync",
       );
     });
 
@@ -215,7 +216,7 @@ describe("diff command", () => {
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        "\n⚠️  Found 2 differences that would be applied by 'deploy'"
+        "\n⚠️  Found 2 differences that would be applied by 'deploy'",
       );
     });
 
@@ -228,7 +229,7 @@ describe("diff command", () => {
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        "\n⚠️  Found 1 difference that would be applied by 'deploy'"
+        "\n⚠️  Found 1 difference that would be applied by 'deploy'",
       );
     });
 
@@ -248,6 +249,7 @@ describe("diff command", () => {
 
     it("should handle errors from configurator.diff()", async () => {
       const error = new Error("Diff failed");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(mockArgs)).rejects.toThrow("process.exit");
@@ -275,7 +277,7 @@ describe("diff command", () => {
     it("should have correct configuration", () => {
       expect(diffCommandConfig.name).toBe("diff");
       expect(diffCommandConfig.description).toBe(
-        "Shows the differences between local and remote Saleor configurations"
+        "Shows the differences between local and remote Saleor configurations",
       );
       expect(diffCommandConfig.schema).toBe(diffCommandSchema);
       expect(diffCommandConfig.handler).toBe(handleDiff);
@@ -284,14 +286,14 @@ describe("diff command", () => {
 
     it("should have examples including CI/CD flags", () => {
       expect(diffCommandConfig.examples).toContain(
-        "pnpm dlx @saleor/configurator diff --url https://my-shop.saleor.cloud/graphql/ --token token123"
+        "pnpm dlx @saleor/configurator diff --url https://my-shop.saleor.cloud/graphql/ --token token123",
       );
       expect(diffCommandConfig.examples).toContain("pnpm dlx @saleor/configurator diff --json");
       expect(diffCommandConfig.examples).toContain(
-        "pnpm dlx @saleor/configurator diff --github-comment"
+        "pnpm dlx @saleor/configurator diff --github-comment",
       );
       expect(diffCommandConfig.examples).toContain(
-        "pnpm dlx @saleor/configurator diff --fail-on-delete"
+        "pnpm dlx @saleor/configurator diff --fail-on-delete",
       );
     });
   });
@@ -301,18 +303,20 @@ describe("diff command", () => {
 
     it("should handle configuration loading errors", async () => {
       const error = new Error("Configuration file not found");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.error).toHaveBeenCalledWith(
-        expect.stringContaining("Configuration file not found")
+        expect.stringContaining("Configuration file not found"),
       );
       expect(process.exit).toHaveBeenCalledWith(1);
     });
 
     it("should handle network errors", async () => {
       const error = new Error("Network error");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
@@ -323,10 +327,11 @@ describe("diff command", () => {
 
     it("should handle authentication errors", async () => {
       const error = new Error("Unauthorized");
+
       mockConfigurator.diff.mockRejectedValueOnce(error);
 
       await expect(handleDiff({ ...baseArgs, token: "invalid-token" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       expect(mockConsole.error).toHaveBeenCalledWith(expect.stringContaining("Unauthorized"));
@@ -355,7 +360,7 @@ describe("diff command", () => {
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        "\n✅ Nothing for 'deploy' to apply; 2 only in Saleor, which deploy leaves in place"
+        "\n✅ Nothing for 'deploy' to apply; 2 only in Saleor, which deploy leaves in place",
       );
     });
 
@@ -383,13 +388,13 @@ describe("diff command", () => {
       await expect(handleDiff(baseArgs)).rejects.toThrow("process.exit");
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        "\n⚠️  Found 67 differences that would be applied by 'deploy'; 33 only in Saleor, which deploy leaves in place"
+        "\n⚠️  Found 67 differences that would be applied by 'deploy'; 33 only in Saleor, which deploy leaves in place",
       );
     });
 
     it("should handle diff with custom config path", async () => {
       await expect(handleDiff({ ...baseArgs, config: "custom-config.yml" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       expect(mockConfigurator.diff).toHaveBeenCalledOnce();
@@ -429,7 +434,7 @@ describe("diff command", () => {
       });
 
       await expect(handleDiff({ ...baseArgs, failOnBreaking: true })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       expect(mockConsole.error).toHaveBeenCalledWith(expect.stringContaining("--fail-on-breaking"));
@@ -444,6 +449,7 @@ describe("diff command", () => {
         deletes: 0,
         results: [{ operation: "CREATE", entityType: "Categories", entityName: "electronics" }],
       };
+
       mockConfigurator.diff.mockResolvedValueOnce({
         summary: noDeletions,
         output: "Diff output",
@@ -477,14 +483,14 @@ describe("diff command", () => {
       });
 
       await expect(handleDiff({ ...baseArgs, entityType: "Categories" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       // Should show filtered count (2 Categories), not all 3
       expect(mockConsole.status).toHaveBeenCalledWith(
         expect.stringContaining(
-          "Found 1 difference that would be applied by 'deploy'; 1 only in Saleor"
-        )
+          "Found 1 difference that would be applied by 'deploy'; 1 only in Saleor",
+        ),
       );
     });
 
@@ -495,7 +501,7 @@ describe("diff command", () => {
       });
 
       await expect(handleDiff({ ...baseArgs, entity: "Categories/electronics" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       // Should show filtered count (1 specific entity)
@@ -509,11 +515,11 @@ describe("diff command", () => {
       });
 
       await expect(handleDiff({ ...baseArgs, entityType: "Channels" })).rejects.toThrow(
-        "process.exit"
+        "process.exit",
       );
 
       expect(mockConsole.status).toHaveBeenCalledWith(
-        expect.stringContaining("No differences found")
+        expect.stringContaining("No differences found"),
       );
     });
   });

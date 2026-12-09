@@ -1,4 +1,5 @@
 import { writeFile } from "node:fs/promises";
+
 import type { DiffResult, DiffSummary } from "../diff";
 import type { DeploymentMetrics, StageResilienceMetrics } from "./types";
 import {
@@ -79,7 +80,7 @@ export class DeploymentReportGenerator {
   constructor(
     private readonly metrics: DeploymentMetrics,
     private readonly diffSummary: DiffSummary,
-    private readonly status: "success" | "partial" | "failed" = "success"
+    private readonly status: "success" | "partial" | "failed" = "success",
   ) {}
 
   /**
@@ -126,6 +127,7 @@ export class DeploymentReportGenerator {
   async saveToFile(path: string): Promise<void> {
     const report = this.generate();
     const json = JSON.stringify(report, null, 2);
+
     await writeFile(path, json, "utf-8");
   }
 
@@ -162,7 +164,7 @@ export class DeploymentReportGenerator {
             field: fieldChange.field,
             oldValue: fieldChange.currentValue ?? null,
             newValue: fieldChange.desiredValue ?? null,
-          })
+          }),
         );
       }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { CustomerTypeInput } from "../../../modules/config/schema/schema";
 import { customerTypeComparator } from "./customer-type-comparator";
 
@@ -61,7 +62,7 @@ describe("CustomerTypeComparator", () => {
   it("detects added and removed attribute references", () => {
     const results = comparator.compare(
       [retail],
-      [{ ...retail, attributes: [{ attribute: "Segment" }] }]
+      [{ ...retail, attributes: [{ attribute: "Segment" }] }],
     );
 
     expect(results[0].changes).toEqual([

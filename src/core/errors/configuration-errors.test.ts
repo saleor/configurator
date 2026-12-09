@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { BaseError } from "../../lib/errors/shared";
 import {
   ConfigurationLoadError,
@@ -41,7 +42,7 @@ describe("Configuration Errors", () => {
       const error = new ConfigurationValidationError(
         "Configuration validation failed",
         "config.yaml",
-        validationErrors
+        validationErrors,
       );
 
       expect(error.message).toBe("Configuration validation failed");

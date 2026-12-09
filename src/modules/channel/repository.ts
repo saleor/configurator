@@ -1,5 +1,6 @@
 import type { Client } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
@@ -70,7 +71,7 @@ export class ChannelRepository implements ChannelOperations {
     if (!result.data?.channelCreate?.channel) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to create channel ${input.name}`
+        `Failed to create channel ${input.name}`,
       );
     }
 
@@ -83,12 +84,14 @@ export class ChannelRepository implements ChannelOperations {
 
   async getChannels() {
     const result = await this.client.query(getChannelsQuery, {});
+
     return result.data?.channels;
   }
 
   async getChannelBySlug(slug: string) {
     const result = await this.client.query(getChannelsQuery, {});
     const channels = result.data?.channels;
+
     return channels?.find((channel) => channel.slug === slug);
   }
 
@@ -101,14 +104,14 @@ export class ChannelRepository implements ChannelOperations {
     if (result.error) {
       throw GraphQLError.fromGraphQLErrors(
         result.error?.graphQLErrors ?? [],
-        `Failed to update channel ${input.name}`
+        `Failed to update channel ${input.name}`,
       );
     }
 
     if (result.data?.channelUpdate?.errors.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update channel ${input.name}`,
-        result.data.channelUpdate.errors
+        result.data.channelUpdate.errors,
       );
     }
 

@@ -16,7 +16,7 @@ import type {
 export class WarehouseService {
   constructor(
     private repository: WarehouseOperations,
-    private metadataService: MetadataService
+    private metadataService: MetadataService,
   ) {}
 
   private async getExistingWarehouse(slug: string): Promise<Warehouse | undefined> {
@@ -46,7 +46,7 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
@@ -65,7 +65,7 @@ export class WarehouseService {
     if (!input.address.streetAddress1?.trim()) {
       throw new WarehouseValidationError(
         "Warehouse street address is required",
-        "address.streetAddress1"
+        "address.streetAddress1",
       );
     }
     if (!input.address.city?.trim()) {
@@ -92,13 +92,15 @@ export class WarehouseService {
         companyName: input.address.companyName,
         phone: input.address.phone,
       },
-      // Note: isPrivate and clickAndCollectOption are not supported in warehouse creation
-      // These fields can only be updated after creation or are set via other mutations
+      /*
+       * Note: isPrivate and clickAndCollectOption are not supported in warehouse creation
+       * These fields can only be updated after creation or are set via other mutations
+       */
     }) as WarehouseCreateInput;
   }
 
   private mapInputToUpdateInput(
-    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] }
+    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] },
   ): WarehouseUpdateInput {
     return object.filterUndefinedValues({
       name: input.name,
@@ -148,6 +150,7 @@ export class WarehouseService {
           });
 
           const updateInput = this.mapInputToUpdateInput(input);
+
           warehouse = await this.repository.updateWarehouse(warehouse.id, updateInput);
         }
 
@@ -158,6 +161,7 @@ export class WarehouseService {
           name: warehouse.name,
           slug: warehouse.slug,
         });
+
         return warehouse;
       },
       class extends Error {
@@ -165,13 +169,13 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
   async updateWarehouse(
     id: string,
-    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] }
+    input: Omit<WarehouseInput, "address"> & { address?: WarehouseInput["address"] },
   ): Promise<Warehouse> {
     return ServiceErrorWrapper.wrapServiceCall(
       "update warehouse",
@@ -181,6 +185,7 @@ export class WarehouseService {
         logger.debug("Updating warehouse", { id, name: input.name, slug: input.slug });
 
         const updateInput = this.mapInputToUpdateInput(input);
+
         logger.debug("Warehouse update input", {
           id,
           updateInput: JSON.stringify(updateInput, null, 2),
@@ -188,6 +193,7 @@ export class WarehouseService {
         });
 
         const warehouse = await this.repository.updateWarehouse(id, updateInput);
+
         await this.metadataService.syncMetadata(warehouse.id, input.metadata, warehouse.metadata);
 
         logger.debug("Successfully updated warehouse", {
@@ -197,6 +203,7 @@ export class WarehouseService {
           returnedCity: warehouse.address?.city,
           inputCity: input.address?.city,
         });
+
         return warehouse;
       },
       class extends Error {
@@ -204,7 +211,7 @@ export class WarehouseService {
           super(message);
           this.name = "WarehouseOperationError";
         }
-      }
+      },
     );
   }
 
@@ -213,8 +220,10 @@ export class WarehouseService {
 
     const existingWarehouse = await this.getExistingWarehouse(input.slug);
 
-    // Saleor cannot save an addressless warehouse's address. Preserve it only
-    // when unchanged, while still applying updates to the warehouse itself.
+    /*
+     * Saleor cannot save an addressless warehouse's address. Preserve it only
+     * when unchanged, while still applying updates to the warehouse itself.
+     */
     if (existingWarehouse && !input.address?.streetAddress1?.trim()) {
       const currentAddress = {
         ...existingWarehouse.address,
@@ -222,16 +231,18 @@ export class WarehouseService {
       };
       const addressChanged = Object.entries(input.address ?? {}).some(
         ([key, value]) =>
-          (value ?? "") !== (currentAddress[key as keyof typeof currentAddress] ?? "")
+          (value ?? "") !== (currentAddress[key as keyof typeof currentAddress] ?? ""),
       );
+
       if (addressChanged) {
         throw new WarehouseValidationError(
           "Cannot change a warehouse address without a street address",
-          "address.streetAddress1"
+          "address.streetAddress1",
         );
       }
       this.validateWarehouseInput(input, true);
       const { address: _address, ...update } = input;
+
       return this.updateWarehouse(existingWarehouse.id, update);
     }
 
@@ -243,6 +254,7 @@ export class WarehouseService {
         name: input.name,
         slug: input.slug,
       });
+
       return this.updateWarehouse(existingWarehouse.id, input);
     }
 
@@ -265,7 +277,7 @@ export class WarehouseService {
 
     if (duplicateSlugs.size > 0) {
       throw new WarehouseValidationError(
-        `Duplicate warehouse slugs found: ${Array.from(duplicateSlugs).join(", ")}`
+        `Duplicate warehouse slugs found: ${Array.from(duplicateSlugs).join(", ")}`,
       );
     }
 
@@ -276,7 +288,7 @@ export class WarehouseService {
         chunkSize: 10,
         delayMs: DelayConfig.DEFAULT_CHUNK_DELAY_MS,
         entityType: "warehouses",
-      }
+      },
     );
 
     const results = {
@@ -286,6 +298,7 @@ export class WarehouseService {
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} warehouses`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           warehouse: f.item.slug,
@@ -295,13 +308,14 @@ export class WarehouseService {
       throw new WarehouseOperationError(
         "bootstrap",
         "warehouses",
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`).join("; "),
       );
     }
 
     logger.debug("Successfully bootstrapped all warehouses", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 }

@@ -1,5 +1,6 @@
 import type { AnyVariables, Client } from "@urql/core";
 import { graphql, type ResultOf, type TadaDocumentNode, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import type { AttributeValueInput } from "../../lib/graphql/graphql-types";
 import { logger } from "../../lib/logger";
@@ -229,7 +230,7 @@ export class ModelRepository implements ModelOperations {
 
   private async query<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.query(document, variables).toPromise();
 
@@ -246,7 +247,7 @@ export class ModelRepository implements ModelOperations {
 
   private async mutation<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.mutation(document, variables).toPromise();
 
@@ -265,13 +266,16 @@ export class ModelRepository implements ModelOperations {
     logger.debug("Fetching pages from Saleor");
     const data = await this.query(GetPages, { first: 100 });
     const pages = data.pages?.edges?.map((edge) => edge.node) ?? [];
+
     logger.debug(`Fetched ${pages.length} pages`);
+
     return pages as Page[];
   }
 
   async getPageBySlug(slug: string): Promise<Page | null> {
     logger.debug("Fetching page by slug", { slug });
     const data = await this.query(GetPageBySlug, { slug });
+
     return data.page as Page | null;
   }
 
@@ -281,6 +285,7 @@ export class ModelRepository implements ModelOperations {
 
     if (data.pageCreate?.errors && data.pageCreate.errors.length > 0) {
       const error = data.pageCreate.errors[0];
+
       throw new GraphQLError(`Failed to create page: ${error.message}`);
     }
 
@@ -302,6 +307,7 @@ export class ModelRepository implements ModelOperations {
 
     if (data.pageUpdate?.errors && data.pageUpdate.errors.length > 0) {
       const error = data.pageUpdate.errors[0];
+
       throw new GraphQLError(`Failed to update page: ${error.message}`);
     }
 
@@ -320,6 +326,7 @@ export class ModelRepository implements ModelOperations {
   async updatePageAttributes(id: string, attributes: AttributeValueInput[]): Promise<void> {
     if (attributes.length === 0) {
       logger.debug("No attributes to update for page");
+
       return;
     }
 
@@ -331,6 +338,7 @@ export class ModelRepository implements ModelOperations {
 
     if (data.pageAttributeAssign?.errors && data.pageAttributeAssign.errors.length > 0) {
       const error = data.pageAttributeAssign.errors[0];
+
       throw new GraphQLError(`Failed to update page attributes: ${error.message}`);
     }
 
@@ -340,6 +348,7 @@ export class ModelRepository implements ModelOperations {
   async unassignPageAttributes(id: string, attributeIds: string[]): Promise<void> {
     if (attributeIds.length === 0) {
       logger.debug("No attributes to unassign from page");
+
       return;
     }
 
@@ -348,6 +357,7 @@ export class ModelRepository implements ModelOperations {
 
     if (data.pageAttributeUnassign?.errors && data.pageAttributeUnassign.errors.length > 0) {
       const error = data.pageAttributeUnassign.errors[0];
+
       throw new GraphQLError(`Failed to unassign page attributes: ${error.message}`);
     }
 

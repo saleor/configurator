@@ -21,15 +21,17 @@ export class SaleorConfigurator {
 
   async introspect(
     selectiveOptions?: ParsedSelectiveOptions,
-    metadataKeyFilter?: MetadataKeyFilter
+    metadataKeyFilter?: MetadataKeyFilter,
   ): Promise<SaleorConfig> {
     cliConsole.progress.start("Retrieving configuration from Saleor");
     try {
       const config = await this.services.configuration.retrieve(
         selectiveOptions,
-        metadataKeyFilter
+        metadataKeyFilter,
       );
+
       cliConsole.progress.succeed("Configuration retrieved successfully");
+
       return config;
     } catch (error) {
       cliConsole.progress.fail("Failed to retrieve configuration");
@@ -43,6 +45,7 @@ export class SaleorConfigurator {
     try {
       // Use the shared diff service instance from service container to ensure consistency
       const summary = await this.services.diffService.compare(options);
+
       cliConsole.progress.succeed("Configuration comparison completed");
 
       const output = formatDiff(summary);
@@ -64,5 +67,6 @@ export function createConfigurator(baseArgs: BaseCommandArgs) {
 
   const client = createClient(token, url);
   const services = ServiceComposer.compose(client, configPath);
+
   return new SaleorConfigurator(services);
 }

@@ -1,5 +1,6 @@
 import type { AnyVariables, Client } from "@urql/core";
 import { graphql, type ResultOf, type TadaDocumentNode, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import type { CollectionChannelListingUpdateInput } from "../../lib/graphql/graphql-types";
 import { logger } from "../../lib/logger";
@@ -207,7 +208,7 @@ export class CollectionRepository implements CollectionOperations {
 
   private async query<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.query(document, variables).toPromise();
 
@@ -224,7 +225,7 @@ export class CollectionRepository implements CollectionOperations {
 
   private async mutation<TData, TVariables extends AnyVariables>(
     document: TadaDocumentNode<TData, TVariables>,
-    variables: TVariables
+    variables: TVariables,
   ): Promise<TData> {
     const result = await this.client.mutation(document, variables).toPromise();
 
@@ -246,7 +247,9 @@ export class CollectionRepository implements CollectionOperations {
     >;
     const collections =
       data.collections?.edges?.map((edge) => edge.node).filter((node) => node !== null) ?? [];
+
     logger.debug(`Fetched ${collections.length} collections`);
+
     return collections as Collection[];
   }
 
@@ -255,6 +258,7 @@ export class CollectionRepository implements CollectionOperations {
     const data = (await this.query(GetCollectionBySlug, { slug })) as ResultOf<
       typeof GetCollectionBySlug
     >;
+
     return data.collection as Collection | null;
   }
 
@@ -266,6 +270,7 @@ export class CollectionRepository implements CollectionOperations {
 
     if (data.collectionCreate?.errors && data.collectionCreate.errors.length > 0) {
       const error = data.collectionCreate.errors[0];
+
       throw new GraphQLError(`Failed to create collection: ${error.message}`);
     }
 
@@ -289,6 +294,7 @@ export class CollectionRepository implements CollectionOperations {
 
     if (data.collectionUpdate?.errors && data.collectionUpdate.errors.length > 0) {
       const error = data.collectionUpdate.errors[0];
+
       throw new GraphQLError(`Failed to update collection: ${error.message}`);
     }
 
@@ -307,6 +313,7 @@ export class CollectionRepository implements CollectionOperations {
   async assignProducts(collectionId: string, productIds: string[]): Promise<void> {
     if (productIds.length === 0) {
       logger.debug("No products to assign to collection");
+
       return;
     }
 
@@ -321,6 +328,7 @@ export class CollectionRepository implements CollectionOperations {
 
     if (data.collectionAddProducts?.errors && data.collectionAddProducts.errors.length > 0) {
       const error = data.collectionAddProducts.errors[0];
+
       throw new GraphQLError(`Failed to assign products to collection: ${error.message}`);
     }
 
@@ -333,6 +341,7 @@ export class CollectionRepository implements CollectionOperations {
   async removeProducts(collectionId: string, productIds: string[]): Promise<void> {
     if (productIds.length === 0) {
       logger.debug("No products to remove from collection");
+
       return;
     }
 
@@ -347,6 +356,7 @@ export class CollectionRepository implements CollectionOperations {
 
     if (data.collectionRemoveProducts?.errors && data.collectionRemoveProducts.errors.length > 0) {
       const error = data.collectionRemoveProducts.errors[0];
+
       throw new GraphQLError(`Failed to remove products from collection: ${error.message}`);
     }
 
@@ -358,7 +368,7 @@ export class CollectionRepository implements CollectionOperations {
 
   async updateChannelListings(
     id: string,
-    input: CollectionChannelListingUpdateInput
+    input: CollectionChannelListingUpdateInput,
   ): Promise<void> {
     logger.debug("Updating collection channel listings", { id, input });
     const data = (await this.mutation(UpdateCollectionChannelListings, { id, input })) as ResultOf<
@@ -370,6 +380,7 @@ export class CollectionRepository implements CollectionOperations {
       data.collectionChannelListingUpdate.errors.length > 0
     ) {
       const error = data.collectionChannelListingUpdate.errors[0];
+
       throw new GraphQLError(`Failed to update collection channel listings: ${error.message}`);
     }
 

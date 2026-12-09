@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import {
   AttributeNotFoundError,
   WrongAttributeTypeError,
@@ -89,7 +90,7 @@ describe("AttributeService", () => {
       } as FullAttribute;
 
       expect(() => createAttributeInput(input)).toThrow(
-        "Entity type is required for reference attribute Featured Product"
+        "Entity type is required for reference attribute Featured Product",
       );
     });
 
@@ -686,11 +687,13 @@ describe("AttributeService", () => {
   describe("validateAttributeReference", () => {
     function createCache(
       productAttrs: CachedAttribute[] = [],
-      contentAttrs: CachedAttribute[] = []
+      contentAttrs: CachedAttribute[] = [],
     ): AttributeCache {
       const cache = new AttributeCache();
+
       cache.populate("product", productAttrs);
       cache.populate("content", contentAttrs);
+
       return cache;
     }
 
@@ -720,7 +723,7 @@ describe("AttributeService", () => {
         "product",
         "productTypes",
         "T-Shirt",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(true);
@@ -737,7 +740,7 @@ describe("AttributeService", () => {
         "content",
         "modelTypes",
         "Blog Post",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(true);
@@ -754,7 +757,7 @@ describe("AttributeService", () => {
         "product",
         "productTypes",
         "T-Shirt",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(false);
@@ -777,7 +780,7 @@ describe("AttributeService", () => {
         "content",
         "modelTypes",
         "Blog Post",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(false);
@@ -800,7 +803,7 @@ describe("AttributeService", () => {
         "product",
         "productTypes",
         "T-Shirt",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(false);
@@ -840,7 +843,7 @@ describe("AttributeService", () => {
         "product",
         "productTypes",
         "T-Shirt",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(false);
@@ -873,7 +876,7 @@ describe("AttributeService", () => {
         "product",
         "productTypes",
         "T-Shirt",
-        cache
+        cache,
       );
 
       expect(result.valid).toBe(false);

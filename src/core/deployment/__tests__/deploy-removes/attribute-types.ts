@@ -54,6 +54,7 @@ class FakeAttribute {
       names?.includes("Color") && type === "PRODUCT_TYPE" ? [this.read()] : [],
     updateAttribute: async (_id, input) => {
       const removed = input.removeValues ?? [];
+
       this.values = [
         ...this.values.filter((value) => !removed.includes(value.id)),
         ...(input.addValues ?? []).map((value) => ({
@@ -61,6 +62,7 @@ class FakeAttribute {
           name: value.name ?? "",
         })),
       ];
+
       return this.read();
     },
     createAttribute: unexpected("createAttribute"),
@@ -74,6 +76,7 @@ const ATTRIBUTES = ["Color", "Size", "Material"];
 
 function attributeCache(section: AttributeSection) {
   const cache = new AttributeCache();
+
   cache.populate(
     section,
     ATTRIBUTES.map((name) => ({
@@ -83,8 +86,9 @@ function attributeCache(section: AttributeSection) {
       inputType: "DROPDOWN",
       entityType: null,
       choices: [],
-    }))
+    })),
   );
+
   return cache;
 }
 
@@ -134,9 +138,11 @@ export const attributeTypeScenarios = {
       } as unknown as SaleorConfigurator,
       attributeCache: new AttributeCache(),
     } as DeploymentContext;
+
     await attributesStage.execute(context);
 
     const names = attribute.values.map((value) => value.name);
+
     return { droppedSurvived: names.includes("Blue"), controlLanded: names.includes("Green") };
   },
   "productType.attributes": async () => {
@@ -152,6 +158,7 @@ export const attributeTypeScenarios = {
       assignAttributesToProductType: async ({ attributes, type: kind }) => {
         if (kind !== "PRODUCT") throw new Error(`The scenario assigns no ${kind} attributes`);
         type.assign(attributes.map((attribute) => attribute.id));
+
         return { id: "book" } as ProductType;
       },
       createProductType: unexpected("createProductType"),
@@ -161,8 +168,9 @@ export const attributeTypeScenarios = {
 
     await service.bootstrapProductType(
       { name: "Book", productAttributes: references } as ProductTypeInput,
-      { attributeCache: attributeCache("product") }
+      { attributeCache: attributeCache("product") },
     );
+
     return outcome(type);
   },
   "pageType.attributes": async () => {
@@ -171,6 +179,7 @@ export const attributeTypeScenarios = {
       getPageTypeByName: async () => ({ id: "article", name: "Article", attributes: type.read() }),
       assignAttributes: async (_id, ids) => {
         type.assign(ids);
+
         return { id: "article" };
       },
       getPageType: unexpected("getPageType"),
@@ -181,6 +190,7 @@ export const attributeTypeScenarios = {
     await service.bootstrapPageType({ name: "Article", attributes: references } as PageTypeInput, {
       attributeCache: attributeCache("content"),
     });
+
     return outcome(type);
   },
   "customerType.attributes": async () => {
@@ -191,6 +201,7 @@ export const attributeTypeScenarios = {
       ],
       assignAttributes: async (_id, ids) => {
         type.assign(ids);
+
         return { id: "vip" };
       },
       createCustomerType: unexpected("createCustomerType"),
@@ -200,8 +211,9 @@ export const attributeTypeScenarios = {
 
     await service.bootstrapCustomerTypes(
       [{ name: "VIP", slug: "vip", isDefault: false, attributes: references } as CustomerTypeInput],
-      { attributeCache: attributeCache("customer") }
+      { attributeCache: attributeCache("customer") },
     );
+
     return outcome(type);
   },
 } satisfies Record<string, Scenario>;

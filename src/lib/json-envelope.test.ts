@@ -1,7 +1,9 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
+
 import { buildEnvelope, outputEnvelope } from "./json-envelope";
 
 describe("buildEnvelope", () => {
@@ -54,6 +56,7 @@ describe("JsonEnvelope type", () => {
 
     const json = JSON.stringify(envelope, null, 2);
     const parsed = JSON.parse(json);
+
     expect(parsed.command).toBe("validate");
   });
 });
@@ -63,6 +66,7 @@ describe("outputEnvelope", () => {
 
   function withTempDir(run: (dir: string) => void) {
     const dir = mkdtempSync(join(tmpdir(), "configurator-envelope-"));
+
     try {
       run(dir);
     } finally {
@@ -107,7 +111,7 @@ describe("outputEnvelope", () => {
       outputEnvelope(envelope, { print: true, file });
 
       expect(JSON.parse(log.mock.calls[0][0] as string)).toEqual(
-        JSON.parse(readFileSync(file, "utf-8"))
+        JSON.parse(readFileSync(file, "utf-8")),
       );
       log.mockRestore();
     });

@@ -1,4 +1,5 @@
 import chalk from "chalk";
+
 import { DIFF_ICONS, DIFF_MESSAGES, FORMAT_CONFIG, OPERATION_LABELS } from "../constants";
 import { renderChanges } from "../render-change";
 import type { DiffResult, DiffSummary, EntityType } from "../types";
@@ -19,6 +20,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
     }
 
     const lines: string[] = [];
+
     this.addHeader(lines);
     this.addIntroduction(lines);
     this.addEntitySections(lines, summary);
@@ -61,12 +63,13 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
   private addEntitySection(
     lines: string[],
     entityType: EntityType,
-    results: readonly DiffResult[]
+    results: readonly DiffResult[],
   ): void {
     const icon = this.getEntityIcon(entityType);
+
     lines.push(chalk.bold.white(`${icon} ${entityType}`));
     lines.push(
-      chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR))
+      chalk.gray(this.createSeparator(entityType.length + 2, FORMAT_CONFIG.SUB_SEPARATOR)),
     );
 
     for (const result of results) {
@@ -111,8 +114,8 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
     if (result.operation === "DELETE" && result.current) {
       lines.push(
         `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.gray(
-          DIFF_MESSAGES.DELETE_EXPLANATION(result.entityType)
-        )}`
+          DIFF_MESSAGES.DELETE_EXPLANATION(result.entityType),
+        )}`,
       );
     }
 
@@ -145,16 +148,16 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
     if (typedEntity?.currencyCode) {
       lines.push(
         `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} Currency: ${chalk.cyan(
-          String(typedEntity.currencyCode)
-        )}`
+          String(typedEntity.currencyCode),
+        )}`,
       );
     }
 
     if (typedEntity?.defaultCountry) {
       lines.push(
         `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} Country: ${chalk.cyan(
-          String(typedEntity.defaultCountry)
-        )}`
+          String(typedEntity.defaultCountry),
+        )}`,
       );
     }
 
@@ -163,15 +166,15 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
       if (typedEntity.productType) {
         lines.push(
           `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} productType: ${chalk.cyan(
-            String(typedEntity.productType)
-          )}`
+            String(typedEntity.productType),
+          )}`,
         );
       }
       if (typedEntity.category) {
         lines.push(
           `    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} category: ${chalk.cyan(
-            String(typedEntity.category)
-          )}`
+            String(typedEntity.category),
+          )}`,
         );
       }
 
@@ -179,6 +182,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
       if (typedEntity.attributes && typeof typedEntity.attributes === "object") {
         const attrs = typedEntity.attributes as Record<string, unknown>;
         const keys = Object.keys(attrs);
+
         if (keys.length > 0) {
           lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} attributes:`);
           for (const key of keys) {
@@ -186,6 +190,7 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
             const valStr = Array.isArray(val)
               ? val.map((v) => chalk.cyan(String(v))).join(", ")
               : chalk.cyan(String(val));
+
             lines.push(`      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${key}: ${valStr}`);
           }
         }
@@ -196,18 +201,23 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
         lines.push(`    ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} variants:`);
         for (const v of typedEntity.variants) {
           const sku = v?.sku ?? v?.name ?? "variant";
+
           lines.push(
-            `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(String(sku))}`
+            `      ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} ${chalk.white("SKU:")} ${chalk.cyan(
+              String(sku),
+            )}`,
           );
           if (Array.isArray(v?.channelListings) && v.channelListings.length > 0) {
             const parts = v.channelListings.map((cl) => {
               const ch = cl?.channel ?? "channel";
               const price =
                 cl?.price !== undefined ? chalk.cyan(String(cl.price)) : chalk.gray("n/a");
+
               return `${chalk.white(ch)}=${price}`;
             });
+
             lines.push(
-              `        ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} prices: ${parts.join(", ")}`
+              `        ${chalk.gray(FORMAT_CONFIG.TREE_BRANCH)} prices: ${parts.join(", ")}`,
             );
           }
         }
@@ -221,20 +231,20 @@ export class DetailedDiffFormatter extends BaseDiffFormatter {
   private addSummarySection(lines: string[], summary: DiffSummary): void {
     lines.push(chalk.bold.white(`${DIFF_ICONS.SUMMARY.CHART} ${DIFF_MESSAGES.SUMMARY_HEADER}`));
     lines.push(
-      chalk.gray(this.createSeparator(FORMAT_CONFIG.SUMMARY_WIDTH, FORMAT_CONFIG.SUB_SEPARATOR))
+      chalk.gray(this.createSeparator(FORMAT_CONFIG.SUMMARY_WIDTH, FORMAT_CONFIG.SUB_SEPARATOR)),
     );
     lines.push(DIFF_MESSAGES.TOTAL_CHANGES(summary.totalChanges));
     lines.push(
       `• ${chalk.green(summary.creates.toString())} ${this.formatPlural(
         summary.creates,
-        "Creation"
-      )}`
+        "Creation",
+      )}`,
     );
     lines.push(
       `• ${chalk.yellow(summary.updates.toString())} ${this.formatPlural(
         summary.updates,
-        "Update"
-      )}`
+        "Update",
+      )}`,
     );
     lines.push(`• ${chalk.red(summary.deletes.toString())} ${OPERATION_LABELS.DELETE}`);
   }

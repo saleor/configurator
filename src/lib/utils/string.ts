@@ -42,7 +42,7 @@ export function toSlug(name: string): string {
 export function findSimilarNames(
   target: string,
   candidates: readonly string[],
-  maxDistance = 3
+  maxDistance = 3,
 ): string[] {
   const targetLower = target.toLowerCase();
   const withDistances = candidates

@@ -13,12 +13,13 @@ function valueNames(attribute: FullAttribute): string[] {
   if ("values" in attribute && Array.isArray(attribute.values)) {
     return attribute.values.map((value) => value.name);
   }
+
   return [];
 }
 
 /** Compares attributes of one kind (product, content or customer) by name. */
 export function attributesComparator(
-  entityType: EntityType = "Product Attributes"
+  entityType: EntityType = "Product Attributes",
 ): EntityComparator {
   return entityComparator<FullAttribute>({
     entityType,
@@ -37,6 +38,7 @@ export function attributesComparator(
           isReferenceType(current.inputType) && "entityType" in current
             ? current.entityType
             : undefined;
+
         changes.value("entityType", desiredTarget, currentTarget);
       }
 
@@ -44,6 +46,7 @@ export function attributesComparator(
       if (isChoiceType(desired.inputType) || isChoiceType(current.inputType)) {
         const desiredValues = new Set(valueNames(desired));
         const currentValues = new Set(valueNames(current));
+
         for (const name of desiredValues) {
           if (!currentValues.has(name)) {
             changes.record(["values", name], {

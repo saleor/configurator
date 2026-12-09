@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { productComparator } from "./product-comparator";
 
 describe("ProductComparator", () => {
@@ -72,7 +73,7 @@ describe("ProductComparator", () => {
           currentValue: "Clothing",
           desiredValue: "Electronics",
           description: 'productType: "Clothing" → "Electronics"',
-        })
+        }),
       );
     });
 
@@ -98,7 +99,7 @@ describe("ProductComparator", () => {
           desiredValue: "blue",
           path: ["attributes", "color"],
           kind: "changed",
-        })
+        }),
       );
     });
 
@@ -119,8 +120,9 @@ describe("ProductComparator", () => {
       expect(results[0].operation).toBe("UPDATE");
       // The BLUE-M variant exists in local but not in remote, so it will be added
       const blueVariantChange = results[0].changes?.find(
-        (change) => change.field === "variants.BLUE-M"
+        (change) => change.field === "variants.BLUE-M",
       );
+
       expect(blueVariantChange).toBeDefined();
       expect(blueVariantChange?.kind).toBe("added");
       expect(blueVariantChange?.description).toBe("variants.BLUE-M: added");
@@ -141,6 +143,7 @@ describe("ProductComparator", () => {
       const results = comparator.compare([localProduct], [remoteProduct]);
 
       const variantChange = results[0].changes?.find((c) => c.field === "variants.OLD-1");
+
       expect(variantChange).toMatchObject({
         currentValue: { name: "Old", sku: "OLD-1" },
         desiredValue: undefined,
@@ -149,6 +152,7 @@ describe("ProductComparator", () => {
       });
 
       const channelChange = results[0].changes?.find((c) => c.field === "channels.legacy-channel");
+
       expect(channelChange).toMatchObject({
         currentValue: { channel: "legacy-channel", isPublished: true, visibleInListings: true },
         desiredValue: undefined,
@@ -198,6 +202,7 @@ describe("ProductComparator", () => {
       ];
 
       const results = comparator.compare(local, remote);
+
       expect(results).toHaveLength(0);
     });
 
@@ -274,7 +279,7 @@ describe("ProductComparator", () => {
           field: "description",
           currentValue: "Fast Light",
           desiredValue: "Fast Heavy",
-        })
+        }),
       );
     });
 
@@ -320,7 +325,7 @@ describe("ProductComparator", () => {
             currentValue: "Hero",
             desiredValue: "Updated alt",
           }),
-        ])
+        ]),
       );
     });
 
@@ -384,6 +389,7 @@ describe("ProductComparator", () => {
         expect(results).toHaveLength(1);
         expect(results[0].operation).toBe("UPDATE");
         const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
+
         expect(mediaChange).toBeDefined();
       });
 
@@ -406,6 +412,7 @@ describe("ProductComparator", () => {
 
         expect(results).toHaveLength(1);
         const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
+
         expect(mediaChange).toBeDefined();
       });
 
@@ -431,9 +438,10 @@ describe("ProductComparator", () => {
         expect(results).toHaveLength(1);
         expect(results[0].operation).toBe("UPDATE");
         expect(results[0].changes).toContainEqual(
-          expect.objectContaining({ field: "productType" })
+          expect.objectContaining({ field: "productType" }),
         );
         const mediaChange = results[0].changes?.find((change) => change.path[0] === "media");
+
         expect(mediaChange).toBeUndefined();
       });
     });

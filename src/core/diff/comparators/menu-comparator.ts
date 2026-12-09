@@ -9,13 +9,14 @@ type MenuItemInput = NonNullable<MenuInput["items"]>[number];
 function compareMenuItems(
   changes: ChangeSet,
   desired: MenuItemInput[],
-  current: MenuItemInput[]
+  current: MenuItemInput[],
 ): void {
   const desiredByName = new Map(desired.map((item) => [item.name, item]));
   const currentByName = new Map(current.map((item) => [item.name, item]));
 
   for (const item of desired) {
     const currentItem = currentByName.get(item.name);
+
     if (!currentItem) {
       changes.record([item.name], {
         kind: "added",
@@ -40,6 +41,7 @@ function compareMenuItems(
 
   const desiredNames = desired.map((item) => item.name);
   const currentNames = current.map((item) => item.name);
+
   if (
     JSON.stringify(desiredNames) !== JSON.stringify(currentNames) &&
     desiredNames.length === currentNames.length &&
@@ -75,6 +77,7 @@ export const menuComparator = entityComparator<MenuInput>({
     if (!menu.slug) {
       throw new Error("Menu must have a valid slug");
     }
+
     return menu.slug;
   },
 

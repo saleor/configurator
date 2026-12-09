@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { OraProgressReporter } from "../progress";
 
 // Mock ora module

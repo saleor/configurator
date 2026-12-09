@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   AttributeNotFoundError,
   findSimilarNames,
@@ -38,38 +39,45 @@ describe("attribute-reference-validation", () => {
 
     it("finds similar names within distance threshold", () => {
       const similar = findSimilarNames("Colr", candidates);
+
       expect(similar).toContain("Color");
     });
 
     it("returns empty array when no similar names found", () => {
       const similar = findSimilarNames("xyz123", candidates);
+
       expect(similar).toEqual([]);
     });
 
     it("sorts results by distance (closest first)", () => {
       const similar = findSimilarNames("Colr", ["Colour", "Color", "Collar"]);
+
       expect(similar[0]).toBe("Color"); // Distance 1
     });
 
     it("is case insensitive for comparison", () => {
       // "COLR" should find "Color" since "colr" vs "color" has distance 1
       const similar = findSimilarNames("COLR", candidates);
+
       expect(similar).toContain("Color");
     });
 
     it("excludes case-insensitive exact matches", () => {
       // "COLOR" should NOT find "Color" since they're the same case-insensitively
       const similar = findSimilarNames("COLOR", candidates);
+
       expect(similar).not.toContain("Color");
     });
 
     it("does not include exact matches (distance > 0)", () => {
       const similar = findSimilarNames("Color", candidates);
+
       expect(similar).not.toContain("Color");
     });
 
     it("respects custom maxDistance", () => {
       const similar = findSimilarNames("xyz", candidates, 1);
+
       expect(similar).toEqual([]);
     });
   });
@@ -80,8 +88,9 @@ describe("attribute-reference-validation", () => {
         "Colr",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
+
       expect(error.message).toContain("Colr");
       expect(error.message).toContain("productAttributes");
       expect(error.message).toContain("productTypes");
@@ -93,9 +102,10 @@ describe("attribute-reference-validation", () => {
         "InvalidAttr",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions).toContain('Add "InvalidAttr" to the productAttributes section');
       expect(suggestions).toContain("Check for typos in the attribute name");
     });
@@ -106,9 +116,10 @@ describe("attribute-reference-validation", () => {
         "productAttributes",
         "productTypes",
         "Apparel",
-        ["Color", "Colour"]
+        ["Color", "Colour"],
       );
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions[0]).toContain("Did you mean");
       expect(suggestions[0]).toContain("Color");
     });
@@ -119,9 +130,10 @@ describe("attribute-reference-validation", () => {
         "productAttributes",
         "productTypes",
         "Test",
-        ["test1", "test2", "test3", "test4", "test5"]
+        ["test1", "test2", "test3", "test4", "test5"],
       );
       const suggestions = error.getRecoverySuggestions();
+
       // Should not include all 5 names
       expect(suggestions[0]).not.toContain("test4");
       expect(suggestions[0]).not.toContain("test5");
@@ -135,8 +147,9 @@ describe("attribute-reference-validation", () => {
         "contentAttributes",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
+
       expect(error.message).toContain("Description");
       expect(error.message).toContain("content attribute");
       expect(error.message).toContain("product attribute");
@@ -148,9 +161,10 @@ describe("attribute-reference-validation", () => {
         "contentAttributes",
         "productAttributes",
         "productTypes",
-        "Apparel"
+        "Apparel",
       );
       const suggestions = error.getRecoverySuggestions();
+
       expect(suggestions.length).toBeGreaterThan(0);
       expect(suggestions.some((s) => s.includes("Move"))).toBe(true);
     });

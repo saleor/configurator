@@ -1,4 +1,5 @@
 import type { CombinedError } from "@urql/core";
+
 import { logger } from "../logger";
 import { BaseError, errorFormatHelpers } from "./shared";
 
@@ -44,6 +45,7 @@ export class GraphQLError extends BaseError {
 
       if (error.locations && Array.isArray(error.locations) && error.locations.length > 0) {
         const locations = error.locations.map((loc) => `${loc.line}:${loc.column}`).join(", ");
+
         errorMessage += ` at ${locations}`;
       }
 
@@ -56,7 +58,7 @@ export class GraphQLError extends BaseError {
 
     const combinedMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      `GraphQL errors: ${formattedErrors.join("; ")}`
+      `GraphQL errors: ${formattedErrors.join("; ")}`,
     );
 
     return new GraphQLError(combinedMessage);
@@ -68,7 +70,7 @@ export class GraphQLError extends BaseError {
       message: string | null | undefined;
       field?: string | null | undefined;
       code?: string | null | undefined;
-    }>
+    }>,
   ): GraphQLError {
     if (!errors.length) {
       return new GraphQLError("Unknown GraphQL data error");
@@ -79,13 +81,15 @@ export class GraphQLError extends BaseError {
 
       if (e.field) msg = `[${e.field}] ${msg}`;
       if (e.code) msg += ` (code: ${e.code})`;
+
       return msg;
     });
 
     const combinedMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      formatted.join("; ")
+      formatted.join("; "),
     );
+
     return new GraphQLError(combinedMessage);
   }
 
@@ -103,7 +107,7 @@ export class GraphQLError extends BaseError {
           `The API is rate limiting your requests. This usually means:\n` +
           `  • Too many requests sent in a short time period\n` +
           `  • You need to add delays between API calls\n\n` +
-          `💡 Wait a few moments and try again, or reduce the number of concurrent operations`
+          `💡 Wait a few moments and try again, or reduce the number of concurrent operations`,
       );
     }
 
@@ -111,11 +115,13 @@ export class GraphQLError extends BaseError {
     if (GraphQLError.isForbiddenError(error)) {
       // Extract required permissions from GraphQL errors for better messaging
       const requiredPermissions = new Set<string>();
+
       if (error.graphQLErrors?.length) {
         error.graphQLErrors.forEach((graphQLError) => {
           const match = graphQLError.message.match(
-            /need one of the following permissions: ([^,]+(?:, [^,]+)*)/
+            /need one of the following permissions: ([^,]+(?:, [^,]+)*)/,
           );
+
           if (match) {
             match[1].split(", ").forEach((perm) => requiredPermissions.add(perm.trim()));
           }
@@ -132,7 +138,7 @@ export class GraphQLError extends BaseError {
           `This usually means:\n` +
           `  • Your authentication token doesn't have the required permissions\n` +
           `  • Your token has expired or is invalid\n\n` +
-          `💡 Generate a new token with the required permissions in your Saleor Dashboard${permissionList}`
+          `💡 Generate a new token with the required permissions in your Saleor Dashboard${permissionList}`,
       );
     }
 
@@ -143,7 +149,7 @@ export class GraphQLError extends BaseError {
           `  • Your URL is incorrect or missing the /graphql/ endpoint\n` +
           `    Expected format: https://your-store.saleor.cloud/graphql/\n` +
           `  • The Saleor instance doesn't exist at this URL\n\n` +
-          `💡 Check your URL and ensure it ends with /graphql/`
+          `💡 Check your URL and ensure it ends with /graphql/`,
       );
     }
 
@@ -153,7 +159,7 @@ export class GraphQLError extends BaseError {
           `This usually means:\n` +
           `  • Your authentication token is missing or invalid\n` +
           `  • Your token has expired\n\n` +
-          `💡 Check your token and regenerate it if necessary`
+          `💡 Check your token and regenerate it if necessary`,
       );
     }
 
@@ -185,11 +191,13 @@ export class GraphQLError extends BaseError {
           graphQLError.message.includes("need one of the following permissions")
         );
       });
+
       if (hasPermissionError) return true;
     }
 
     // Fallback to message checking for edge cases
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("forbidden") || message.includes("403");
   }
 
@@ -214,6 +222,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("404") && message.includes("[network]");
   }
 
@@ -226,6 +235,7 @@ export class GraphQLError extends BaseError {
     // Check for network-related error codes
     if (hasCode(error.networkError)) {
       const code = error.networkError.code.toUpperCase();
+
       if (code === "ENOTFOUND" || code === "ECONNREFUSED" || code === "ETIMEDOUT") {
         return true;
       }
@@ -238,6 +248,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return (
       message.includes("[network]") &&
       (message.includes("enotfound") ||
@@ -268,6 +279,7 @@ export class GraphQLError extends BaseError {
 
     // Fallback to message checking
     const message = error.message?.toLowerCase() || "";
+
     return message.includes("unauthorized") || message.includes("401");
   }
 }

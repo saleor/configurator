@@ -1,5 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
+
 import { parse, stringify } from "yaml";
+
 import { logger } from "../../lib/logger";
 import { EntityNotFoundError } from "./errors";
 import { parseConfiguration } from "./parse-configuration";
@@ -33,7 +35,7 @@ export class YamlConfigurationManager implements ConfigurationStorage {
 
   constructor(
     private readonly configPath: string = DEFAULT_CONFIG_PATH,
-    private readonly fs: FileSystem = new NodeFileSystem()
+    private readonly fs: FileSystem = new NodeFileSystem(),
   ) {
     logger.debug("Initializing YamlConfigurationManager", { configPath });
   }
@@ -42,6 +44,7 @@ export class YamlConfigurationManager implements ConfigurationStorage {
     logger.info(`Saving configuration to ${this.configPath}`);
     try {
       const yml = stringify(config);
+
       await this.fs.writeFile(this.configPath, yml);
       logger.debug("Saved configuration", { config });
     } catch (error) {
@@ -57,16 +60,20 @@ export class YamlConfigurationManager implements ConfigurationStorage {
     logger.debug("Loading configuration");
     try {
       const yml = await this.fs.readFile(this.configPath, "utf-8");
+
       if (this.lastParsed?.yml !== yml) {
         const rawConfig = parse(yml);
+
         logger.debug("Raw YAML configuration", { rawConfig });
         this.lastParsed = { yml, config: parseConfiguration(rawConfig) };
       }
       const data = structuredClone(this.lastParsed.config);
+
       logger.debug("Parsed configuration", { data });
 
       logger.info(`Loaded configuration from ${this.configPath}`);
       logger.debug("Validated configuration", { config: data });
+
       return data;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") {

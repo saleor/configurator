@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../modules/config/schema/schema";
 import { ConfigurationValidationError } from "../errors/configuration-errors";
 import {
@@ -28,7 +29,7 @@ describe("Duplicate preflight validation", () => {
       expect.arrayContaining([
         expect.objectContaining({ section: "channels", identifier: "default" }),
         expect.objectContaining({ section: "products", identifier: "p-1" }),
-      ])
+      ]),
     );
   });
 
@@ -54,15 +55,17 @@ describe("Duplicate preflight validation", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateNoDuplicateIdentifiers(cfg, "config.yml")).toThrow(
-      /Duplicate entity identifiers found/
+      /Duplicate entity identifiers found/,
     );
   });
 });
 
 describe("attribute names shared across sections", () => {
-  // Saleor enforces uniqueness on slug, not name: a store can hold a
-  // PRODUCT_TYPE and a PAGE_TYPE attribute called "Related Products", and
-  // introspect emits both. Deploying that config must work.
+  /*
+   * Saleor enforces uniqueness on slug, not name: a store can hold a
+   * PRODUCT_TYPE and a PAGE_TYPE attribute called "Related Products", and
+   * introspect emits both. Deploying that config must work.
+   */
   const sharedNameConfig = {
     productAttributes: [{ name: "Related Products", inputType: "DROPDOWN" }],
     contentAttributes: [{ name: "Related Products", inputType: "PLAIN_TEXT" }],
@@ -122,7 +125,7 @@ describe("validateAttributeReferences", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateAttributeReferences(cfg, "config.yml")).toThrow(
-      /Unresolved attribute references/
+      /Unresolved attribute references/,
     );
   });
 
@@ -138,7 +141,7 @@ describe("validateAttributeReferences", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateAttributeReferences(cfg, "config.yml")).toThrow(
-      /Unresolved attribute references/
+      /Unresolved attribute references/,
     );
   });
 
@@ -162,7 +165,7 @@ describe("validateAttributeReferences", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateAttributeReferences(cfg, "config.yml")).toThrow(
-      /Unresolved attribute references/
+      /Unresolved attribute references/,
     );
   });
 
@@ -178,7 +181,7 @@ describe("validateAttributeReferences", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateAttributeReferences(cfg, "config.yml")).toThrow(
-      /Unresolved attribute references/
+      /Unresolved attribute references/,
     );
   });
 
@@ -204,6 +207,7 @@ describe("validateAttributeReferences", () => {
       expect(error).toBeInstanceOf(ConfigurationValidationError);
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes('Did you mean "Publisher"?'))).toBe(true);
     }
   });
@@ -226,6 +230,7 @@ describe("validateAttributeReferences", () => {
     } catch (error) {
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes("Did you mean"))).toBe(false);
     }
   });
@@ -247,6 +252,7 @@ describe("validateAttributeReferences", () => {
     } catch (error) {
       const validationError = error as ConfigurationValidationError;
       const messages = validationError.validationErrors.map((e) => e.message);
+
       expect(messages.some((m) => m.includes('Did you mean "Author"?'))).toBe(true);
     }
   });
@@ -278,7 +284,7 @@ describe("runPreflightValidation", () => {
     } as unknown as SaleorConfig;
 
     expect(() => runPreflightValidation(cfg, "config.yml")).toThrow(
-      /Duplicate entity identifiers found/
+      /Duplicate entity identifiers found/,
     );
   });
 
@@ -299,7 +305,7 @@ describe("runPreflightValidation", () => {
     } as unknown as SaleorConfig;
 
     expect(() => runPreflightValidation(cfg, "config.yml")).toThrow(
-      /Multiple validation errors found/
+      /Multiple validation errors found/,
     );
   });
 });
@@ -325,7 +331,7 @@ describe("customer types preflight validation", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateSingleDefaultCustomerType(cfg, "config.yml")).toThrow(
-      ConfigurationValidationError
+      ConfigurationValidationError,
     );
   });
 
@@ -349,7 +355,7 @@ describe("customer types preflight validation", () => {
     } as unknown as SaleorConfig;
 
     expect(() => validateAttributeReferences(cfg, "config.yml")).toThrow(
-      ConfigurationValidationError
+      ConfigurationValidationError,
     );
   });
 

@@ -7,6 +7,7 @@
 
 import type { CombinedError } from "@urql/core";
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from "vitest";
+
 import { StageAggregateError } from "../core/deployment/errors";
 import { GraphQLError } from "../lib/errors/graphql";
 import { ErrorRecoveryGuide } from "../lib/errors/recovery-guide";
@@ -97,8 +98,9 @@ class MockProductService {
 
         if (product.name === "GraphQLError") {
           const mockGraphQLError = new Error(
-            'Variable "$input" of type ProductCreateInput! was provided invalid value'
+            'Variable "$input" of type ProductCreateInput! was provided invalid value',
           ) as MockGraphQLError;
+
           mockGraphQLError.toJSON = () => ({ message: mockGraphQLError.message });
           mockGraphQLError[Symbol.toStringTag] = "GraphQLError";
           mockGraphQLError.name = "GraphQLError";
@@ -110,12 +112,13 @@ class MockProductService {
             networkError: undefined,
             response: {},
           } as CombinedError;
+
           throw combinedError;
         }
 
         // Success case
         return { id: `product-${Date.now()}`, name: product.name };
-      }
+      },
     );
   }
 }
@@ -136,7 +139,7 @@ class MockProductTypeService {
         }
 
         return { id: `product-type-${Date.now()}`, name: productType.name };
-      }
+      },
     );
   }
 }
@@ -153,7 +156,7 @@ class MockCategoryService {
         }
 
         return { id: `category-${Date.now()}`, name: category.name };
-      }
+      },
     );
   }
 }
@@ -163,7 +166,7 @@ class MockDeploymentOrchestrator {
   constructor(
     private productService = new MockProductService(),
     private productTypeService = new MockProductTypeService(),
-    private categoryService = new MockCategoryService()
+    private categoryService = new MockCategoryService(),
   ) {}
 
   async deployProducts(products: Product[]): Promise<void> {
@@ -173,8 +176,9 @@ class MockDeploymentOrchestrator {
       (product) => product.name,
       async (product) => {
         const result = await this.productService.createProduct(product);
+
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -195,8 +199,9 @@ class MockDeploymentOrchestrator {
       (pt) => pt.name,
       async (productType) => {
         const result = await this.productTypeService.createProductType(productType);
+
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -217,8 +222,9 @@ class MockDeploymentOrchestrator {
       (category) => category.name,
       async (category) => {
         const result = await this.categoryService.createCategory(category);
+
         return result.id;
-      }
+      },
     );
 
     if (failures.length > 0) {
@@ -244,10 +250,12 @@ describe("Error Handling Integration", () => {
     mockedGraphQLError.fromCombinedError.mockImplementation(
       (message: string, _error: CombinedError) => {
         const mockError = new Error(`GraphQL Error: ${message}`) as MockServiceError;
+
         mockError.code = "GRAPHQL_ERROR";
         mockError.getRecoverySuggestions = () => ["Check your GraphQL query"];
+
         return mockError;
-      }
+      },
     );
   });
 
@@ -265,6 +273,7 @@ describe("Error Handling Integration", () => {
         expect(error).toBeInstanceOf(StageAggregateError);
 
         const stageError = error as StageAggregateError;
+
         expect(stageError.successes).toEqual(["Valid Product"]);
         expect(stageError.failures).toHaveLength(1);
         expect(stageError.failures[0].entity).toBe("Invalid Product");
@@ -311,14 +320,14 @@ describe("Error Handling Integration", () => {
         // Check product type error suggestions
         expect(userMessage).toContain("• Bad Product Type");
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=productTypes`);
 
         // Check category error suggestions
         expect(userMessage).toContain("• Bad Category");
         expect(userMessage).toContain(
-          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment"
+          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=categories`);
       }
@@ -343,7 +352,7 @@ describe("Error Handling Integration", () => {
 
         expect(userMessage).toContain("• Attribute Error Product");
         expect(userMessage).toContain(
-          "→ Fix: Create the attribute 'color' first or reference an existing one"
+          "→ Fix: Create the attribute 'color' first or reference an existing one",
         );
         expect(userMessage).toContain("→ Check: View available attributes");
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
@@ -363,10 +372,10 @@ describe("Error Handling Integration", () => {
         const userMessage = stageError.getUserMessage();
 
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
         expect(userMessage).toContain(
-          "→ Check: Ensure you have admin permissions for the operations you're trying to perform"
+          "→ Check: Ensure you have admin permissions for the operations you're trying to perform",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=shop`);
       }
@@ -377,10 +386,12 @@ describe("Error Handling Integration", () => {
         { name: "NetworkError", slug: "network-error", productType: "Clothing" },
       ];
 
-      // Transient errors (ECONNREFUSED) now propagate for retry instead of being
-      // collected as soft failures in StageAggregateError
+      /*
+       * Transient errors (ECONNREFUSED) now propagate for retry instead of being
+       * collected as soft failures in StageAggregateError
+       */
       await expect(orchestrator.deployProducts(productsWithNetworkErrors)).rejects.toThrow(
-        "connect ECONNREFUSED 127.0.0.1:8000"
+        "connect ECONNREFUSED 127.0.0.1:8000",
       );
     });
 
@@ -399,7 +410,7 @@ describe("Error Handling Integration", () => {
         expect(userMessage).toContain("GraphQL Error:");
         // The GraphQL error matches specific pattern
         expect(userMessage).toContain(
-          "→ Fix: Review the GraphQL error details for specific field issues"
+          "→ Fix: Review the GraphQL error details for specific field issues",
         );
 
         expect(mockedGraphQLError.fromCombinedError).toHaveBeenCalled();
@@ -409,8 +420,10 @@ describe("Error Handling Integration", () => {
 
   describe("Complex Multi-Entity Scenarios", () => {
     it("should handle mixed error types with comprehensive recovery suggestions", async () => {
-      // Note: NetworkError (ECONNREFUSED) is excluded because transient errors
-      // now propagate for retry instead of being collected as soft failures
+      /*
+       * Note: NetworkError (ECONNREFUSED) is excluded because transient errors
+       * now propagate for retry instead of being collected as soft failures
+       */
       const mixedErrorProducts: Product[] = [
         { name: "Success 1", slug: "success-1", productType: "Clothing" },
         { name: "Success 2", slug: "success-2", productType: "Electronics" },
@@ -450,18 +463,18 @@ describe("Error Handling Integration", () => {
         // Entity not found errors
         expect(userMessage).toContain("• Missing ProductType");
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
 
         expect(userMessage).toContain("• Missing Category");
         expect(userMessage).toContain(
-          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment"
+          "→ Fix: Ensure category 'NonexistentCategory' exists or will be created earlier in deployment",
         );
 
         // Permission error
         expect(userMessage).toContain("• PermissionError");
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
 
         // General suggestions
@@ -494,17 +507,17 @@ describe("Error Handling Integration", () => {
         // Check attribute resolution error
         expect(userMessage).toContain("• Missing Attributes");
         expect(userMessage).toContain(
-          "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)"
+          "→ Fix: Ensure referenced attributes exist and match the correct type (PRODUCT_TYPE or PAGE_TYPE)",
         );
         expect(userMessage).toContain(`→ Run: ${COMMAND_NAME} introspect --include=attributes`);
 
         // Check entity type required error
         expect(userMessage).toContain("• RequiresEntityType");
         expect(userMessage).toContain(
-          "→ Fix: Add entityType field to the 'brand' reference attribute in your config"
+          "→ Fix: Add entityType field to the 'brand' reference attribute in your config",
         );
         expect(userMessage).toContain(
-          "→ Check: Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT"
+          "→ Check: Valid values are: PAGE, PRODUCT, or PRODUCT_VARIANT",
         );
       }
     });
@@ -536,9 +549,11 @@ describe("Error Handling Integration", () => {
 
   describe("Real-World Deployment Scenario", () => {
     it("should demonstrate complete error handling flow for e-commerce catalog setup", async () => {
-      // Simulate a realistic e-commerce catalog deployment with multiple error types
-      // Note: NetworkError (ECONNREFUSED) is excluded because transient errors
-      // now propagate for retry instead of being collected as soft failures
+      /*
+       * Simulate a realistic e-commerce catalog deployment with multiple error types
+       * Note: NetworkError (ECONNREFUSED) is excluded because transient errors
+       * now propagate for retry instead of being collected as soft failures
+       */
       const realisticProductCatalog: Product[] = [
         // Successful products
         { name: "Basic T-Shirt", slug: "basic-tshirt", productType: "Clothing" },
@@ -575,6 +590,7 @@ describe("Error Handling Integration", () => {
         expect(error).toBeInstanceOf(StageAggregateError);
 
         const stageError = error as StageAggregateError;
+
         expect(stageError.successes).toHaveLength(2);
         expect(stageError.failures).toHaveLength(7);
 
@@ -597,16 +613,16 @@ describe("Error Handling Integration", () => {
 
         // Dependency error suggestions
         expect(userMessage).toContain(
-          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first"
+          "→ Fix: Create the product type 'NonexistentType' in the productTypes section first",
         );
         expect(userMessage).toContain("→ Fix: Ensure category");
         expect(userMessage).toContain(
-          "→ Fix: Create the attribute 'color' first or reference an existing one"
+          "→ Fix: Create the attribute 'color' first or reference an existing one",
         );
 
         // System error suggestions (non-transient only)
         expect(userMessage).toContain(
-          "→ Fix: Check your Saleor API token has the required permissions"
+          "→ Fix: Check your Saleor API token has the required permissions",
         );
         // GraphQL error gets wrapped so the pattern might not match exactly
 
@@ -632,7 +648,7 @@ describe("Error Handling Integration", () => {
               "PermissionError",
               "GraphQLError",
             ]),
-          }
+          },
         );
       }
     });
@@ -664,8 +680,9 @@ describe("Error Handling Integration", () => {
         // Verify that specific suggestions are provided (not just fallback)
         expect(suggestions.length).toBeGreaterThan(0);
         const hasSpecificSuggestion = suggestions.some(
-          (s) => s.fix !== "Review the error message for details"
+          (s) => s.fix !== "Review the error message for details",
         );
+
         expect(hasSpecificSuggestion).toBe(true);
       });
     });
@@ -678,7 +695,7 @@ describe("Error Handling Integration", () => {
       expect(suggestions).toHaveLength(1);
       expect(suggestions[0].fix).toBe("Review the error message for details");
       expect(suggestions[0].check).toBe(
-        "Check your configuration against the current Saleor state"
+        "Check your configuration against the current Saleor state",
       );
       expect(suggestions[0].command).toBe(`${COMMAND_NAME} diff`);
 
@@ -699,7 +716,7 @@ describe("Error Handling Integration", () => {
           { entity: "T-Shirt", error: new Error("Attribute 'color' not found") },
           { entity: "Hoodie", error: new Error("Category 'Clothing/Hoodies' not found") },
         ],
-        ["Jeans", "Sneakers"]
+        ["Jeans", "Sneakers"],
       );
 
       console.log("\n=== BASIC ERROR MESSAGE ===");
@@ -709,12 +726,14 @@ describe("Error Handling Integration", () => {
       console.log("\n=== ENHANCED ERROR MESSAGE ===");
       console.log(enhancedError.getUserMessage());
 
-      // The enhanced error provides:
-      // 1. Clear success/failure breakdown
-      // 2. Specific error details for each failed entity
-      // 3. Actionable recovery suggestions
-      // 4. Commands to run for diagnosis
-      // 5. Context about what succeeded vs failed
+      /*
+       * The enhanced error provides:
+       * 1. Clear success/failure breakdown
+       * 2. Specific error details for each failed entity
+       * 3. Actionable recovery suggestions
+       * 4. Commands to run for diagnosis
+       * 5. Context about what succeeded vs failed
+       */
 
       expect(enhancedError.getUserMessage()).toContain("✅ Successful:");
       expect(enhancedError.getUserMessage()).toContain("❌ Failed:");

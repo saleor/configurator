@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelOperations } from "../channel/repository";
 import type { ShippingMethodInput, ShippingZoneInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
@@ -16,7 +17,7 @@ class TestShippingZoneService extends ShippingZoneService {
   async testSyncShippingMethods(
     shippingZoneId: string,
     desiredMethods: ShippingMethodInput[],
-    currentMethods: ShippingMethod[]
+    currentMethods: ShippingMethod[],
   ): Promise<void> {
     return this.syncShippingMethods(shippingZoneId, desiredMethods, currentMethods);
   }
@@ -122,11 +123,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createShippingZone(invalidInput)).rejects.toThrow(
-        ShippingZoneValidationError
+        ShippingZoneValidationError,
       );
     });
 
@@ -147,11 +148,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createShippingZone(invalidInput)).rejects.toThrow(
-        ShippingZoneValidationError
+        ShippingZoneValidationError,
       );
     });
   });
@@ -176,11 +177,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createShippingZone(invalidInput)).rejects.toThrow(
-        ShippingMethodValidationError
+        ShippingMethodValidationError,
       );
     });
 
@@ -212,11 +213,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createShippingZone(invalidInput)).rejects.toThrow(
-        ShippingMethodValidationError
+        ShippingMethodValidationError,
       );
     });
   });
@@ -238,7 +239,7 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.getOrCreateShippingZone(mockShippingZoneInput);
@@ -264,7 +265,7 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const result = await service.getOrCreateShippingZone(mockShippingZoneInput);
@@ -291,9 +292,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
+
       await service.getOrCreateShippingZone(input);
+
       return mockOperations.updateShippingZone.mock.calls[0][1];
     };
 
@@ -330,7 +333,7 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await service.testSyncShippingMethods("zone-1", [mockShippingMethodInput], []);
@@ -355,13 +358,13 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await service.testSyncShippingMethods(
         "zone-1",
         [mockShippingMethodInput],
-        [mockShippingMethod]
+        [mockShippingMethod],
       );
 
       expect(mockOperations.updateShippingMethod).toHaveBeenCalled();
@@ -384,7 +387,7 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await service.testSyncShippingMethods("zone-1", [], [mockShippingMethod]);
@@ -415,11 +418,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.bootstrapShippingZones(duplicateZones)).rejects.toThrow(
-        ShippingZoneValidationError
+        ShippingZoneValidationError,
       );
     });
 
@@ -448,7 +451,7 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       const results = await service.bootstrapShippingZones(zones);
@@ -475,11 +478,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.createShippingZone(mockShippingZoneInput)).rejects.toThrow(
-        ShippingZoneOperationError
+        ShippingZoneOperationError,
       );
     });
 
@@ -499,11 +502,11 @@ describe("ShippingZoneService", () => {
         mockOperations,
         createMockWarehouseOperations(),
         createMockChannelOperations(),
-        new MetadataService({ updateMetadata: vi.fn() })
+        new MetadataService({ updateMetadata: vi.fn() }),
       );
 
       await expect(service.updateShippingZone("1", mockShippingZoneInput)).rejects.toThrow(
-        ShippingZoneOperationError
+        ShippingZoneOperationError,
       );
     });
   });

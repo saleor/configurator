@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   AttributeNotFoundError,
   InlineAttributeError,
@@ -11,8 +12,9 @@ describe("InlineAttributeError", () => {
       "productTypes",
       "Apparel",
       ["Color", "Size"],
-      "productAttributes"
+      "productAttributes",
     );
+
     expect(error.message).toContain('productTypes "Apparel"');
     expect(error.message).toContain("Color, Size");
     expect(error.message).toContain("no longer supported");
@@ -23,9 +25,10 @@ describe("InlineAttributeError", () => {
       "productTypes",
       "Apparel",
       ["Color"],
-      "productAttributes"
+      "productAttributes",
     );
     const suggestions = error.getRecoverySuggestions();
+
     expect(suggestions).toHaveLength(3);
     expect(suggestions[0]).toContain("introspect");
     expect(suggestions[1]).toContain("productAttributes");
@@ -34,6 +37,7 @@ describe("InlineAttributeError", () => {
 
   it("has correct error code", () => {
     const error = new InlineAttributeError("pageTypes", "Blog", ["Author"], "contentAttributes");
+
     expect(error.code).toBe("INLINE_ATTRIBUTE_ERROR");
   });
 });
@@ -44,8 +48,9 @@ describe("AttributeNotFoundError", () => {
       "Color",
       "productAttributes",
       "productTypes",
-      "Apparel"
+      "Apparel",
     );
+
     expect(error.message).toContain('"Color"');
     expect(error.message).toContain("productAttributes");
     expect(error.message).toContain('productTypes "Apparel"');
@@ -57,9 +62,10 @@ describe("AttributeNotFoundError", () => {
       "productAttributes",
       "productTypes",
       "Apparel",
-      []
+      [],
     );
     const suggestions = error.getRecoverySuggestions();
+
     expect(suggestions.every((s) => !s.includes("Did you mean"))).toBe(true);
   });
 
@@ -69,10 +75,11 @@ describe("AttributeNotFoundError", () => {
       "productAttributes",
       "productTypes",
       "Apparel",
-      ["Color", "Colour", "Size", "Material"]
+      ["Color", "Colour", "Size", "Material"],
     );
     const suggestions = error.getRecoverySuggestions();
     const didYouMean = suggestions.find((s) => s.includes("Did you mean"));
+
     expect(didYouMean).toBeDefined();
     // Should truncate to 3 names
     expect(didYouMean).toContain("Color");
@@ -86,8 +93,9 @@ describe("AttributeNotFoundError", () => {
       "Color",
       "productAttributes",
       "productTypes",
-      "Apparel"
+      "Apparel",
     );
+
     expect(error.code).toBe("ATTRIBUTE_NOT_FOUND_ERROR");
   });
 });
@@ -99,8 +107,9 @@ describe("WrongAttributeTypeError", () => {
       "productAttributes",
       "contentAttributes",
       "pageTypes",
-      "BlogPost"
+      "BlogPost",
     );
+
     expect(error.message).toContain("product attribute");
     expect(error.message).toContain("not a content attribute");
   });
@@ -111,8 +120,9 @@ describe("WrongAttributeTypeError", () => {
       "contentAttributes",
       "productAttributes",
       "productTypes",
-      "Apparel"
+      "Apparel",
     );
+
     expect(error.message).toContain("content attribute");
     expect(error.message).toContain("not a product attribute");
   });
@@ -123,8 +133,9 @@ describe("WrongAttributeTypeError", () => {
       "productAttributes",
       "contentAttributes",
       "pageTypes",
-      "BlogPost"
+      "BlogPost",
     );
+
     expect(error.code).toBe("WRONG_ATTRIBUTE_TYPE_ERROR");
   });
 
@@ -134,9 +145,10 @@ describe("WrongAttributeTypeError", () => {
       "productAttributes",
       "contentAttributes",
       "pageTypes",
-      "BlogPost"
+      "BlogPost",
     );
     const suggestions = error.getRecoverySuggestions();
+
     expect(suggestions).toHaveLength(3);
   });
 });

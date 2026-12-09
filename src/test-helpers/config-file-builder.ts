@@ -1,4 +1,5 @@
 import { writeFileSync } from "node:fs";
+
 import type {
   CategoryInput,
   ChannelInput,
@@ -31,6 +32,7 @@ export class ConfigFileBuilder {
   reset(): ConfigFileBuilder {
     this.content = {};
     this.format = "yaml";
+
     return this;
   }
 
@@ -39,6 +41,7 @@ export class ConfigFileBuilder {
    */
   setFormat(format: "yaml" | "json"): ConfigFileBuilder {
     this.format = format;
+
     return this;
   }
 
@@ -47,6 +50,7 @@ export class ConfigFileBuilder {
    */
   withShop(shop: ShopInput): ConfigFileBuilder {
     this.content.shop = { ...this.content.shop, ...shop };
+
     return this;
   }
 
@@ -58,6 +62,7 @@ export class ConfigFileBuilder {
       this.content.channels = [];
     }
     this.content.channels.push(channel);
+
     return this;
   }
 
@@ -69,6 +74,7 @@ export class ConfigFileBuilder {
       this.content.channels = [];
     }
     this.content.channels.push(...channels);
+
     return this;
   }
 
@@ -80,6 +86,7 @@ export class ConfigFileBuilder {
       this.content.productTypes = [];
     }
     this.content.productTypes.push(productType);
+
     return this;
   }
 
@@ -91,6 +98,7 @@ export class ConfigFileBuilder {
       this.content.productTypes = [];
     }
     this.content.productTypes.push(...productTypes);
+
     return this;
   }
 
@@ -102,6 +110,7 @@ export class ConfigFileBuilder {
       this.content.pageTypes = [];
     }
     this.content.pageTypes.push(pageType);
+
     return this;
   }
 
@@ -113,6 +122,7 @@ export class ConfigFileBuilder {
       this.content.pageTypes = [];
     }
     this.content.pageTypes.push(...pageTypes);
+
     return this;
   }
 
@@ -124,6 +134,7 @@ export class ConfigFileBuilder {
       this.content.categories = [];
     }
     this.content.categories.push(category);
+
     return this;
   }
 
@@ -135,6 +146,7 @@ export class ConfigFileBuilder {
       this.content.categories = [];
     }
     this.content.categories.push(...categories);
+
     return this;
   }
 
@@ -146,6 +158,7 @@ export class ConfigFileBuilder {
       this.content.products = [];
     }
     this.content.products.push(product);
+
     return this;
   }
 
@@ -157,6 +170,7 @@ export class ConfigFileBuilder {
       this.content.products = [];
     }
     this.content.products.push(...products);
+
     return this;
   }
 
@@ -169,7 +183,7 @@ export class ConfigFileBuilder {
       productTypeCount?: number;
       pageTypeCount?: number;
       categoryCount?: number;
-    } = {}
+    } = {},
   ): ConfigFileBuilder {
     const {
       channelCount = 3,
@@ -196,6 +210,7 @@ export class ConfigFileBuilder {
 
     // Add multiple product types
     const productTypes: ProductTypeInput[] = [];
+
     for (let i = 0; i < productTypeCount; i++) {
       productTypes.push({
         name: `Product Type ${i + 1}`,
@@ -206,6 +221,7 @@ export class ConfigFileBuilder {
 
     // Add multiple page types
     const pageTypes: PageTypeInput[] = [];
+
     for (let i = 0; i < pageTypeCount; i++) {
       pageTypes.push({
         name: `Page Type ${i + 1}`,
@@ -215,6 +231,7 @@ export class ConfigFileBuilder {
 
     // Add multiple categories
     const categories: CategoryInput[] = [];
+
     for (let i = 0; i < categoryCount; i++) {
       categories.push({
         name: `Category ${i + 1}`,
@@ -254,6 +271,7 @@ export class ConfigFileBuilder {
         } as ProductTypeInput,
       ],
     };
+
     return this;
   }
 
@@ -276,6 +294,7 @@ export class ConfigFileBuilder {
    */
   saveToFile(tempDir: TempDirectory, filename: string = "config.yml"): string {
     const content = this.format === "yaml" ? this.toYaml() : this.toJson();
+
     return tempDir.createFile(filename, content);
   }
 
@@ -284,7 +303,9 @@ export class ConfigFileBuilder {
    */
   saveToPath(filePath: string): string {
     const content = this.format === "yaml" ? this.toYaml() : this.toJson();
+
     writeFileSync(filePath, content, "utf8");
+
     return filePath;
   }
 
@@ -301,6 +322,7 @@ export class ConfigFileBuilder {
 
     for (const [key, value] of Object.entries(obj)) {
       if (value === undefined) {
+        continue;
       } else if (value === null) {
         yaml += `${spaces}${key}: null\n`;
       } else if (Array.isArray(value)) {
@@ -312,8 +334,10 @@ export class ConfigFileBuilder {
             if (typeof item === "object" && item !== null) {
               yaml += `${spaces}  -`;
               let isFirst = true;
+
               for (const [itemKey, itemValue] of Object.entries(item)) {
                 const prefix = isFirst ? " " : "    ";
+
                 yaml += `${spaces}${prefix}${itemKey}: ${this.formatYamlValue(itemValue)}\n`;
                 isFirst = false;
               }
@@ -339,6 +363,7 @@ export class ConfigFileBuilder {
 
     for (const [key, value] of Object.entries(obj)) {
       if (value === undefined) {
+        continue;
       } else if (value === null) {
         yaml += `${spaces}${key}: null\n`;
       } else if (typeof value === "object" && value !== null && !Array.isArray(value)) {
@@ -367,8 +392,10 @@ export class ConfigFileBuilder {
       ) {
         return `"${value.replace(/"/g, '\\"')}"`;
       }
+
       return value;
     }
+
     return String(value);
   }
 }
@@ -466,7 +493,7 @@ export function createInvalidConfig(): ConfigFileBuilder {
  * Large configuration for performance testing
  */
 export function createLargeConfig(
-  options?: Parameters<ConfigFileBuilder["withLargeDataset"]>[0]
+  options?: Parameters<ConfigFileBuilder["withLargeDataset"]>[0],
 ): ConfigFileBuilder {
   return new ConfigFileBuilder()
     .withShop({

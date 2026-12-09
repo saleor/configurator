@@ -13,6 +13,7 @@ export interface OperationResilienceHotspot extends OperationResilienceMetrics {
  */
 export function formatDuration(ms: number): string {
   const seconds = ms / 1000;
+
   if (seconds < 1) {
     return `${ms}ms`;
   } else if (seconds < 60) {
@@ -20,13 +21,14 @@ export function formatDuration(ms: number): string {
   } else {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
+
     return `${minutes}m ${remainingSeconds.toFixed(0)}s`;
   }
 }
 
 function toHotspot(
   operation: string,
-  metrics: OperationResilienceMetrics
+  metrics: OperationResilienceMetrics,
 ): OperationResilienceHotspot {
   const totalEvents =
     metrics.rateLimitHits + metrics.retryAttempts + metrics.graphqlErrors + metrics.networkErrors;
@@ -46,14 +48,14 @@ function toHotspot(
  */
 export function getTopOperationResilienceHotspots(
   operationResilience: ReadonlyMap<string, OperationResilienceMetrics> | undefined,
-  limit = 5
+  limit = 5,
 ): OperationResilienceHotspot[] {
   if (!operationResilience || operationResilience.size === 0 || limit <= 0) {
     return [];
   }
 
   return Array.from(operationResilience.entries(), ([operation, metrics]) =>
-    toHotspot(operation, metrics)
+    toHotspot(operation, metrics),
   )
     .filter((hotspot) => hotspot.throttleEvents > 0)
     .sort((a, b) => {

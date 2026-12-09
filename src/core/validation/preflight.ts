@@ -63,14 +63,17 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     key: EntityArrayKey,
     arr: readonly T[] | undefined,
     getId: (item: T) => string | undefined,
-    label: string
+    label: string,
   ) => {
     if (!Array.isArray(arr) || arr.length === 0) return;
     const seen = new Map<string, number>();
+
     for (const item of arr) {
       const id = getId(item);
+
       if (!id) continue;
       const count = seen.get(id) ?? 0;
+
       seen.set(id, count + 1);
     }
     for (const [id, count] of seen) {
@@ -86,20 +89,20 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "shippingZones",
     config.shippingZones,
     (z) => z.name,
-    "shipping zone name"
+    "shipping zone name",
   );
   checkDuplicates<ProductTypeInput>(
     "productTypes",
     config.productTypes,
     (t) => t.name,
-    "product type name"
+    "product type name",
   );
   checkDuplicates<PageTypeInput>("pageTypes", config.pageTypes, (t) => t.name, "page type name");
   checkDuplicates<FlatCategory>(
     "categories",
     flattenCategories(config.categories ?? []),
     (c) => c.slug,
-    "category slug"
+    "category slug",
   );
   checkDuplicates<ProductInput>("products", config.products, (p) => p.slug, "product slug");
   checkDuplicates<MenuInput>("menus", config.menus, (m) => m.slug, "menu slug");
@@ -107,7 +110,7 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "collections",
     config.collections,
     (c) => c.slug,
-    "collection slug"
+    "collection slug",
   );
   checkDuplicates<ModelInput>("models", config.models, (m) => m.slug, "model slug");
   checkDuplicates<TaxClassInput>("taxClasses", config.taxClasses, (t) => t.name, "tax class name");
@@ -115,25 +118,25 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
     "productAttributes",
     config.productAttributes,
     (a) => a.name,
-    "product attribute name"
+    "product attribute name",
   );
   checkDuplicates<ContentAttribute>(
     "contentAttributes",
     config.contentAttributes,
     (a) => a.name,
-    "content attribute name"
+    "content attribute name",
   );
   checkDuplicates<CustomerAttribute>(
     "customerAttributes",
     config.customerAttributes,
     (a) => a.name,
-    "customer attribute name"
+    "customer attribute name",
   );
   checkDuplicates<CustomerTypeInput>(
     "customerTypes",
     config.customerTypes,
     (t) => t.slug,
-    "customer type slug"
+    "customer type slug",
   );
 
   return issues;
@@ -141,6 +144,7 @@ export function scanForDuplicateIdentifiers(config: SaleorConfig): DuplicateIssu
 
 export function validateNoDuplicateIdentifiers(config: SaleorConfig, filePath: string): void {
   const issues = scanForDuplicateIdentifiers(config);
+
   if (issues.length === 0) return;
   throw new ConfigurationValidationError(
     "Duplicate entity identifiers found in configuration",
@@ -148,12 +152,13 @@ export function validateNoDuplicateIdentifiers(config: SaleorConfig, filePath: s
     issues.map((i) => ({
       path: i.section,
       message: `Duplicate ${i.label} '${i.identifier}' found ${i.count} times. Ensure it is unique.`,
-    }))
+    })),
   );
 }
 
 function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: string): void {
   const errors = validateNoInlineDefinitions(config);
+
   if (errors.length === 0) return;
 
   throw new ConfigurationValidationError(
@@ -162,16 +167,18 @@ function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: st
     errors.flatMap((e) => [
       { path: e.entityType, message: e.message },
       ...e.getRecoverySuggestions().map((s) => ({ path: e.entityType, message: `Fix: ${s}` })),
-    ])
+    ]),
   );
 }
 
-// Note: an attribute name may appear in both productAttributes and
-// contentAttributes. Saleor enforces uniqueness on slug, not name, so a store
-// can legitimately hold a PRODUCT_TYPE and a PAGE_TYPE attribute with the same
-// name — and introspect emits both. Resolution stays unambiguous because every
-// lookup is scoped by attribute type. When creating attributes, Configurator
-// leaves the slug unset so Saleor can generate a globally unique value.
+/*
+ * Note: an attribute name may appear in both productAttributes and
+ * contentAttributes. Saleor enforces uniqueness on slug, not name, so a store
+ * can legitimately hold a PRODUCT_TYPE and a PAGE_TYPE attribute with the same
+ * name — and introspect emits both. Resolution stays unambiguous because every
+ * lookup is scoped by attribute type. When creating attributes, Configurator
+ * leaves the slug unset so Saleor can generate a globally unique value.
+ */
 
 /**
  * Saleor allows exactly one default customer type: setting `isDefault` on one
@@ -179,6 +186,7 @@ function validateNoInlineAttributeDefinitions(config: SaleorConfig, filePath: st
  */
 export function validateSingleDefaultCustomerType(config: SaleorConfig, filePath: string): void {
   const defaults = (config.customerTypes ?? []).filter((t) => t.isDefault);
+
   if (defaults.length <= 1) return;
 
   throw new ConfigurationValidationError(
@@ -187,20 +195,22 @@ export function validateSingleDefaultCustomerType(config: SaleorConfig, filePath
     defaults.map((t) => ({
       path: `customerTypes.${t.slug}`,
       message: `"${t.slug}" is marked as isDefault, but ${defaults.length} customer types are. Exactly one customer type may be the default.`,
-    }))
+    })),
   );
 }
 
 function buildUnresolvedMessage(
   refName: string,
   sectionLabel: string,
-  availableNames: ReadonlySet<string>
+  availableNames: ReadonlySet<string>,
 ): string {
   const base = `References attribute "${refName}" which does not exist in ${sectionLabel}`;
   const similar = findSimilarNames(refName, [...availableNames]);
+
   if (similar.length > 0) {
     return `${base}. Did you mean "${similar[0]}"?`;
   }
+
   return base;
 }
 
@@ -288,6 +298,7 @@ export function runPreflightValidation(config: SaleorConfig, filePath: string): 
 
   if (errors.length === 0) {
     logger.debug("Preflight validation passed");
+
     return;
   }
 
@@ -296,9 +307,10 @@ export function runPreflightValidation(config: SaleorConfig, filePath: string): 
   }
 
   const allValidationErrors = errors.flatMap((e) => e.validationErrors);
+
   throw new ConfigurationValidationError(
     `Multiple validation errors found (${errors.length} checks failed)`,
     filePath,
-    allValidationErrors
+    allValidationErrors,
   );
 }

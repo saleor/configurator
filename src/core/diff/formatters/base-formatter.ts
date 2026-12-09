@@ -1,4 +1,5 @@
 import chalk from "chalk";
+
 import { DIFF_ICONS, FORMAT_CONFIG, OPERATION_LABELS } from "../constants";
 import { DiffSummaryError } from "../errors";
 import type { DiffOperation, DiffResult, DiffSummary, EntityType } from "../types";
@@ -11,13 +12,14 @@ export abstract class BaseDiffFormatter {
    * Groups diff results by entity type for organized output
    */
   protected groupByEntityType(
-    results: readonly DiffResult[]
+    results: readonly DiffResult[],
   ): ReadonlyMap<EntityType, readonly DiffResult[]> {
     const grouped = new Map<EntityType, DiffResult[]>();
 
     for (const result of results) {
       const entityType = result.entityType;
       let bucket = grouped.get(entityType);
+
       if (!bucket) {
         bucket = [];
         grouped.set(entityType, bucket);
@@ -47,9 +49,11 @@ export abstract class BaseDiffFormatter {
     ];
 
     const entries = Array.from(grouped.entries());
+
     entries.sort((a, b) => {
       const ia = order.indexOf(a[0]);
       const ib = order.indexOf(b[0]);
+
       return (
         (ia === -1 ? Number.MAX_SAFE_INTEGER : ia) - (ib === -1 ? Number.MAX_SAFE_INTEGER : ib)
       );
@@ -107,6 +111,7 @@ export abstract class BaseDiffFormatter {
    */
   protected formatPlural(count: number, singular: string, plural?: string): string {
     if (count === 1) return singular;
+
     return plural || `${singular}s`;
   }
 
@@ -123,6 +128,7 @@ export abstract class BaseDiffFormatter {
     }
 
     const calculatedTotal = summary.creates + summary.updates + summary.deletes;
+
     if (calculatedTotal !== summary.totalChanges) {
       throw new DiffSummaryError("Total changes does not match sum of individual operations");
     }

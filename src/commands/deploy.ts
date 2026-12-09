@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type { CommandConfig, CommandHandler } from "../cli/command";
 import {
   baseCommandArgsSchema,
@@ -7,7 +8,7 @@ import {
   jsonFileArg,
   shouldOutputJson,
 } from "../cli/command";
-import { Console, cliConsole } from "../cli/console";
+import { cliConsole, Console } from "../cli/console";
 import { SilentProgressReporter } from "../cli/progress";
 import { printDuplicateIssues } from "../cli/reporters/duplicates";
 import { createConfigurator } from "../core/configurator";
@@ -72,7 +73,7 @@ export const deployCommandSchema = baseCommandArgsSchema.extend({
     .string()
     .optional()
     .describe(
-      "Path to save deployment report (defaults to .configurator/reports/deployment-report-YYYY-MM-DD_HH-MM-SS.json)"
+      "Path to save deployment report (defaults to .configurator/reports/deployment-report-YYYY-MM-DD_HH-MM-SS.json)",
     ),
   verbose: z.boolean().optional().default(false).describe("Show detailed error information"),
   json: z.boolean().default(false).describe("Output deployment results in JSON format"),
@@ -95,6 +96,7 @@ export type DeployCommandArgs = z.infer<typeof deployCommandSchema>;
 
 function describeDeploymentError(error: DeploymentError): string {
   const cause = error.originalError instanceof Error ? error.originalError.message : undefined;
+
   return cause && cause !== error.message ? `${error.message}: ${cause}` : error.message;
 }
 
@@ -107,8 +109,10 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     return error.validationErrors
       .map((v) => {
         const match = v.message.match(duplicateRegex);
+
         if (!match) return null;
         if (!isEntitySection(v.path)) return null;
+
         return {
           section: v.path,
           label: match[1],
@@ -129,7 +133,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
         result: { status: "error" as const },
         errors,
       }),
-      this.envelope
+      this.envelope,
     );
   }
 
@@ -144,7 +148,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
           EXIT_CODES.VALIDATION,
           dupes.map((d) => ({
             message: `Duplicate ${d.label} '${d.identifier}' found ${d.count} times in ${d.section}`,
-          }))
+          })),
         );
         if (useJson) {
           process.exit(EXIT_CODES.VALIDATION);
@@ -159,7 +163,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
         .map((err) => err.message.slice(5));
 
       const nonSuggestionErrors = error.validationErrors.filter(
-        (err) => !err.message.startsWith("Fix: ")
+        (err) => !err.message.startsWith("Fix: "),
       );
 
       const validationErrors = nonSuggestionErrors.map((err) => `${err.path}: ${err.message}`);
@@ -170,12 +174,12 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
           file: error.filePath,
           errorCount: nonSuggestionErrors.length,
         },
-        error
+        error,
       );
 
       this.outputErrorEnvelope(
         deploymentError.getExitCode(),
-        nonSuggestionErrors.map((err) => ({ message: `${err.path}: ${err.message}` }))
+        nonSuggestionErrors.map((err) => ({ message: `${err.path}: ${err.message}` })),
       );
       if (useJson) {
         process.exit(deploymentError.getExitCode());
@@ -194,6 +198,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     }
 
     const deploymentError = toDeploymentError(error, "deployment");
+
     this.outputErrorEnvelope(deploymentError.getExitCode(), [
       { message: describeDeploymentError(deploymentError) },
     ]);
@@ -211,26 +216,32 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
       `Deploy ${applied} ${changeText} to your Saleor instance?`,
       "This will modify your production environment.",
       true,
-      useJson
+      useJson,
     );
   }
 
   private async confirmDeployment(summary: DiffSummary, useJson: boolean): Promise<boolean> {
     if (isNonInteractiveEnvironment()) return true;
 
-    // Entities only in Saleor are never deleted, but deploy removes members of lists it
-    // manages (shipping methods, menu items, media). The preview lists them; confirming
-    // them defaults to no.
+    /*
+     * Entities only in Saleor are never deleted, but deploy removes members of lists it
+     * manages (shipping methods, menu items, media). The preview lists them; confirming
+     * them defaults to no.
+     */
     const removals = listDeployRemovals(summary);
+
     if (removals.length > 0) {
       const count = removals.reduce((total, removal) => total + removal.members.length, 0);
+
       return await confirmAction(
-        `Deploy removes ${count} ${count === 1 ? "item" : "items"} from Saleor. This cannot be undone. Continue?`,
+        `Deploy removes ${count} ${
+          count === 1 ? "item" : "items"
+        } from Saleor. This cannot be undone. Continue?`,
         useJson
           ? ["Deploy removes from Saleor:", ...formatDeployRemovals(removals)].join("\n")
           : undefined,
         false,
-        useJson
+        useJson,
       );
     }
 
@@ -245,7 +256,9 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     const applied = countAppliedChanges(summary);
     const lines = [
       "📊 Deployment Preview:",
-      `🔄 ${applied} ${applied === 1 ? "change" : "changes"} will be applied to your Saleor instance`,
+      `🔄 ${applied} ${
+        applied === 1 ? "change" : "changes"
+      } will be applied to your Saleor instance`,
     ];
 
     if (summary.creates > 0) {
@@ -265,7 +278,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
   private displayDeploymentResult(
     result: { overallStatus: "success" | "partial" | "failed" },
-    formattedResult: string
+    formattedResult: string,
   ): void {
     switch (result.overallStatus) {
       case "success":
@@ -282,11 +295,12 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
   private async displayCleanupSuggestions(
     context: DeploymentContext,
-    summary: DiffSummary
+    summary: DiffSummary,
   ): Promise<void> {
     try {
       const cfg = context.config ?? (await context.configurator.services.configStorage.load());
       const suggestions = analyzeDeploymentCleanup(cfg, summary);
+
       if (suggestions.length > 0) {
         this.console.warn("🔎 Post-deploy cleanup suggestions:");
         for (const s of suggestions) {
@@ -302,11 +316,12 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private async saveAndPruneReport(
     args: DeployCommandArgs,
     metrics: DeploymentMetrics,
-    summary: DiffSummary
+    summary: DiffSummary,
   ): Promise<string | undefined> {
     try {
       const reportGenerator = new DeploymentReportGenerator(metrics, summary);
       const reportPath = await resolveReportPath(args.reportPath, "deploy", args.url);
+
       await reportGenerator.saveToFile(reportPath);
       this.console.text("");
       this.console.success(`Deployment report saved to: ${reportPath}`);
@@ -314,6 +329,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
       if (isInManagedDirectory(reportPath)) {
         try {
           const pruned = await pruneOldReports(getReportsDirectory());
+
           if (pruned.length > 0) {
             this.console.muted(`Pruned ${pruned.length} old report(s)`);
           }
@@ -323,11 +339,15 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
           });
         }
       }
+
       return reportPath;
     } catch (error) {
       this.console.warn(
-        `Failed to save deployment report: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to save deployment report: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
       );
+
       return undefined;
     }
   }
@@ -337,7 +357,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
     summary: DiffSummary,
     configurator: ReturnType<typeof createConfigurator>,
     config: SaleorConfig,
-    useJson: boolean
+    useJson: boolean,
   ): Promise<{
     metrics: DeploymentMetrics;
     result: DeploymentResult;
@@ -361,13 +381,14 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
     const { metrics, result, exitCode, abortError } = await executeEnhancedDeployment(
       getAllStages(),
-      context
+      context,
     );
 
     this.console.text("");
 
     const formatter = new DeploymentResultFormatter();
     const formattedResult = formatter.format(result);
+
     this.displayDeploymentResult(result, formattedResult);
 
     this.console.text("");
@@ -376,13 +397,16 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
     if (!useJson) {
       const summaryReport = new DeploymentSummaryReport(metrics, summary);
+
       summaryReport.display();
     }
 
     const reportPath = await this.saveAndPruneReport(args, metrics, summary);
 
-    // A rate limit or network error stopped the pipeline: results and report are shown above,
-    // then fail with the same error handling (and exit code) as before
+    /*
+     * A rate limit or network error stopped the pipeline: results and report are shown above,
+     * then fail with the same error handling (and exit code) as before
+     */
     if (abortError !== undefined) throw abortError;
 
     return {
@@ -397,12 +421,14 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private async validateLocalConfiguration(
     args: DeployCommandArgs,
     configurator: ReturnType<typeof createConfigurator>,
-    selectiveOptions: ReturnType<typeof parseSelectiveOptions>
+    selectiveOptions: ReturnType<typeof parseSelectiveOptions>,
   ): Promise<SaleorConfig> {
     try {
       const cfg = await configurator.services.configStorage.load();
       const scopedConfig = scopeConfig(cfg, selectiveOptions);
+
       runPreflightValidation(scopedConfig, args.config);
+
       return scopedConfig;
     } catch (error) {
       if (error instanceof ConfigurationValidationError) {
@@ -418,7 +444,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private async analyzeDifferences(
     args: DeployCommandArgs,
     configurator: ReturnType<typeof createConfigurator>,
-    selectiveOptions: ReturnType<typeof parseSelectiveOptions>
+    selectiveOptions: ReturnType<typeof parseSelectiveOptions>,
   ): Promise<{
     summary: DiffSummary;
     output: string;
@@ -439,7 +465,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
   private formatPlanResult(
     diffAnalysis: { summary: DiffSummary; hasDestructiveOperations: boolean },
-    args: DeployCommandArgs
+    args: DeployCommandArgs,
   ) {
     const { summary } = diffAnalysis;
 
@@ -470,10 +496,11 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private checkDeletionPolicy(
     summary: DiffSummary,
     args: DeployCommandArgs,
-    useJson: boolean
+    useJson: boolean,
   ): void {
     if (args.failOnDelete && summary.deletes > 0) {
       const message = `Deployment blocked: ${summary.deletes} deletion(s) detected (--fail-on-delete is enabled)`;
+
       outputEnvelope(
         buildEnvelope({
           command: "deploy",
@@ -481,7 +508,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
           result: { status: "blocked", reason: "deletions_detected", deletions: summary.deletes },
           errors: [{ message }],
         }),
-        this.envelope
+        this.envelope,
       );
       if (!useJson) {
         this.console.error(`❌ ${message}`);
@@ -498,23 +525,23 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
         exitCode: EXIT_CODES.SUCCESS,
         result: { status: "no-changes" as const },
       }),
-      this.envelope
+      this.envelope,
     );
     this.console.status(`\n${new DeployDiffFormatter().format(summary)}`);
     this.console.status(
-      "\n✅ No changes to apply - deploy leaves entities only in Saleor in place"
+      "\n✅ No changes to apply - deploy leaves entities only in Saleor in place",
     );
     process.exit(EXIT_CODES.SUCCESS);
   }
 
-  private handleNoChanges(summary: DiffSummary, useJson: boolean): never {
+  private handleNoChanges(_summary: DiffSummary, useJson: boolean): never {
     outputEnvelope(
       buildEnvelope({
         command: "deploy",
         exitCode: EXIT_CODES.SUCCESS,
         result: { status: "no-changes" as const },
       }),
-      this.envelope
+      this.envelope,
     );
     if (!useJson) {
       this.console.status("✅ No changes detected - configuration is already in sync");
@@ -525,10 +552,11 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private handlePlanMode(
     diffAnalysis: { summary: DiffSummary; hasDestructiveOperations: boolean },
     args: DeployCommandArgs,
-    useJson: boolean
+    useJson: boolean,
   ): never {
     const exitCode = diffAnalysis.summary.totalChanges > 0 ? 1 : EXIT_CODES.SUCCESS;
     const result = this.formatPlanResult(diffAnalysis, args);
+
     outputEnvelope(buildEnvelope({ command: "deploy", exitCode, result }), this.envelope);
     if (!useJson) {
       this.displayDeploymentPreview(diffAnalysis.summary);
@@ -540,12 +568,13 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   private displayDeploymentPreview(summary: DiffSummary): void {
     this.console.status(`\n${this.formatDeploymentPreview(summary)}`);
     const deployFormatter = new DeployDiffFormatter();
+
     this.console.status(`\n${deployFormatter.format(summary)}`);
   }
 
   private outputDeploymentEnvelope(
     summary: DiffSummary,
-    deployment: { result: DeploymentResult; exitCode: number; reportPath: string | undefined }
+    deployment: { result: DeploymentResult; exitCode: number; reportPath: string | undefined },
   ): void {
     const stages = deployment.result.stages ?? [];
     const errors: EnvelopeError[] = listDeploymentFailures(deployment.result);
@@ -572,13 +601,13 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
         },
         errors,
       }),
-      this.envelope
+      this.envelope,
     );
   }
 
   private logDeploymentCompletion(
     summary: DiffSummary,
-    result: { exitCode: number; hasPartialSuccess: boolean }
+    result: { exitCode: number; hasPartialSuccess: boolean },
   ): void {
     logger.info("Deployment completed", {
       totalChanges: summary.totalChanges,
@@ -596,8 +625,10 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
     try {
       const selectiveOptions = parseSelectiveOptions(args);
+
       if (!useJson) {
         const selectiveSummary = getSelectiveOptionsSummary(selectiveOptions);
+
         [selectiveSummary.includeMessage, selectiveSummary.excludeMessage]
           .filter((message): message is string => Boolean(message))
           .forEach((message) => this.console.muted(message));
@@ -605,7 +636,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
       const scopedConfig = await this.validateLocalConfiguration(
         args,
         configurator,
-        selectiveOptions
+        selectiveOptions,
       );
 
       if (!useJson) {
@@ -641,7 +672,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
             exitCode: EXIT_CODES.SUCCESS,
             result: { status: "cancelled" as const },
           }),
-          this.envelope
+          this.envelope,
         );
         this.console.cancelled("Deployment cancelled by user");
         process.exit(0);
@@ -652,8 +683,9 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
         diffAnalysis.summary,
         configurator,
         scopedConfig,
-        useJson
+        useJson,
       );
+
       this.outputDeploymentEnvelope(diffAnalysis.summary, deploymentResult);
       this.logDeploymentCompletion(diffAnalysis.summary, deploymentResult);
       process.exit(deploymentResult.exitCode);
@@ -668,6 +700,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
   async execute(args: DeployCommandArgs): Promise<void> {
     globalLogCollector.reset();
     const useJson = shouldOutputJson(args);
+
     this.envelope = envelopeTarget(args);
     this.console.setOptions({ quiet: args.quiet || useJson });
     if (useJson) {
@@ -680,11 +713,11 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
       this.console.header("🚀 Saleor Configuration Deploy\n");
       if (args.skipMedia) {
         this.console.muted(
-          "📷 Media handling: Skipped (--skip-media flag) - existing media will be preserved"
+          "📷 Media handling: Skipped (--skip-media flag) - existing media will be preserved",
         );
       } else {
         this.console.muted(
-          "💡 Tip: Use --skip-media when deploying across environments to preserve target media"
+          "💡 Tip: Use --skip-media when deploying across environments to preserve target media",
         );
       }
     }
@@ -695,6 +728,7 @@ class DeployCommandHandler implements CommandHandler<DeployCommandArgs, void> {
 
 export async function deployHandler(args: DeployCommandArgs): Promise<void> {
   const handler = new DeployCommandHandler();
+
   await handler.execute(args);
 }
 

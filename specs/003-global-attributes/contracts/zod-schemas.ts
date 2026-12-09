@@ -7,17 +7,21 @@
 
 import { z } from "zod";
 
-// ============================================================================
-// ATTRIBUTE VALUE SCHEMA (shared)
-// ============================================================================
+/*
+ * ============================================================================
+ * ATTRIBUTE VALUE SCHEMA (shared)
+ * ============================================================================
+ */
 
 export const attributeValueSchema = z.object({
   name: z.string().min(1, "Attribute value name is required"),
 });
 
-// ============================================================================
-// PRODUCT ATTRIBUTE SCHEMAS
-// ============================================================================
+/*
+ * ============================================================================
+ * PRODUCT ATTRIBUTE SCHEMAS
+ * ============================================================================
+ */
 
 const baseProductAttributeSchema = z.object({
   name: z.string().min(1, "Attribute name is required"),
@@ -59,9 +63,11 @@ export const productAttributeSchema = z.discriminatedUnion("inputType", [
 
 export type ProductAttribute = z.infer<typeof productAttributeSchema>;
 
-// ============================================================================
-// CONTENT ATTRIBUTE SCHEMAS
-// ============================================================================
+/*
+ * ============================================================================
+ * CONTENT ATTRIBUTE SCHEMAS
+ * ============================================================================
+ */
 
 const baseContentAttributeSchema = z.object({
   name: z.string().min(1, "Attribute name is required"),
@@ -103,9 +109,11 @@ export const contentAttributeSchema = z.discriminatedUnion("inputType", [
 
 export type ContentAttribute = z.infer<typeof contentAttributeSchema>;
 
-// ============================================================================
-// ATTRIBUTE REFERENCE SCHEMA (existing, for productTypes/modelTypes)
-// ============================================================================
+/*
+ * ============================================================================
+ * ATTRIBUTE REFERENCE SCHEMA (existing, for productTypes/modelTypes)
+ * ============================================================================
+ */
 
 export const attributeReferenceSchema = z
   .object({
@@ -116,9 +124,11 @@ export const attributeReferenceSchema = z
 
 export type AttributeReference = z.infer<typeof attributeReferenceSchema>;
 
-// ============================================================================
-// UPDATED CONFIG SCHEMA (partial, showing new sections)
-// ============================================================================
+/*
+ * ============================================================================
+ * UPDATED CONFIG SCHEMA (partial, showing new sections)
+ * ============================================================================
+ */
 
 export const updatedConfigSchemaSections = z.object({
   // NEW: Product attributes section (replaces `attributes` for PRODUCT_TYPE)
@@ -127,7 +137,7 @@ export const updatedConfigSchemaSections = z.object({
     .optional()
     .describe(
       "Product attributes (PRODUCT_TYPE in Saleor API) that can be referenced by productTypes. " +
-        "These are created before productTypes are processed."
+        "These are created before productTypes are processed.",
     ),
 
   // NEW: Content attributes section (replaces `attributes` for PAGE_TYPE)
@@ -136,7 +146,7 @@ export const updatedConfigSchemaSections = z.object({
     .optional()
     .describe(
       "Content attributes (PAGE_TYPE in Saleor API) that can be referenced by modelTypes. " +
-        "These are created before modelTypes are processed."
+        "These are created before modelTypes are processed.",
     ),
 
   // EXISTING: productTypes now only accept references (not inline definitions)
@@ -154,7 +164,7 @@ export const updatedConfigSchemaSections = z.object({
           .array(attributeReferenceSchema)
           .optional()
           .describe("References to attributes defined in productAttributes section"),
-      })
+      }),
     )
     .optional(),
 
@@ -168,17 +178,21 @@ export const updatedConfigSchemaSections = z.object({
           .array(attributeReferenceSchema)
           .optional()
           .describe("References to attributes defined in contentAttributes section"),
-      })
+      }),
     )
     .optional(),
 
-  // REMOVED: The unified `attributes` section is no longer supported
-  // attributes: z.array(fullAttributeSchema).optional(),  // <- DELETED
+  /*
+   * REMOVED: The unified `attributes` section is no longer supported
+   * attributes: z.array(fullAttributeSchema).optional(),  // <- DELETED
+   */
 });
 
-// ============================================================================
-// VALIDATION HELPER TYPES
-// ============================================================================
+/*
+ * ============================================================================
+ * VALIDATION HELPER TYPES
+ * ============================================================================
+ */
 
 /**
  * Type guard to check if an attribute definition is a reference

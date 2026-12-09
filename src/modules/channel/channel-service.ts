@@ -37,9 +37,10 @@ export class ChannelService {
 
         // cache
         if (existingChannel?.id) this.channelIdCache.set(slug, existingChannel.id);
+
         return existingChannel;
       },
-      ChannelFetchError
+      ChannelFetchError,
     );
   }
 
@@ -61,6 +62,7 @@ export class ChannelService {
           defaultCountry: input.defaultCountry,
           isActive: input.isActive ?? false,
         });
+
         logger.debug("Successfully created channel", {
           id: channel.id,
           name: input.name,
@@ -68,9 +70,10 @@ export class ChannelService {
         });
         // cache
         if (channel?.id) this.channelIdCache.set(input.slug, channel.id);
+
         return channel;
       },
-      ChannelCreationError
+      ChannelCreationError,
     );
   }
 
@@ -80,6 +83,7 @@ export class ChannelService {
 
     if (existingChannel) {
       logger.debug("Updating existing channel", { id: existingChannel.id, name: input.name });
+
       return this.updateChannel(existingChannel.id, input);
     }
 
@@ -143,15 +147,17 @@ export class ChannelService {
         });
 
         const updatedChannel = await this.repository.updateChannel(id, updateInput);
+
         logger.debug("Successfully updated channel", {
           id,
           name: input.name,
           slug: input.slug,
         });
         if (updatedChannel?.id) this.channelIdCache.set(input.slug, updatedChannel.id);
+
         return updatedChannel;
       },
-      ChannelUpdateError
+      ChannelUpdateError,
     );
   }
 
@@ -162,11 +168,12 @@ export class ChannelService {
       inputs,
       "Bootstrap channels",
       (channel) => channel.slug,
-      (input) => this.getOrCreate(input)
+      (input) => this.getOrCreate(input),
     );
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} channels`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           channel: f.item.slug,
@@ -175,21 +182,25 @@ export class ChannelService {
       });
       throw new ChannelError(
         errorMessage,
-        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`)
+        results.failures.map((f) => `${f.item.slug}: ${f.error.message}`),
       );
     }
 
     logger.debug("Successfully bootstrapped all channels", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 
   async getChannelIdBySlugCached(slug: string): Promise<string | null> {
     const cached = this.channelIdCache.get(slug);
+
     if (cached) return cached;
     const ch = await this.getExistingChannel(slug);
+
     if (ch?.id) this.channelIdCache.set(slug, ch.id);
+
     return ch?.id ?? null;
   }
 }

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { MetadataService } from "./metadata-service";
 
 const createService = () => {
   const repository = { updateMetadata: vi.fn().mockResolvedValue(undefined) };
+
   return { repository, service: new MetadataService(repository) };
 };
 

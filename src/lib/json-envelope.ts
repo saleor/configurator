@@ -1,5 +1,7 @@
 import { writeFileSync } from "node:fs";
+
 import chalk from "chalk";
+
 import { globalLogCollector, type LogEntry } from "./json-log-collector";
 import { getPackageVersion } from "./package-info";
 
@@ -45,9 +47,10 @@ export interface EnvelopeTarget {
 
 export function outputEnvelope<T>(
   envelope: JsonEnvelope<T>,
-  target: EnvelopeTarget = { print: true }
+  target: EnvelopeTarget = { print: true },
 ): void {
   const json = JSON.stringify(envelope, null, 2);
+
   if (target.file) {
     writeFileSync(target.file, `${json}\n`, "utf-8");
     // stderr, so the note never mixes into JSON or a captured PR comment on stdout

@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
+
 import { parse } from "yaml";
 import { z } from "zod";
+
 import type { CommandConfig } from "../cli/command";
 import { envelopeTarget, jsonFileArg, shouldOutputJson } from "../cli/command";
 import { buildEnvelope, outputEnvelope } from "../lib/json-envelope";
@@ -69,6 +71,7 @@ function printTextErrors(errors: ValidationError[], configPath: string): void {
   console.error(`Configuration file "${configPath}" has validation errors:\n`);
   for (const err of errors) {
     const location = err.path ? `  ${err.path}: ` : "  ";
+
     console.error(`${location}${err.message}`);
   }
 }
@@ -96,7 +99,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.INVALID,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       console.error(`Error: ${message}`);
@@ -123,7 +126,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.PARSE_ERROR,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       console.error(`Configuration file "${configPath}" is not valid YAML:\n\n${message}`);
@@ -144,7 +147,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
         exitCode: VALIDATE_EXIT.SUCCESS,
         result: validationResult,
       }),
-      envelope
+      envelope,
     );
     if (!useJson) {
       printTextWarnings(warnings);
@@ -162,7 +165,7 @@ export async function validateHandler(args: ValidateCommandArgs): Promise<void> 
       exitCode: VALIDATE_EXIT.INVALID,
       result: validationResult,
     }),
-    envelope
+    envelope,
   );
   if (!useJson) {
     printTextErrors(errors, configPath);

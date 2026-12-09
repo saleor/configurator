@@ -66,6 +66,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     // Collapsible details per entity type
     if (this.options.includeDetails && summary.totalChanges > 0) {
       const grouped = this.groupByEntityType(summary.results);
+
       for (const [entityType, results] of grouped) {
         lines.push(this.formatEntitySection(entityType, results));
         lines.push("");
@@ -85,6 +86,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const status = this.getOverallStatus(summary);
 
     let badge: string;
+
     switch (status) {
       case "critical":
         badge = ":x: **Breaking changes detected**";
@@ -135,16 +137,21 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = [
       "> :warning: **Destructive Changes Detected**",
       ">",
-      `> This deployment will delete ${summary.deletes} ${this.formatPlural(summary.deletes, "entity", "entities")}. Review carefully before merging.`,
+      `> This deployment will delete ${summary.deletes} ${this.formatPlural(
+        summary.deletes,
+        "entity",
+        "entities",
+      )}. Review carefully before merging.`,
     ];
 
     // List the entities being deleted
     const toShow = deleteResults.slice(0, FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST);
+
     lines.push(...toShow.map((result) => `> - ${result.entityType}: \`${result.entityName}\``));
 
     if (deleteResults.length > FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST) {
       lines.push(
-        `> - _...and ${deleteResults.length - FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST} more_`
+        `> - _...and ${deleteResults.length - FORMATTER_LIMITS.MAX_DELETIONS_TO_LIST} more_`,
       );
     }
 
@@ -157,7 +164,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
   private formatOperationGroup(
     title: string,
     results: readonly DiffResult[],
-    formatItem: (result: DiffResult) => string
+    formatItem: (result: DiffResult) => string,
   ): string[] {
     if (results.length === 0) return [];
 
@@ -170,6 +177,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     }
 
     lines.push("");
+
     return lines;
   }
 
@@ -186,7 +194,10 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
 
     const lines = [
       `<details>`,
-      `<summary><strong>${entityType}</strong> (${results.length} ${this.formatPlural(results.length, "change")})${warningIndicator}</summary>`,
+      `<summary><strong>${entityType}</strong> (${results.length} ${this.formatPlural(
+        results.length,
+        "change",
+      )})${warningIndicator}</summary>`,
       "",
     ];
 
@@ -195,16 +206,16 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
       ...this.formatOperationGroup(
         "Creates",
         creates,
-        (r) => `- :heavy_plus_sign: \`${r.entityName}\``
-      )
+        (r) => `- :heavy_plus_sign: \`${r.entityName}\``,
+      ),
     );
     lines.push(...this.formatOperationGroup("Updates", updates, (r) => this.formatUpdateResult(r)));
     lines.push(
       ...this.formatOperationGroup(
         "Deletes",
         deletes,
-        (r) => `- :heavy_minus_sign: \`${r.entityName}\``
-      )
+        (r) => `- :heavy_minus_sign: \`${r.entityName}\``,
+      ),
     );
 
     lines.push("</details>");
@@ -225,13 +236,14 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = [`- :pencil2: \`${result.entityName}\``];
 
     const rendered = renderChanges(changes, "deploy");
+
     for (const { label, summary } of rendered.slice(0, FORMATTER_LIMITS.MAX_FIELD_CHANGES)) {
       lines.push(`  - \`${label}\`: ${this.truncate(summary)}`);
     }
 
     if (rendered.length > FORMATTER_LIMITS.MAX_FIELD_CHANGES) {
       lines.push(
-        `  - _...and ${rendered.length - FORMATTER_LIMITS.MAX_FIELD_CHANGES} more changes_`
+        `  - _...and ${rendered.length - FORMATTER_LIMITS.MAX_FIELD_CHANGES} more changes_`,
       );
     }
 
@@ -241,6 +253,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
   /** Keeps long values from flooding the comment. */
   private truncate(text: string): string {
     const max = FORMATTER_LIMITS.MAX_VALUE_LENGTH * 2;
+
     return text.length > max ? `${text.slice(0, max - 1)}…` : text;
   }
 
@@ -251,6 +264,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
     const lines = ["---"];
 
     const metadata: string[] = [];
+
     if (this.options.configFile) {
       metadata.push(`Config: \`${this.options.configFile}\``);
     }
@@ -258,6 +272,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
       // Extract just the hostname for cleaner display
       try {
         const url = new URL(this.options.saleorUrl);
+
         metadata.push(`Saleor: \`${url.hostname}\``);
       } catch {
         metadata.push(`Saleor: \`${this.options.saleorUrl}\``);
@@ -301,7 +316,7 @@ export class GitHubCommentFormatter extends BaseDiffFormatter {
  * Factory function for creating GitHub comment formatters
  */
 export function createGitHubCommentFormatter(
-  options?: GitHubCommentFormatOptions
+  options?: GitHubCommentFormatOptions,
 ): GitHubCommentFormatter {
   return new GitHubCommentFormatter(options);
 }

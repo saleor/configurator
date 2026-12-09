@@ -1,6 +1,6 @@
 import { matchLists } from "../../../lib/utils/match-lists";
 import { diffMetadata, readConfigMetadata } from "../../../modules/metadata/metadata";
-import { type DiffDirection, describeChange } from "../render-change";
+import { describeChange, type DiffDirection } from "../render-change";
 import type { DiffChange, DiffChangeKind, DiffOptions } from "../types";
 import { type FieldComparisonOptions, isUnmanagedField } from "./field-comparison";
 
@@ -33,7 +33,7 @@ export class ChangeSet {
   private constructor(
     readonly options: ComparatorOptions,
     private readonly prefix: readonly string[],
-    private readonly sink: DiffChange[]
+    private readonly sink: DiffChange[],
   ) {}
 
   static create(options: ComparatorOptions = {}): ChangeSet {
@@ -56,6 +56,7 @@ export class ChangeSet {
       desiredValue: change.desired,
       ...(change.kind === "removed" ? { deployRemoves: change.deployRemoves } : {}),
     };
+
     this.sink.push({
       ...recorded,
       description: describeChange(recorded, this.options.direction ?? "deploy"),
@@ -65,6 +66,7 @@ export class ChangeSet {
   /** Records a change when `desired` and `current` differ. */
   value(segment: string, desired: unknown, current: unknown, options: ValueOptions = {}): void {
     const equals = options.equals ?? ((a: unknown, b: unknown) => a === b);
+
     if (!equals(desired, current)) {
       this.record([segment], { current, desired });
     }
@@ -78,7 +80,7 @@ export class ChangeSet {
     segment: string,
     desired: unknown,
     current: unknown,
-    options: ValueOptions = {}
+    options: ValueOptions = {},
   ): void {
     if (!this.manages(desired)) return;
     this.value(segment, desired, current, options);
@@ -97,7 +99,7 @@ export class ChangeSet {
     segment: string,
     desired: readonly string[],
     current: readonly string[],
-    deployRemoves: boolean
+    deployRemoves: boolean,
   ): void {
     this.members(
       segment,
@@ -105,7 +107,7 @@ export class ChangeSet {
       [...new Set(current)],
       (member) => member,
       () => {},
-      deployRemoves
+      deployRemoves,
     );
   }
 
@@ -119,9 +121,10 @@ export class ChangeSet {
     current: readonly T[],
     key: (item: T) => string,
     compare: (changes: ChangeSet, desired: T, current: T) => void,
-    deployRemoves: boolean
+    deployRemoves: boolean,
   ): void {
     const lists = matchLists(desired, current, key);
+
     for (const { desired: item, current: existing } of lists.desired) {
       if (existing === undefined) {
         this.record([segment, key(item)], { kind: "added", current: undefined, desired: item });
@@ -153,6 +156,7 @@ export class ChangeSet {
     const changes = diffMetadata(readConfigMetadata(desired), readConfigMetadata(current), {
       includeUnlistedKeys: this.options.compareAllMetadataKeys ?? false,
     });
+
     for (const change of changes) {
       this.record(["metadata", change.key], { current: change.current, desired: change.desired });
     }

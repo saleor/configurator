@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { logger } from "../../lib/logger";
 import type { SaleorConfig } from "./schema/schema";
 import { type FileSystem, YamlConfigurationManager } from "./yaml-manager";
@@ -28,7 +29,7 @@ describe("YamlConfigurationManager", () => {
 
     expect(mockFs.writeFile).toHaveBeenCalledWith(
       CONFIG_PATH,
-      expect.stringContaining("defaultMailSenderName: Test Store")
+      expect.stringContaining("defaultMailSenderName: Test Store"),
     );
   });
 
@@ -38,7 +39,8 @@ describe("YamlConfigurationManager", () => {
         defaultMailSenderName: Test Store
         defaultMailSenderAddress: test@example.com
     `;
-    (mockFs.readFile as unknown as Mock).mockResolvedValue(yamlContent);
+
+    vi.mocked(mockFs.readFile).mockResolvedValue(yamlContent);
 
     const config = await manager.load();
 
@@ -55,21 +57,23 @@ describe("YamlConfigurationManager", () => {
 
     it("warns once when the same file is loaded repeatedly", async () => {
       const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
-      (mockFs.readFile as unknown as Mock).mockResolvedValue(withUnknownKey);
+
+      vi.mocked(mockFs.readFile).mockResolvedValue(withUnknownKey);
 
       await manager.load();
       await manager.load();
 
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(
-        'Unknown key "shop.headrText" is not supported and was ignored'
+        'Unknown key "shop.headrText" is not supported and was ignored',
       );
       warn.mockRestore();
     });
 
     it("warns again after the file changes", async () => {
       const warn = vi.spyOn(logger, "warn").mockImplementation(() => undefined);
-      (mockFs.readFile as unknown as Mock)
+
+      vi.mocked(mockFs.readFile)
         .mockResolvedValueOnce(withUnknownKey)
         .mockResolvedValueOnce(`${withUnknownKey}  footrText: Typo\n`);
 
@@ -81,9 +85,10 @@ describe("YamlConfigurationManager", () => {
     });
 
     it("returns an independent copy on every load", async () => {
-      (mockFs.readFile as unknown as Mock).mockResolvedValue("shop:\n  headerText: Shop\n");
+      vi.mocked(mockFs.readFile).mockResolvedValue("shop:\n  headerText: Shop\n");
 
       const first = await manager.load();
+
       if (first.shop) first.shop.headerText = "Changed";
       const second = await manager.load();
 
@@ -93,14 +98,15 @@ describe("YamlConfigurationManager", () => {
 
   it("should throw error when file not found", async () => {
     const error = new Error("File not found");
+
     (error as NodeJS.ErrnoException).code = "ENOENT";
-    (mockFs.readFile as unknown as Mock).mockRejectedValue(error);
+    vi.mocked(mockFs.readFile).mockRejectedValue(error);
 
     await expect(manager.load()).rejects.toThrow(`Configuration file not found: ${CONFIG_PATH}`);
   });
 
   it("should throw error when YAML is invalid", async () => {
-    (mockFs.readFile as unknown as Mock).mockResolvedValue("invalid: yaml: content:");
+    vi.mocked(mockFs.readFile).mockResolvedValue("invalid: yaml: content:");
 
     await expect(manager.load()).rejects.toThrow();
   });

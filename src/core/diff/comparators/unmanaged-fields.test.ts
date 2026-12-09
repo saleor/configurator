@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../../../modules/config/schema/schema";
 import { channelComparator } from "./channel-comparator";
 import { collectionComparator } from "./collection-comparator";
@@ -75,7 +76,7 @@ describe("fields the config leaves out (deploy direction)", () => {
     const results = channelComparator.compare(
       [handWrittenChannel],
       [introspectedChannel],
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toEqual([]);
@@ -85,7 +86,7 @@ describe("fields the config leaves out (deploy direction)", () => {
     const results = channelComparator.compare(
       [{ ...handWrittenChannel, settings: { expireOrdersAfter: 30 } }],
       [introspectedChannel],
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toHaveLength(1);
@@ -100,7 +101,7 @@ describe("fields the config leaves out (deploy direction)", () => {
         trackInventoryByDefault: true,
         limitQuantityPerCheckout: 50,
       },
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toEqual([]);
@@ -110,7 +111,7 @@ describe("fields the config leaves out (deploy direction)", () => {
     const results = productComparator.compare(
       [handWrittenProduct],
       [introspectedProduct],
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toEqual([]);
@@ -125,7 +126,7 @@ describe("fields the config leaves out (deploy direction)", () => {
         },
       ],
       [introspectedProduct],
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toHaveLength(1);
@@ -147,7 +148,7 @@ describe("fields the config leaves out (deploy direction)", () => {
         },
       ],
       [introspectedProduct],
-      deployDirection
+      deployDirection,
     );
 
     expect(results).toHaveLength(1);
@@ -224,7 +225,7 @@ describe("lists the config leaves out (deploy direction)", () => {
     const results = collectionComparator.compare(
       [{ ...collection, products: [] }],
       [collection],
-      deployDirection
+      deployDirection,
     );
 
     expect(results[0].changes?.map((c) => c.field)).toEqual(["products.tee"]);

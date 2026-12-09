@@ -1,10 +1,13 @@
 import type { Client, CombinedError } from "@urql/core";
 import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
+
 import { GraphQLError } from "../../lib/errors/graphql";
 import { logger } from "../../lib/logger";
 
-// The selection set is repeated per operation: gql.tada infers types from string
-// literals, and this codebase does not use fragment masking anywhere else.
+/*
+ * The selection set is repeated per operation: gql.tada infers types from string
+ * literals, and this codebase does not use fragment masking anywhere else.
+ */
 const getCustomerTypesQuery = graphql(`
   query GetCustomerTypes($first: Int!, $after: String) {
     customerTypes(first: $first, after: $after) {
@@ -120,6 +123,7 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
       }
 
       const page = result.data?.customerTypes;
+
       customerTypes.push(...(page?.edges.map((edge) => edge.node) ?? []));
 
       if (!page?.pageInfo?.hasNextPage) break;
@@ -135,20 +139,20 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to create customer type ${input.name}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.customerTypeCreate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to create customer type ${input.name}`,
-        result.data.customerTypeCreate.errors
+        result.data.customerTypeCreate.errors,
       );
     }
 
     if (!result.data?.customerTypeCreate?.customerType) {
       throw new GraphQLError(
-        `Failed to create customer type ${input.name}: No customer type returned`
+        `Failed to create customer type ${input.name}: No customer type returned`,
       );
     }
 
@@ -165,20 +169,20 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to update customer type ${input.name || id}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.customerTypeUpdate?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to update customer type ${input.name || id}`,
-        result.data.customerTypeUpdate.errors
+        result.data.customerTypeUpdate.errors,
       );
     }
 
     if (!result.data?.customerTypeUpdate?.customerType) {
       throw new GraphQLError(
-        `Failed to update customer type ${input.name || id}: No customer type returned`
+        `Failed to update customer type ${input.name || id}: No customer type returned`,
       );
     }
 
@@ -198,21 +202,22 @@ export class CustomerTypeRepository implements CustomerTypeOperations {
     if (result.error) {
       throw GraphQLError.fromCombinedError(
         `Failed to assign attributes to customer type ${customerTypeId}`,
-        result.error
+        result.error,
       );
     }
 
     if (result.data?.customerTypeAssignAttributes?.errors?.length) {
       throw GraphQLError.fromDataErrors(
         `Failed to assign attributes to customer type ${customerTypeId}`,
-        result.data.customerTypeAssignAttributes.errors
+        result.data.customerTypeAssignAttributes.errors,
       );
     }
 
     const customerType = result.data?.customerTypeAssignAttributes?.customerType;
+
     if (!customerType) {
       throw new GraphQLError(
-        `Failed to assign attributes to customer type ${customerTypeId}: No customer type returned`
+        `Failed to assign attributes to customer type ${customerTypeId}: No customer type returned`,
       );
     }
 

@@ -12,6 +12,7 @@ const MAX_RETRY_AFTER_MS = 300_000;
 function clampRetryAfter(ms: number): number {
   if (ms < 0) return 0;
   if (ms > MAX_RETRY_AFTER_MS) return MAX_RETRY_AFTER_MS;
+
   return ms;
 }
 
@@ -35,6 +36,7 @@ export function isObject(value: unknown): value is Record<string, unknown> {
 export function hasExtensionCode(obj: unknown, code: string): boolean {
   if (!isObject(obj)) return false;
   if (!("extensions" in obj) || !isObject(obj.extensions)) return false;
+
   return obj.extensions.code === code;
 }
 
@@ -49,6 +51,7 @@ const NETWORK_ERROR_PATTERNS = [
 
 export function isNetworkErrorMessage(message: string): boolean {
   const lowerMessage = message.toLowerCase();
+
   return NETWORK_ERROR_PATTERNS.some((pattern) => lowerMessage.includes(pattern));
 }
 
@@ -56,8 +59,10 @@ export function hasResponseWithStatus(error: unknown): error is ErrorWithRespons
   if (!isObject(error)) return false;
   if (!("response" in error)) return false;
   const response = error.response;
+
   if (!isObject(response)) return false;
   if (!("status" in response)) return false;
+
   return typeof response.status === "number";
 }
 
@@ -69,6 +74,7 @@ export function hasGraphQLRateLimitError(error: unknown): error is ErrorWithGrap
   if (!isObject(error)) return false;
   if (!("graphQLErrors" in error)) return false;
   const graphQLErrors = error.graphQLErrors;
+
   if (!Array.isArray(graphQLErrors)) return false;
 
   return graphQLErrors.some((e: unknown) => {
@@ -76,6 +82,7 @@ export function hasGraphQLRateLimitError(error: unknown): error is ErrorWithGrap
     const message = "message" in e && typeof e.message === "string" ? e.message : "";
     const hasRateLimitMessage = message.toLowerCase().includes("too many requests");
     const hasRateLimitCode = hasExtensionCode(e, "TOO_MANY_REQUESTS");
+
     return hasRateLimitMessage || hasRateLimitCode;
   });
 }
@@ -84,14 +91,17 @@ export function parseRetryAfter(header: string | null | undefined): number | nul
   if (!header) return null;
 
   const trimmed = header.trim();
+
   if (!trimmed) return null;
 
   const numericSeconds = Number(trimmed);
+
   if (Number.isFinite(numericSeconds)) {
     return clampRetryAfter(Math.round(numericSeconds * 1000));
   }
 
   const dateMs = Date.parse(trimmed);
+
   if (Number.isNaN(dateMs)) {
     return null;
   }
@@ -102,8 +112,10 @@ export function parseRetryAfter(header: string | null | undefined): number | nul
 export function extractRetryAfterMs(error: unknown): number | null {
   if (!hasResponseWithStatus(error)) return null;
   const headers = error.response.headers;
+
   if (!headers || typeof headers.get !== "function") return null;
   const retryAfterHeader = headers.get("Retry-After") || headers.get("retry-after");
+
   return parseRetryAfter(retryAfterHeader);
 }
 
@@ -120,6 +132,7 @@ export function isRateLimitError(error: unknown): boolean {
   // Fallback to message matching (less reliable, avoid matching bare "429")
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
+
     return (
       message.includes("rate limit") ||
       message.includes("too many requests") ||

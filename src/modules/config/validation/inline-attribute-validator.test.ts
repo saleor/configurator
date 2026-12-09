@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import type { SaleorConfig } from "../schema/schema";
 import {
   extractInlineAttributeNames,
@@ -41,7 +42,7 @@ describe("isInlineAttributeDefinition", () => {
   it("returns false when attribute key is also present", () => {
     // Object with both attribute and inputType is treated as reference (not inline)
     expect(
-      isInlineAttributeDefinition({ attribute: "Color", name: "Color", inputType: "DROPDOWN" })
+      isInlineAttributeDefinition({ attribute: "Color", name: "Color", inputType: "DROPDOWN" }),
     ).toBe(false);
   });
 
@@ -57,11 +58,13 @@ describe("extractInlineAttributeNames", () => {
       { name: "Size", inputType: "DROPDOWN" },
       { name: "Weight", inputType: "NUMERIC" },
     ];
+
     expect(extractInlineAttributeNames(attrs)).toEqual(["Size", "Weight"]);
   });
 
   it("returns empty array when all are references", () => {
     const attrs = [{ attribute: "Color" }, { attribute: "Size" }];
+
     expect(extractInlineAttributeNames(attrs)).toEqual([]);
   });
 
@@ -97,6 +100,7 @@ describe("validateNoInlineDefinitions", () => {
     } as unknown as SaleorConfig;
 
     const errors = validateNoInlineDefinitions(config);
+
     expect(errors).toHaveLength(1);
     expect(errors[0].entityType).toBe("productTypes");
     expect(errors[0].entityName).toBe("Apparel");
@@ -114,6 +118,7 @@ describe("validateNoInlineDefinitions", () => {
     } as unknown as SaleorConfig;
 
     const errors = validateNoInlineDefinitions(config);
+
     expect(errors).toHaveLength(1);
     expect(errors[0].entityType).toBe("pageTypes");
   });
@@ -129,6 +134,7 @@ describe("validateNoInlineDefinitions", () => {
     } as unknown as SaleorConfig;
 
     const errors = validateNoInlineDefinitions(config);
+
     expect(errors).toHaveLength(1);
     expect(errors[0].entityType).toBe("modelTypes");
   });

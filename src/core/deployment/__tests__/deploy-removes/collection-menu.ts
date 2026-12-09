@@ -50,6 +50,7 @@ class FakeCollection {
     updateChannelListings: async (_id, input) => {
       const removed = (input.removeChannels ?? []) as string[];
       const added = (input.addChannels ?? []).map((listing) => listing.channelId as string);
+
       this.channels = [
         ...new Set([...this.channels.filter((id) => !removed.includes(id)), ...added]),
       ];
@@ -76,7 +77,9 @@ async function deployCollection(change: (collection: CollectionInput) => Collect
       { channelSlug: "uk", isPublished: true },
     ],
   };
+
   await service.bootstrapCollections([change(config)]);
+
   return collection;
 }
 
@@ -104,7 +107,9 @@ class FakeMenu {
     updateMenu: async () => this.read(),
     createMenuItem: async (input) => {
       const item = { id: `item-${this.nextId++}`, name: input.name, url: input.url ?? "" };
+
       this.items.push(item);
+
       return item as unknown as MenuItem;
     },
     updateMenuItem: unexpected("updateMenuItem"),
@@ -130,7 +135,9 @@ async function deployMenu(change: (menu: MenuInput) => MenuInput) {
       { name: "Sale", url: "https://example.com/sale" },
     ],
   };
+
   await service.bootstrapMenus([change(config)]);
+
   return menu;
 }
 
@@ -140,6 +147,7 @@ export const collectionMenuScenarios = {
       ...config,
       products: ["tee", "cap"],
     }));
+
     return {
       droppedSurvived: collection.products.includes("hoodie"),
       controlLanded: collection.products.includes("cap"),
@@ -153,6 +161,7 @@ export const collectionMenuScenarios = {
         { channelSlug: "us", isPublished: true },
       ],
     }));
+
     return {
       droppedSurvived: collection.channels.includes("uk"),
       controlLanded: collection.channels.includes("us"),
@@ -167,6 +176,7 @@ export const collectionMenuScenarios = {
         { name: "About", url: "https://example.com/about" },
       ],
     }));
+
     return {
       droppedSurvived: menu.names().includes("Sale"),
       controlLanded: menu.names().includes("About"),

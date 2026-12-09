@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { ResolverAttribute } from "../attribute/attribute-cache";
 import { AttributeResolver } from "./attribute-resolver";
 import type { ProductOperations } from "./repository";
@@ -73,6 +74,7 @@ describe("AttributeResolver", () => {
       const result = await resolver.resolveAttributes({
         Technology: ["Solar", "Wind"],
       });
+
       expect(result).toEqual([
         {
           id: "attr-tech",
@@ -103,6 +105,7 @@ describe("AttributeResolver", () => {
       const result = await resolver.resolveAttributes({
         "Related Variant": "SKU-1",
       });
+
       expect(result).toEqual([{ id: "attr-ref-var", references: ["var-1"] }]);
     });
 
@@ -325,12 +328,14 @@ describe("AttributeResolver", () => {
     it("should handle empty attributes", async () => {
       const resolver = createResolverWithCache({});
       const result = await resolver.resolveAttributes({});
+
       expect(result).toEqual([]);
     });
 
     it("should handle undefined attributes", async () => {
       const resolver = createResolverWithCache({});
       const result = await resolver.resolveAttributes(undefined);
+
       expect(result).toEqual([]);
     });
 
@@ -338,7 +343,7 @@ describe("AttributeResolver", () => {
       const resolver = createResolverWithCache({});
 
       await expect(
-        resolver.resolveAttributes({ "nonexistent-attribute": "some value" })
+        resolver.resolveAttributes({ "nonexistent-attribute": "some value" }),
       ).rejects.toThrow(/not found in attribute cache/i);
     });
   });
@@ -348,7 +353,7 @@ describe("AttributeResolver", () => {
       const resolver = createResolverWithCache({});
 
       await expect(resolver.resolveAttributes({ "Missing Attr": "value" })).rejects.toThrow(
-        /not found in attribute cache/i
+        /not found in attribute cache/i,
       );
     });
 

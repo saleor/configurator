@@ -15,19 +15,19 @@ interface MatchedLists<D, C> {
 export function matchLists<T>(
   desired: readonly T[] | undefined,
   current: readonly T[],
-  key: (item: T) => string
+  key: (item: T) => string,
 ): MatchedLists<T, T>;
 export function matchLists<D, C>(
   desired: readonly D[] | undefined,
   current: readonly C[],
   desiredKey: (item: D) => string,
-  currentKey: (item: C) => string
+  currentKey: (item: C) => string,
 ): MatchedLists<D, C>;
 export function matchLists<D, C>(
   desired: readonly D[] | undefined,
   current: readonly C[],
   desiredKey: (item: D) => string,
-  currentKey: (item: C) => string = desiredKey as unknown as (item: C) => string
+  currentKey: (item: C) => string = desiredKey as unknown as (item: C) => string,
 ): MatchedLists<D, C> {
   if (desired === undefined) return { desired: [], removed: [] };
 
@@ -38,5 +38,6 @@ export function matchLists<D, C>(
     current: currentByKey.get(desiredKey(item)),
   }));
   const removed = current.filter((item) => !desiredKeys.has(currentKey(item)));
+
   return { desired: matched, removed };
 }

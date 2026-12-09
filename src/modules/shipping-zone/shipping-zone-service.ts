@@ -36,7 +36,7 @@ export class ShippingZoneService {
     private repository: ShippingZoneOperations,
     private warehouseRepository: WarehouseOperations,
     private channelRepository: ChannelOperations,
-    private metadataService: MetadataService
+    private metadataService: MetadataService,
   ) {}
 
   private async getExistingShippingZone(name: string): Promise<ShippingZone | undefined> {
@@ -77,13 +77,13 @@ export class ShippingZoneService {
         if (!listing.channel) {
           throw new ShippingMethodValidationError(
             "Channel is required for channel listing",
-            "channelListings.channel"
+            "channelListings.channel",
           );
         }
         if (listing.price === undefined || listing.price === null || listing.price < 0) {
           throw new ShippingMethodValidationError(
             "Valid price is required for channel listing",
-            "channelListings.price"
+            "channelListings.price",
           );
         }
       }
@@ -94,9 +94,11 @@ export class ShippingZoneService {
     if (!this.warehouseIdCache) {
       logger.debug("Building warehouse ID cache");
       const warehouses = await this.warehouseRepository.getWarehouses();
+
       this.warehouseIdCache = new Map(warehouses.map((w) => [w.slug, w.id]));
       logger.debug("Warehouse ID cache built", { size: this.warehouseIdCache.size });
     }
+
     return this.warehouseIdCache;
   }
 
@@ -110,12 +112,14 @@ export class ShippingZoneService {
 
     return slugs.map((slug) => {
       const id = warehouseMap.get(slug);
+
       if (!id) {
         throw new ShippingZoneValidationError(
           `Warehouse with slug '${slug}' not found`,
-          "warehouses"
+          "warehouses",
         );
       }
+
       return id;
     });
   }
@@ -132,6 +136,7 @@ export class ShippingZoneService {
       this.channelIdCache = new Map(channels.map((c) => [c.slug, c.id]));
       logger.debug("Channel ID cache built", { size: this.channelIdCache.size });
     }
+
     return this.channelIdCache;
   }
 
@@ -145,9 +150,11 @@ export class ShippingZoneService {
 
     return slugs.map((slug) => {
       const id = channelMap.get(slug);
+
       if (!id) {
         throw new ShippingZoneValidationError(`Channel with slug '${slug}' not found`, "channels");
       }
+
       return id;
     });
   }
@@ -172,17 +179,17 @@ export class ShippingZoneService {
 
   private async mapInputToUpdateInput(
     input: ShippingZoneInput,
-    currentZone?: ShippingZone
+    currentZone?: ShippingZone,
   ): Promise<ShippingZoneUpdateInput> {
     const warehouses = assignmentChanges(
       input.warehouses && (await this.resolveWarehouseSlugsToIds(input.warehouses)),
       currentZone?.warehouses?.map((w) => w.id) ?? [],
-      DEPLOY_REMOVES.shippingZone.warehouses
+      DEPLOY_REMOVES.shippingZone.warehouses,
     );
     const channels = assignmentChanges(
       input.channels && (await this.resolveChannelSlugsToIds(input.channels)),
       currentZone?.channels?.map((c) => c.id) ?? [],
-      DEPLOY_REMOVES.shippingZone.channels
+      DEPLOY_REMOVES.shippingZone.channels,
     );
 
     logger.debug("Warehouse/channel assignment changes", {
@@ -205,7 +212,7 @@ export class ShippingZoneService {
 
   private mapShippingMethodToCreateInput(
     method: ShippingMethodInput,
-    shippingZoneId: string
+    shippingZoneId: string,
   ): ShippingPriceInput {
     const baseInput = {
       name: method.name,
@@ -235,13 +242,14 @@ export class ShippingZoneService {
 
     const warehouseIds = await this.resolveWarehouseSlugsToIds(input.warehouses);
     const channelIds = await this.resolveChannelSlugsToIds(input.channels);
+
     await this.assignWarehousesToChannels(warehouseIds, channelIds);
   }
 
   /** Saleor links a warehouse to a zone only when they share a channel. */
   private async assignWarehousesToChannels(
     warehouseIds: readonly string[],
-    channelIds: readonly string[]
+    channelIds: readonly string[],
   ): Promise<void> {
     for (const chId of channelIds) {
       try {
@@ -278,6 +286,7 @@ export class ShippingZoneService {
 
       const createInput = await this.mapInputToCreateInput(input);
       const shippingZone = await this.repository.createShippingZone(createInput);
+
       await this.metadataService.syncMetadata(shippingZone.id, input.metadata);
 
       // Create shipping methods if provided
@@ -289,6 +298,7 @@ export class ShippingZoneService {
         id: shippingZone.id,
         name: shippingZone.name,
       });
+
       return shippingZone;
     } catch (error) {
       // Re-throw validation errors without wrapping
@@ -310,7 +320,7 @@ export class ShippingZoneService {
       throw new ShippingZoneOperationError(
         "create",
         input.name,
-        error instanceof Error ? error.message : "Unknown error"
+        error instanceof Error ? error.message : "Unknown error",
       );
     }
   }
@@ -325,10 +335,11 @@ export class ShippingZoneService {
       const currentZone = await this.repository.getShippingZone(id);
       const updateInput = await this.mapInputToUpdateInput(input, currentZone ?? undefined);
       const shippingZone = await this.repository.updateShippingZone(id, updateInput);
+
       await this.metadataService.syncMetadata(
         shippingZone.id,
         input.metadata,
-        shippingZone.metadata
+        shippingZone.metadata,
       );
 
       // Update shipping methods if provided
@@ -336,7 +347,7 @@ export class ShippingZoneService {
         await this.syncShippingMethods(
           shippingZone.id,
           input.shippingMethods,
-          shippingZone.shippingMethods ?? []
+          shippingZone.shippingMethods ?? [],
         );
       }
 
@@ -344,6 +355,7 @@ export class ShippingZoneService {
         id: shippingZone.id,
         name: shippingZone.name,
       });
+
       return shippingZone;
     } catch (error) {
       // Re-throw validation errors without wrapping (consistent with createShippingZone)
@@ -366,7 +378,7 @@ export class ShippingZoneService {
       throw new ShippingZoneOperationError(
         "update",
         input.name,
-        error instanceof Error ? error.message : "Unknown error"
+        error instanceof Error ? error.message : "Unknown error",
       );
     }
   }
@@ -382,6 +394,7 @@ export class ShippingZoneService {
         id: existingZone.id,
         name: input.name,
       });
+
       return this.updateShippingZone(existingZone.id, input);
     }
 
@@ -393,14 +406,14 @@ export class ShippingZoneService {
    */
   private async applyShippingMethodChannelListings(
     methodId: string,
-    channelListings: ShippingMethodInput["channelListings"]
+    channelListings: ShippingMethodInput["channelListings"],
   ): Promise<void> {
     if (!channelListings || !Array.isArray(channelListings) || channelListings.length === 0) {
       return;
     }
 
     const channelIds = await this.resolveChannelSlugsToIds(
-      channelListings.map((listing) => listing.channel)
+      channelListings.map((listing) => listing.channel),
     );
     const channelListingInput = {
       addChannels: channelListings.map((listing, index) => ({
@@ -416,16 +429,18 @@ export class ShippingZoneService {
             : undefined,
       })),
     };
+
     await this.repository.updateShippingMethodChannelListing(methodId, channelListingInput);
   }
 
   private async createShippingMethods(
     shippingZoneId: string,
-    methods: ShippingMethodInput[]
+    methods: ShippingMethodInput[],
   ): Promise<void> {
     for (const method of methods) {
       const createInput = this.mapShippingMethodToCreateInput(method, shippingZoneId);
       const createdMethod = await this.repository.createShippingMethod(createInput);
+
       await this.metadataService.syncMetadata(createdMethod.id, method.metadata);
       await this.applyShippingMethodChannelListings(createdMethod.id, method.channelListings);
       await this.delayAfterChannelListingUpdate(method.channelListings);
@@ -433,7 +448,7 @@ export class ShippingZoneService {
   }
 
   private async delayAfterChannelListingUpdate(
-    channelListings: ShippingMethodInput["channelListings"]
+    channelListings: ShippingMethodInput["channelListings"],
   ): Promise<void> {
     if (channelListings && Array.isArray(channelListings) && channelListings.length > 0) {
       await delay(DelayConfig.SHIPPING_CHANNEL_LISTING_DELAY_MS);
@@ -443,7 +458,7 @@ export class ShippingZoneService {
   protected async syncShippingMethods(
     shippingZoneId: string,
     desiredMethods: ShippingMethodInput[],
-    currentMethods: ShippingMethod[]
+    currentMethods: ShippingMethod[],
   ): Promise<void> {
     // Ensure currentMethods is an array and filter out any invalid methods
     const validCurrentMethods = Array.isArray(currentMethods)
@@ -457,7 +472,7 @@ export class ShippingZoneService {
       validDesiredMethods,
       validCurrentMethods,
       (method) => method.name,
-      (method) => method.name
+      (method) => method.name,
     );
 
     if (DEPLOY_REMOVES.shippingZone.shippingMethods) {
@@ -481,6 +496,7 @@ export class ShippingZoneService {
           name: desiredMethod.name,
         });
         const updateInput = this.mapShippingMethodToCreateInput(desiredMethod, shippingZoneId);
+
         await this.repository.updateShippingMethod(currentMethod.id, updateInput);
         methodId = currentMethod.id;
       } else {
@@ -488,13 +504,14 @@ export class ShippingZoneService {
         logger.debug("Creating shipping method", { name: desiredMethod.name });
         const createInput = this.mapShippingMethodToCreateInput(desiredMethod, shippingZoneId);
         const createdMethod = await this.repository.createShippingMethod(createInput);
+
         methodId = createdMethod.id;
       }
 
       await this.metadataService.syncMetadata(
         methodId,
         desiredMethod.metadata,
-        currentMethod?.metadata
+        currentMethod?.metadata,
       );
 
       await this.applyShippingMethodChannelListings(methodId, desiredMethod.channelListings);
@@ -511,6 +528,7 @@ export class ShippingZoneService {
    */
   async syncWarehouseShippingZones(warehouses: readonly WarehouseInput[]): Promise<void> {
     const listed = warehouses.filter((warehouse) => warehouse.shippingZones !== undefined);
+
     if (listed.length === 0) return;
 
     const [existingWarehouses, zones] = await Promise.all([
@@ -521,18 +539,22 @@ export class ShippingZoneService {
     const changesByZone = new Map<string, { add: string[]; remove: string[] }>();
     const changesFor = (zoneId: string) => {
       const changes = changesByZone.get(zoneId) ?? { add: [], remove: [] };
+
       changesByZone.set(zoneId, changes);
+
       return changes;
     };
     const failures: string[] = [];
 
     for (const input of listed) {
       const warehouse = existingWarehouses.find((existing) => existing.slug === input.slug);
+
       if (!warehouse) {
         failures.push(`${input.slug}: warehouse not found`);
         continue;
       }
       const missing = (input.shippingZones ?? []).filter((name) => !zoneByName.has(name));
+
       if (missing.length > 0) {
         failures.push(`${input.slug}: shipping zone(s) not found: ${missing.join(", ")}`);
         continue;
@@ -541,6 +563,7 @@ export class ShippingZoneService {
         .filter((zone) => input.shippingZones?.includes(zone.name))
         .map((zone) => zone.id);
       const current = warehouse.shippingZones?.edges.map((edge) => edge.node.id) ?? [];
+
       for (const zoneId of desired.filter((id) => !current.includes(id))) {
         changesFor(zoneId).add.push(warehouse.id);
       }
@@ -551,6 +574,7 @@ export class ShippingZoneService {
 
     for (const [zoneId, { add, remove }] of changesByZone) {
       const zone = zones.find((candidate) => candidate.id === zoneId);
+
       try {
         if (add.length > 0) {
           await this.assignWarehousesToChannels(add, zone?.channels?.map((c) => c.id) ?? []);
@@ -560,7 +584,7 @@ export class ShippingZoneService {
           object.filterUndefinedValues({
             addWarehouses: add.length > 0 ? add : undefined,
             removeWarehouses: remove.length > 0 ? remove : undefined,
-          })
+          }),
         );
       } catch (error) {
         if (isTransientError(error)) throw error;
@@ -572,7 +596,7 @@ export class ShippingZoneService {
       throw new ShippingZoneOperationError(
         "link warehouses to",
         "shipping zones",
-        failures.join("; ")
+        failures.join("; "),
       );
     }
   }
@@ -593,7 +617,7 @@ export class ShippingZoneService {
 
     if (duplicateNames.size > 0) {
       throw new ShippingZoneValidationError(
-        `Duplicate shipping zone names found: ${Array.from(duplicateNames).join(", ")}`
+        `Duplicate shipping zone names found: ${Array.from(duplicateNames).join(", ")}`,
       );
     }
 
@@ -608,17 +632,18 @@ export class ShippingZoneService {
       {
         sequential: useSequential,
         delayMs: useSequential ? DelayConfig.DEFAULT_CHUNK_DELAY_MS : 0,
-      }
+      },
     );
 
     if (useSequential) {
       logger.info(
-        `Processed ${inputs.length} shipping zones sequentially with fixed ${DelayConfig.DEFAULT_CHUNK_DELAY_MS}ms delay`
+        `Processed ${inputs.length} shipping zones sequentially with fixed ${DelayConfig.DEFAULT_CHUNK_DELAY_MS}ms delay`,
       );
     }
 
     if (results.failures.length > 0) {
       const errorMessage = `Failed to bootstrap ${results.failures.length} of ${inputs.length} shipping zones`;
+
       logger.error(errorMessage, {
         failures: results.failures.map((f) => ({
           zone: f.item.name,
@@ -628,13 +653,14 @@ export class ShippingZoneService {
       throw new ShippingZoneOperationError(
         "bootstrap",
         "shipping zones",
-        results.failures.map((f) => `${f.item.name}: ${f.error.message}`).join("; ")
+        results.failures.map((f) => `${f.item.name}: ${f.error.message}`).join("; "),
       );
     }
 
     logger.debug("Successfully bootstrapped all shipping zones", {
       count: results.successes.length,
     });
+
     return results.successes.map((s) => s.result);
   }
 }
@@ -643,9 +669,10 @@ export class ShippingZoneService {
 function assignmentChanges(
   desired: readonly string[] | undefined,
   current: readonly string[],
-  deployRemoves: boolean
+  deployRemoves: boolean,
 ): { add: string[]; remove: string[] } {
   const lists = matchLists(desired, current, (id) => id);
+
   return {
     add: lists.desired.filter((id) => id.current === undefined).map((id) => id.desired),
     remove: deployRemoves ? [...lists.removed] : [],

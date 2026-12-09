@@ -5,9 +5,11 @@
  * used during deployment to enable fast reference resolution.
  */
 
-// ============================================================================
-// CACHED ATTRIBUTE TYPE
-// ============================================================================
+/*
+ * ============================================================================
+ * CACHED ATTRIBUTE TYPE
+ * ============================================================================
+ */
 
 /**
  * Minimal attribute metadata needed for reference resolution
@@ -26,9 +28,11 @@ export interface CachedAttribute {
   readonly inputType: string;
 }
 
-// ============================================================================
-// ATTRIBUTE CACHE INTERFACE
-// ============================================================================
+/*
+ * ============================================================================
+ * ATTRIBUTE CACHE INTERFACE
+ * ============================================================================
+ */
 
 /**
  * In-memory cache for attribute metadata during deployment.
@@ -44,9 +48,11 @@ export interface CachedAttribute {
  * - Provides clear error messages for wrong-type references
  */
 export interface IAttributeCache {
-  // =========================================================================
-  // POPULATION METHODS (called by attributesStage)
-  // =========================================================================
+  /*
+   * =========================================================================
+   * POPULATION METHODS (called by attributesStage)
+   * =========================================================================
+   */
 
   /**
    * Add product attributes to cache after creation/update.
@@ -60,9 +66,11 @@ export interface IAttributeCache {
    */
   populateContentAttributes(attrs: readonly CachedAttribute[]): void;
 
-  // =========================================================================
-  // LOOKUP METHODS (called by productTypesStage, modelTypesStage)
-  // =========================================================================
+  /*
+   * =========================================================================
+   * LOOKUP METHODS (called by productTypesStage, modelTypesStage)
+   * =========================================================================
+   */
 
   /**
    * Get a product attribute by name.
@@ -86,9 +94,11 @@ export interface IAttributeCache {
    */
   hasContentAttribute(name: string): boolean;
 
-  // =========================================================================
-  // VALIDATION HELPERS
-  // =========================================================================
+  /*
+   * =========================================================================
+   * VALIDATION HELPERS
+   * =========================================================================
+   */
 
   /**
    * Check if an attribute exists in the wrong section.
@@ -107,12 +117,14 @@ export interface IAttributeCache {
    */
   findAttributeInWrongSection(
     name: string,
-    expectedSection: "product" | "content"
+    expectedSection: "product" | "content",
   ): WrongSectionResult;
 
-  // =========================================================================
-  // DEBUG / STATS
-  // =========================================================================
+  /*
+   * =========================================================================
+   * DEBUG / STATS
+   * =========================================================================
+   */
 
   /**
    * Get count of cached attributes by section.
@@ -127,9 +139,11 @@ export interface IAttributeCache {
   clear(): void;
 }
 
-// ============================================================================
-// SUPPORTING TYPES
-// ============================================================================
+/*
+ * ============================================================================
+ * SUPPORTING TYPES
+ * ============================================================================
+ */
 
 export interface WrongSectionResult {
   /** Whether the attribute was found in any section */
@@ -153,9 +167,11 @@ export interface CacheStats {
   totalCount: number;
 }
 
-// ============================================================================
-// IMPLEMENTATION EXAMPLE
-// ============================================================================
+/*
+ * ============================================================================
+ * IMPLEMENTATION EXAMPLE
+ * ============================================================================
+ */
 
 /**
  * Reference implementation of AttributeCache.
@@ -195,14 +211,16 @@ export class AttributeCache implements IAttributeCache {
 
   findAttributeInWrongSection(
     name: string,
-    expectedSection: "product" | "content"
+    expectedSection: "product" | "content",
   ): WrongSectionResult {
     if (expectedSection === "product") {
       const attr = this.contentAttributes.get(name);
+
       return attr ? { found: true, actualSection: "content", attribute: attr } : { found: false };
     }
 
     const attr = this.productAttributes.get(name);
+
     return attr ? { found: true, actualSection: "product", attribute: attr } : { found: false };
   }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { WarehouseInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
 import type { WarehouseOperations } from "./repository";
@@ -33,7 +34,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {
@@ -57,11 +58,13 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     // Verify create was called without isPrivate/clickAndCollectOption
     const createCall = vi.mocked(mockRepository.createWarehouse).mock.calls[0][0];
+
     expect(createCall).not.toHaveProperty("isPrivate");
     expect(createCall).not.toHaveProperty("clickAndCollectOption");
 
     // Verify update was called with these fields
     const updateCall = vi.mocked(mockRepository.updateWarehouse).mock.calls[0][1];
+
     expect(updateCall.isPrivate).toBe(true);
     expect(updateCall.clickAndCollectOption).toBe("LOCAL");
   });
@@ -79,8 +82,8 @@ describe("WarehouseService - Two-Step Creation", () => {
         .fn()
         .mockRejectedValue(
           new Error(
-            "[clickAndCollectOption] Local warehouse can be toggled only for non-private warehouse stocks"
-          )
+            "[clickAndCollectOption] Local warehouse can be toggled only for non-private warehouse stocks",
+          ),
         ),
       assignShippingZones: vi.fn(),
       unassignShippingZones: vi.fn(),
@@ -88,7 +91,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {
@@ -105,7 +108,7 @@ describe("WarehouseService - Two-Step Creation", () => {
     };
 
     await expect(service.createWarehouse(input)).rejects.toThrow(
-      "Local warehouse can be toggled only for non-private warehouse stocks"
+      "Local warehouse can be toggled only for non-private warehouse stocks",
     );
   });
 
@@ -131,7 +134,7 @@ describe("WarehouseService - Two-Step Creation", () => {
 
     const service = new WarehouseService(
       mockRepository,
-      new MetadataService({ updateMetadata: vi.fn() })
+      new MetadataService({ updateMetadata: vi.fn() }),
     );
 
     const input: WarehouseInput = {

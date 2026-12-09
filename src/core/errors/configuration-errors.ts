@@ -7,7 +7,7 @@ export class ConfigurationValidationError extends BaseError {
   constructor(
     message: string,
     public readonly filePath: string,
-    public readonly validationErrors: { path: string; message: string }[]
+    public readonly validationErrors: { path: string; message: string }[],
   ) {
     super(message, "CONFIG_VALIDATION_ERROR");
   }

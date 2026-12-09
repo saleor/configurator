@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
 
 const editorJs = (blocks: unknown[]) => JSON.stringify({ time: 1, blocks, version: "2.24.3" });
@@ -13,7 +14,7 @@ describe("normalizeDescription", () => {
         { type: "table", data: { content: [["Size", "M"]] } },
         { type: "quote", data: { text: "Great", caption: "A customer" } },
         { type: "code", data: { code: "npm i" } },
-      ])
+      ]),
     );
 
     expect(result?.text).toBe("Specs Fast Light Nested Deep Size M Great A customer npm i");
@@ -39,8 +40,8 @@ describe("descriptionsEqual", () => {
     expect(
       descriptionsEqual(
         "Hello world!",
-        editorJs([{ type: "paragraph", data: { text: "Hello world!" } }])
-      )
+        editorJs([{ type: "paragraph", data: { text: "Hello world!" } }]),
+      ),
     ).toBe(true);
   });
 

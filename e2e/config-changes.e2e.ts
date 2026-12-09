@@ -1,5 +1,7 @@
 import path from "node:path";
+
 import { beforeAll, describe, expect, inject, it } from "vitest";
+
 import { type DeployResult, type Envelope, type PlanResult, saleorCli } from "./lib/cli";
 import {
   readConfig,
@@ -24,7 +26,7 @@ const readCategory = async (slug: string) =>
   (
     await readSaleor<{ category: CategoryRead }>(
       "query($slug: String!) { category(slug: $slug) { name parent { slug } metadata { key value } } }",
-      { slug }
+      { slug },
     )
   ).category;
 
@@ -33,16 +35,19 @@ function deployCategoryEdit(
   dir: string,
   seedPath: string,
   name: string,
-  edit: (category: Category) => void
+  edit: (category: Category) => void,
 ) {
   const config = readConfig(seedPath);
   const category = (config.categories as Category[]).find(
-    (c) => c.slug === seedSlice(PREFIX).categories[0].slug
+    (c) => c.slug === seedSlice(PREFIX).categories[0].slug,
   );
+
   if (!category) throw new Error("The seeded category is missing from the config");
   edit(category);
   const editedPath = path.join(dir, `${name}.yml`);
+
   writeConfig(editedPath, config);
+
   return saleorCli(inject("saleor"), dir).deploy(editedPath);
 }
 
@@ -86,8 +91,9 @@ describe("changing a deployed config", () => {
 
     it("is never dropped silently", () => {
       const warned = deploy.logs.some(
-        (log) => log.level === "warn" && log.message.includes("erpCode")
+        (log) => log.level === "warn" && log.message.includes("erpCode"),
       );
+
       expect(warned || deploy.exitCode !== 0).toBe(true);
     });
   });
@@ -119,8 +125,10 @@ describe("changing a category tree", () => {
     for (const category of categories) {
       if (category.slug === slug) return category;
       const nested = find(category.subcategories ?? [], slug);
+
       if (nested) return nested;
     }
+
     return undefined;
   };
 
@@ -130,14 +138,18 @@ describe("changing a category tree", () => {
   /** Writes the store's own config plus the edited tree, then previews and deploys it. */
   function previewAndDeploy(name: string, edit: (categories: Category[]) => void) {
     const categories = tree();
+
     edit(categories);
     const config = readConfig(basePath);
+
     config.categories = [...((config.categories as Category[]) ?? []), ...categories];
     const configPath = path.join(dir, `${name}.yml`);
+
     writeConfig(configPath, config);
     const cli = saleorCli(inject("saleor"), dir);
     const plan = cli.plan(configPath);
     const deploy = cli.deploy(configPath);
+
     return { plan, deploy, redeploy: () => cli.deploy(configPath) };
   }
 
@@ -149,10 +161,12 @@ describe("changing a category tree", () => {
     basePath = path.join(dir, "base.yml");
     const cli = saleorCli(inject("saleor"), dir);
     const introspect = cli.introspect(basePath);
+
     if (introspect.exitCode !== 0) {
       throw new Error(`Introspecting the store failed: ${JSON.stringify(introspect)}`);
     }
     const { deploy } = previewAndDeploy("seed-tree", () => {});
+
     if (deploy.exitCode !== 0) {
       throw new Error(`Seeding the category tree failed: ${JSON.stringify(deploy)}`);
     }
@@ -165,6 +179,7 @@ describe("changing a category tree", () => {
       run = previewAndDeploy("metadata", (categories) => {
         for (const slug of [slugs.root, slugs.mid, slugs.leaf]) {
           const category = find(categories, slug);
+
           if (category) category.metadata = { erpid: slug };
         }
       });
@@ -194,6 +209,7 @@ describe("changing a category tree", () => {
     beforeAll(() => {
       run = previewAndDeploy("rename-leaf", (categories) => {
         const leaf = find(categories, slugs.leaf);
+
         if (leaf) leaf.name = renamed;
       });
     });
@@ -214,6 +230,7 @@ describe("changing a category tree", () => {
       run = previewAndDeploy("move-leaf", (categories) => {
         const mid = find(categories, slugs.mid);
         const other = find(categories, slugs.other);
+
         if (!mid || !other) throw new Error("The tree is missing a category");
         other.subcategories = mid.subcategories;
         mid.subcategories = [];
@@ -235,6 +252,7 @@ describe("changing a category tree", () => {
     beforeAll(() => {
       run = previewAndDeploy("drop-leaf", (categories) => {
         const mid = find(categories, slugs.mid);
+
         if (mid) mid.subcategories = [];
       });
     });

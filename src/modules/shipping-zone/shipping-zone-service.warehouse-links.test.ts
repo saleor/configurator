@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import type { ChannelOperations } from "../channel/repository";
 import type { WarehouseInput } from "../config/schema/schema";
 import { MetadataService } from "../metadata/metadata-service";
@@ -21,7 +22,7 @@ function setup(currentZones: Record<string, string[]>) {
         id: `id-${slug}`,
         slug,
         shippingZones: { edges: zoneIds.map((id) => ({ node: { id, name: id } })) },
-      }))
+      })),
     ),
     getWarehouse: vi.fn(),
     createWarehouse: vi.fn(),
@@ -41,8 +42,9 @@ function setup(currentZones: Record<string, string[]>) {
     shippingZones,
     warehouses,
     channels,
-    new MetadataService({ updateMetadata: vi.fn() })
+    new MetadataService({ updateMetadata: vi.fn() }),
   );
+
   return { service, shippingZones, channels };
 }
 
@@ -97,7 +99,7 @@ describe("ShippingZoneService.syncWarehouseShippingZones", () => {
     const { service } = setup({ downtown: [] });
 
     await expect(
-      service.syncWarehouseShippingZones([warehouseInput("downtown", ["Nowhere"])])
+      service.syncWarehouseShippingZones([warehouseInput("downtown", ["Nowhere"])]),
     ).rejects.toThrow(/Nowhere/);
   });
 });

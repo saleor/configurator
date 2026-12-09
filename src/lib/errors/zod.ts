@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import { BaseError, errorFormatHelpers } from "./shared";
 
 export class ZodValidationError extends BaseError {
@@ -10,13 +11,15 @@ export class ZodValidationError extends BaseError {
     const formattedErrors = error.issues.map((issue) => {
       const path = issue.path.length > 0 ? issue.path.join(".") : "root";
       const errorMessage = formatZodIssue(issue);
+
       return path === "root" ? errorMessage : `${path}: ${errorMessage}`;
     });
 
     const fullMessage = errorFormatHelpers.formatGenericErrorMessage(
       message,
-      formattedErrors.join("; ")
+      formattedErrors.join("; "),
     );
+
     return new ZodValidationError(fullMessage);
   }
 }
@@ -36,29 +39,36 @@ function formatZodIssue(issue: z.ZodIssue): string {
   }
   if (message.includes("Too small") && message.includes("string")) {
     const match = message.match(/>=(\d+)/);
+
     if (match) {
       const min = parseInt(match[1]);
+
       return `Must be at least ${min} character${min === 1 ? "" : "s"} long`;
     }
   }
   if (message.includes("Too small") && message.includes("number")) {
     const match = message.match(/>=(\d+)/);
+
     if (match) {
       return `Must be at least ${match[1]}`;
     }
   }
   if (message.includes("Too small") && message.includes("array")) {
     const match = message.match(/>=(\d+)/);
+
     if (match) {
       const min = parseInt(match[1]);
+
       return `Must contain at least ${min} item${min === 1 ? "" : "s"}`;
     }
   }
   if (message.includes("Invalid option")) {
     const match = message.match(/expected one of (.+)/);
+
     if (match) {
       // Clean up the quoted options format: "admin"|"user"|"guest" -> admin, user, guest
       const options = match[1].replace(/"/g, "").replace(/\|/g, ", ");
+
       return `Must be one of: ${options}`;
     }
   }
@@ -68,6 +78,7 @@ function formatZodIssue(issue: z.ZodIssue): string {
     !message.includes("received")
   ) {
     const match = message.match(/expected (.+)/);
+
     if (match) {
       return `Must be exactly ${match[1]}`;
     }
@@ -78,6 +89,7 @@ function formatZodIssue(issue: z.ZodIssue): string {
     message.includes("received")
   ) {
     const typeMatch = message.match(/expected (.+?), received (.+)/);
+
     if (typeMatch) {
       return `Expected ${typeMatch[1]}, but received ${typeMatch[2]}`;
     }
