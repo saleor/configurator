@@ -12,7 +12,7 @@ const shared: UserConfig = {
   outDir: "dist",
   platform: "node",
   shims: true,
-  target: "node22.18",
+  target: "node20",
 };
 
 export default defineConfig([
