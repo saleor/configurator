@@ -1,5 +1,16 @@
 # saleor-configurator
 
+## 3.23.7
+
+### Patch Changes
+
+- b360343: The GitHub Action sets up Node.js 24 by default instead of 20. Set its `node-version` input to use another version. Configurator still supports Node.js 20 and later.
+- 7547ede: `deploy` now warns about what it removes from Saleor. The preview and `deploy --plan` list each removal, such as a shipping method, a menu item, a collection's product or a product's media missing from your config, and confirming a deploy that removes something defaults to no. The old warning about removing attribute values is gone: deploy never removed them. Product media differences now show per image instead of as two whole lists.
+- 00085fb: Lists your config leaves out are now left alone. `deploy` no longer removes every warehouse and channel from a shipping zone defined without `warehouses` or `channels`, and `diff` and `deploy --plan` no longer report removals for a zone's shipping methods, a warehouse's shipping zones, a collection's products, a menu's items or a product's media when the config omits that list. To remove everything, list it as empty (`[]`).
+- 5332335: `recipe apply` now deploys every section of a recipe. It used to skip warehouses and shipping zones, so `click-and-collect`, `custom-shipping` and `multi-region` reported success without creating them. It now runs the same stages as `deploy`, prints the stage results, and exits with code 5 when some of them fail. The preview counts only changes it will apply, and entities that exist only in Saleor no longer count as changes.
+- 0cc256f: The New York warehouses in the `click-and-collect` and `multi-region` recipes now include their state (`countryArea: NY`), which Saleor requires for US addresses.
+- f15a0b5: `deploy` now links warehouses to the shipping zones listed in their `shippingZones`. Only links listed under a zone's `warehouses` used to be deployed, so links written under the warehouse alone, as in the `click-and-collect` recipe, never reached Saleor and `diff` kept reporting them. A link listed on either side now counts, and `diff` compares the combined list on both sides.
+
 ## 3.23.6
 
 ### Patch Changes
