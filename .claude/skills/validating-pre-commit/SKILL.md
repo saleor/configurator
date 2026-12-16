@@ -126,7 +126,7 @@ The project has Husky pre-push hooks (`.husky/pre-push`) that auto-generate sche
 ## References
 
 - `scripts/validate-all.sh` - One-command validation script
-- `.claude/CLAUDE.md` - E2E round trip
+- `AGENTS.md` - E2E round trip
 - `.oxlintrc.json` and `prettier.config.js` - Linting and formatting configuration
 
 ## Related Skills
