@@ -45,12 +45,20 @@ export interface DiffSummary {
   readonly results: readonly DiffResult[];
 }
 
+/** One entity of a stage that reports per entity, e.g. a product and what Saleor rejected. */
+export interface EntityResult {
+  readonly name: string;
+  readonly success: boolean;
+  readonly error?: string;
+}
+
 export interface StageResult {
   readonly name: string;
   readonly status: string;
   readonly duration?: number;
   readonly successCount: number;
   readonly error?: string;
+  readonly entities?: readonly EntityResult[];
 }
 
 export interface DeploymentResult {

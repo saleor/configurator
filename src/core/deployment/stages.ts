@@ -35,6 +35,7 @@ import type {
   SaleorConfig,
   TaxConfigurationInput,
 } from "../../modules/config/schema/schema";
+import { ProductBootstrapError } from "../../modules/product/errors";
 import type { EntityType } from "../diff/types";
 import { StageAggregateError } from "./errors";
 import type { DeploymentContext, DeploymentStage } from "./types";
@@ -1199,6 +1200,13 @@ const productsStage: DeploymentStage = {
     } catch (error) {
       if (isTransientError(error)) {
         throw error;
+      }
+      if (error instanceof ProductBootstrapError) {
+        throw new StageAggregateError(
+          "Managing products",
+          [...error.failures],
+          [...error.successes],
+        );
       }
       throw new Error(
         `Failed to manage products: ${error instanceof Error ? error.message : String(error)}`,

@@ -1175,6 +1175,8 @@ export class ProductRepository implements ProductOperations {
           mediaInputs: mediaInputs.map((m) => m.mediaUrl),
         });
 
+        const failures: string[] = [];
+
         // Create media sequentially to maintain order and avoid rate limiting
         for (const mediaInput of mediaInputs) {
           try {
@@ -1186,12 +1188,21 @@ export class ProductRepository implements ProductOperations {
             if (isTransientError(error)) {
               throw error;
             }
+            const message = error instanceof Error ? error.message : String(error);
+
             logger.error("Failed to create new media", {
               productId,
               mediaUrl: mediaInput.mediaUrl,
-              error: error instanceof Error ? error.message : String(error),
+              error: message,
             });
+            failures.push(`${mediaInput.mediaUrl ?? "upload"}: ${message}`);
           }
+        }
+
+        if (failures.length > 0) {
+          throw new Error(
+            `created ${createdMedia.length} of ${mediaInputs.length} media; ${failures.join("; ")}`,
+          );
         }
       }
 

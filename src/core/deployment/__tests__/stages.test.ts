@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { AttributeCache } from "../../../modules/attribute/attribute-cache";
+import { ProductBootstrapError } from "../../../modules/product/errors";
 import type { SaleorConfigurator } from "../../configurator";
 import { StageAggregateError } from "../errors";
 import {
@@ -529,6 +530,43 @@ describe("Deployment Stages", () => {
       const stats = context.attributeCache.getStats();
 
       expect(stats.contentAttributeCount).toBe(1);
+    });
+  });
+
+  describe("products stage", () => {
+    it("reports each failed product with what Saleor rejected", async () => {
+      const failure = {
+        entity: "Mug",
+        error: new Error("Created, but Saleor rejected part of it: media.0.mediaUrl: Failed"),
+      };
+      const context = createMockContext({
+        config: { products: [{ slug: "mug" }, { slug: "tee" }] } as DeploymentContext["config"],
+        summary: {
+          totalChanges: 2,
+          creates: 2,
+          updates: 0,
+          deletes: 0,
+          results: ["mug", "tee"].map((slug) => ({
+            entityType: "Products",
+            entityName: slug,
+            operation: "CREATE",
+          })),
+        },
+      });
+      const services = context.configurator.services as unknown as Record<string, unknown>;
+
+      services.product = {
+        setAttributeCache: vi.fn(),
+        bootstrapProductsBulk: vi
+          .fn()
+          .mockRejectedValue(new ProductBootstrapError(2, [failure], ["Tee"])),
+      };
+      const stage = getAllStages().find((each) => each.name === "Managing products");
+
+      const error = await stage?.execute(context).catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(StageAggregateError);
+      expect(error).toMatchObject({ failures: [failure], successes: ["Tee"] });
     });
   });
 });

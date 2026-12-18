@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { logger } from "../../lib/logger";
 import type { ProductInput } from "../config/schema/schema";
+import { ProductBootstrapError } from "./errors";
 import { PRODUCT_MEDIA_SOURCE_METADATA_KEY } from "./media-metadata";
 import { ProductService } from "./product-service";
 import type { ProductOperations } from "./repository";
@@ -876,7 +877,7 @@ describe("ProductService", () => {
       ).rejects.toThrow("429 Too Many Requests");
     });
 
-    it("should swallow non-transient errors from updated product channel listing sync", async () => {
+    it("reports non-transient errors from updated product channel listing sync", async () => {
       vi.mocked(mockRepository.updateProductChannelListings).mockRejectedValue(
         new Error("GraphQL validation failed"),
       );
@@ -894,12 +895,14 @@ describe("ProductService", () => {
             ],
           },
         ]),
-      ).resolves.toBeUndefined();
+      ).rejects.toThrow(
+        "Existing Product: Updated, but its channel listings were not: GraphQL validation failed",
+      );
 
       expect(mockRepository.updateProductChannelListings).toHaveBeenCalledTimes(1);
     });
 
-    it("should not fail bulk bootstrap when updated product media sync fails", async () => {
+    it("reports a failed media sync for an updated product", async () => {
       vi.mocked(mockRepository.listProductMedia).mockRejectedValue(
         new Error("Failed to list product media"),
       );
@@ -915,7 +918,7 @@ describe("ProductService", () => {
             media: [{ externalUrl: "https://example.com/image.jpg", alt: "Image" }],
           },
         ]),
-      ).resolves.toBeUndefined();
+      ).rejects.toThrow("Existing Product: Updated, but its media were not:");
 
       expect(mockRepository.listProductMedia).toHaveBeenCalledWith("product-existing-1");
     });
@@ -1531,8 +1534,44 @@ describe("ProductService", () => {
       ).rejects.toThrow("Failed to bootstrap 1 of 3 products");
 
       expect(loggedFailures(errorSpy)).toEqual([
-        { entity: "Product b", message: "slug: Product with this Slug already exists." },
+        {
+          entity: "Product b",
+          message: "Not created: slug: Product with this Slug already exists.",
+        },
       ]);
+    });
+
+    it("names what Saleor rejected when it creates a product without part of its input", async () => {
+      const mediaUrl = "http://localhost:8000/media/products/mug.png";
+
+      vi.mocked(mockRepository.bulkCreateProducts).mockResolvedValue({
+        count: 2,
+        results: [
+          createdProduct("a"),
+          {
+            ...createdProduct("b"),
+            errors: [{ path: "media.0.mediaUrl", message: "Failed to fetch media from URL." }],
+          },
+        ],
+        errors: [],
+      } as any);
+
+      const error = await service
+        .bootstrapProductsBulk([newProduct("a"), newProduct("b", [{ externalUrl: mediaUrl }])])
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(ProductBootstrapError);
+      expect(error).toMatchObject({
+        successes: ["Product a"],
+        failures: [
+          {
+            entity: "Product b",
+            error: new Error(
+              `Created, but Saleor rejected part of it: media.0.mediaUrl: Failed to fetch media from URL. (${mediaUrl})`,
+            ),
+          },
+        ],
+      });
     });
 
     it("reports a request-level error as one extra failure", async () => {
@@ -1617,7 +1656,7 @@ describe("ProductService", () => {
 
       expect((resendRequest.products as Array<{ slug: string }>).map((p) => p.slug)).toEqual(["b"]);
       expect(loggedFailures(errorSpy)).toEqual([
-        { entity: "Product b", message: "slug: Invalid slug." },
+        { entity: "Product b", message: "Not created: slug: Invalid slug." },
       ]);
     });
 
@@ -1632,7 +1671,7 @@ describe("ProductService", () => {
           { batching },
         ),
       ).rejects.toThrow(
-        "Failed to bootstrap 3 of 3 products. Re-running deploy is safe and will resume from what is still missing.",
+        "Deploy again once fixed; products already created are updated, not duplicated.",
       );
 
       // 1 initial attempt + 1 single resend after deadline
