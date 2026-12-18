@@ -538,7 +538,8 @@ const getConfigQuery = graphql(`
             id
             alt
             type
-            url
+            # The original file, not a thumbnail.
+            url(size: 0)
             metadata {
               key
               value
@@ -1387,7 +1388,8 @@ export class ConfigurationRepository implements ConfigurationOperations {
                 id
                 alt
                 type
-                url
+                # The original file, not a thumbnail.
+                url(size: 0)
                 metadata {
                   key
                   value

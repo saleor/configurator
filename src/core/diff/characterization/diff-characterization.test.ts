@@ -19,6 +19,8 @@ function diffServiceFor(config: unknown, store: unknown): DiffService {
   const services = {
     configStorage: { load: async () => structuredClone(config) as SaleorConfig },
     configuration: { retrieveWithoutSaving: async () => structuredClone(store) as SaleorConfig },
+    // No scenario names media by a thumbnail route, which only a store read could resolve.
+    product: { resolveThumbnailRouteMedia: async (products: unknown) => products },
   } as unknown as ServiceContainer;
 
   return new DiffService(services);

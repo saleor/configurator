@@ -54,26 +54,45 @@ describe("ProductRepository", () => {
     expect(products).toHaveLength(101);
   });
 
-  it("fails a media replacement when Saleor rejects a media URL", async () => {
+  it("keeps the existing media when Saleor rejects a new media URL", async () => {
     const client = createMockClient();
     const repository = new ProductRepository(client);
+    const existing = { id: "media-old", alt: "", type: "IMAGE", url: "u", metadata: [] };
 
-    vi.mocked(client.query).mockResolvedValue({ data: { product: { media: [] } } } as any);
-    vi.mocked(client.mutation).mockResolvedValue({
-      data: {
-        productMediaCreate: {
-          media: null,
-          errors: [{ message: "Failed to fetch media from URL." }],
-        },
-      },
-    } as any);
+    vi.mocked(client.query).mockResolvedValue({ data: { product: { media: [existing] } } } as any);
+    vi.mocked(client.mutation).mockImplementation((async (_query: unknown, variables: any) =>
+      variables.input?.mediaUrl === "http://localhost:8000/media/mug.png"
+        ? {
+            data: {
+              productMediaCreate: {
+                media: null,
+                errors: [{ message: "Failed to fetch media from URL." }],
+              },
+            },
+          }
+        : {
+            data: {
+              productMediaCreate: { media: { ...existing, id: "media-new" }, errors: [] },
+              productMediaDelete: { errors: [] },
+              updateMetadata: { errors: [] },
+            },
+          }) as any);
 
     await expect(
       repository.replaceAllProductMedia("id-mug", [
+        { product: "id-mug", mediaUrl: "https://cdn.example.com/tee.png" },
         { product: "id-mug", mediaUrl: "http://localhost:8000/media/mug.png" },
       ]),
     ).rejects.toThrow(
-      "created 0 of 1 media; http://localhost:8000/media/mug.png: Failed to create product media: Failed to fetch media from URL.",
+      "kept the product's 1 existing media because Saleor rejected 1 of 2 new ones; http://localhost:8000/media/mug.png: Failed to create product media: Failed to fetch media from URL.",
     );
+
+    const deleted = vi
+      .mocked(client.mutation)
+      .mock.calls.map(([, variables]) => variables as { id?: string })
+      .filter((variables) => variables.id !== undefined && !("input" in variables))
+      .map((variables) => variables.id);
+
+    expect(deleted).toEqual(["media-new"]);
   });
 });

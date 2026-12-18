@@ -17,6 +17,7 @@ const mockRepository: ProductOperations = {
   getChannelBySlug: vi.fn(),
   updateProductChannelListings: vi.fn(),
   listProductMedia: vi.fn(),
+  listProductMediaBySlugs: vi.fn(),
   createProductMedia: vi.fn(),
   updateProductMedia: vi.fn(),
   deleteProductMedia: vi.fn(),

@@ -65,7 +65,14 @@ class FakeProduct {
   private listMedia(): ProductMedia[] {
     return this.media.map(
       (url, index) =>
-        ({ id: `media-${index}`, url, alt: "", type: "IMAGE", metadata: [] }) as ProductMedia,
+        ({
+          id: `media-${index}`,
+          url,
+          originalUrl: url,
+          alt: "",
+          type: "IMAGE",
+          metadata: [],
+        }) as ProductMedia,
     );
   }
 
@@ -104,6 +111,7 @@ class FakeProduct {
       "deleteProductMedia",
       "setProductMediaSourceUrl",
       "bulkCreateProducts",
+      "listProductMediaBySlugs",
     ]),
     getProductsBySlugs: async (slugs) => (slugs.includes("shirt") ? [this.read()] : []),
     getProductTypeByName: async (name) => ({ id: "product-type", name }),

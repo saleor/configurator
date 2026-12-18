@@ -329,6 +329,28 @@ describe("ProductComparator", () => {
       );
     });
 
+    it("matches a thumbnail URL from an earlier introspect to its original file", () => {
+      const remote = [
+        {
+          ...sampleProduct,
+          media: [{ externalUrl: "https://store.saleor.cloud/media/products/mug.png" }],
+        },
+      ];
+      const local = [
+        {
+          ...sampleProduct,
+          media: [
+            {
+              externalUrl:
+                "https://store.saleor.cloud/media/thumbnails/products/mug_thumbnail_4096.png",
+            },
+          ],
+        },
+      ];
+
+      expect(comparator.compare(local, remote)).toEqual([]);
+    });
+
     describe("skipMedia option", () => {
       it("should NOT report media changes when skipMedia is true", () => {
         const remote = [
