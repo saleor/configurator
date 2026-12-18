@@ -19,7 +19,7 @@ import {
   type ProductBulkCreateBatchOptions,
   splitIntoBatches,
 } from "./bulk-create-batching";
-import { ProductError } from "./errors";
+import { ProductBootstrapError, ProductError } from "./errors";
 import { extractSourceUrlFromMetadata } from "./media-metadata";
 import type {
   ExistingProductVariantSummary,
@@ -547,15 +547,19 @@ export class ProductService {
     await this.syncPostUpdateOperations(toUpdate, updatedProducts, allFailures, options);
 
     if (allFailures.length > 0) {
-      const errorMessage = `Failed to bootstrap ${allFailures.length} of ${products.length} products. Re-running deploy is safe and will resume from what is still missing.`;
+      const error = new ProductBootstrapError(
+        products.length,
+        allFailures,
+        succeededProductNames([...createdProducts, ...updatedProducts], allFailures),
+      );
 
-      logger.error(errorMessage, {
+      logger.error(error.message, {
         created: createdProducts.length,
         updated: updatedProducts.length,
         failed: allFailures.length,
         failures: allFailures,
       });
-      throw new ProductError(errorMessage);
+      throw error;
     }
 
     const totalVariants =
@@ -768,9 +772,14 @@ export class ProductService {
     if (createResult.results) {
       createResult.results.forEach(({ product, errors }, index) => {
         if (errors && errors.length > 0) {
+          /*
+           * With IGNORE_FAILED, Saleor still creates the product when only part of its input
+           * fails, e.g. a media URL it cannot fetch. The failure names that part.
+           */
+          if (product) createdProducts.push(product);
           allFailures.push({
             entity: batch[index].name,
-            error: new Error(errors.map((e) => `${e.path || ""}: ${e.message}`).join(", ")),
+            error: new Error(describeBulkCreateErrors(batch[index], errors, Boolean(product))),
           });
           logger.warn(`Failed to create product: ${batch[index].name}`, { errors });
         } else if (product) {
@@ -1089,11 +1098,11 @@ export class ProductService {
 
     const updateProductInputs = toUpdate.map((u) => u.input);
 
-    await this.syncUpdatedProductChannelListings(updateProductInputs, updatedProducts);
+    await this.syncUpdatedProductChannelListings(updateProductInputs, updatedProducts, allFailures);
     await this.syncUpdatedProductVariants(toUpdate, updatedProducts, allFailures, options);
 
     if (!options?.skipMedia) {
-      await this.syncUpdatedProductMedia(updateProductInputs, updatedProducts);
+      await this.syncUpdatedProductMedia(updateProductInputs, updatedProducts, allFailures);
     }
   }
 
@@ -1103,6 +1112,7 @@ export class ProductService {
   private async syncUpdatedProductChannelListings(
     productInputs: ProductInput[],
     updatedProducts: Product[],
+    allFailures: Array<{ entity: string; error: Error }>,
   ): Promise<void> {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
@@ -1125,6 +1135,12 @@ export class ProductService {
             }
             logger.warn(`Failed to update channel listings for product ${productInput.name}`, {
               error,
+            });
+            allFailures.push({
+              entity: productInput.name,
+              error: new Error(
+                `Updated, but its channel listings were not: ${errorMessage(error)}`,
+              ),
             });
           }
         }
@@ -1411,6 +1427,7 @@ export class ProductService {
   private async syncUpdatedProductMedia(
     productInputs: ProductInput[],
     updatedProducts: Product[],
+    allFailures: Array<{ entity: string; error: Error }>,
   ): Promise<void> {
     const results = await Promise.allSettled(
       productInputs.map(async (productInput) => {
@@ -1426,6 +1443,10 @@ export class ProductService {
               throw error;
             }
             logger.warn(`Failed to sync media for product ${productInput.name}`, { error });
+            allFailures.push({
+              entity: productInput.name,
+              error: new Error(`Updated, but its media were not: ${errorMessage(error)}`),
+            });
           }
         }
       }),
@@ -1489,4 +1510,43 @@ export class ProductService {
       }),
     );
   }
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Saleor's row errors for one product of a bulk create, naming the part of the input that
+ * failed and, for media, the URL Saleor could not use.
+ */
+function describeBulkCreateErrors(
+  input: ProductInput,
+  errors: ReadonlyArray<{ path?: string | null; message?: string | null }>,
+  created: boolean,
+): string {
+  const details = errors
+    .map((error) => {
+      const mediaIndex = /^media\.(\d+)/.exec(error.path ?? "")?.[1];
+      const url =
+        mediaIndex === undefined ? undefined : input.media?.[Number(mediaIndex)]?.externalUrl;
+
+      return `${error.path || "product"}: ${error.message ?? "rejected"}${url ? ` (${url})` : ""}`;
+    })
+    .join("; ");
+
+  return created
+    ? `Created, but Saleor rejected part of it: ${details}`
+    : `Not created: ${details}`;
+}
+
+/** Products created or updated with no failure recorded against them or their variants. */
+function succeededProductNames(
+  products: readonly Product[],
+  failures: ReadonlyArray<{ entity: string }>,
+): string[] {
+  const failed = (name: string) =>
+    failures.some(({ entity }) => entity === name || entity.startsWith(`${name} - `));
+
+  return [...new Set(products.map((product) => product.name))].filter((name) => !failed(name));
 }

@@ -53,4 +53,27 @@ describe("ProductRepository", () => {
     expect((queryMock.mock.calls[1][1] as { slugs: string[] }).slugs).toHaveLength(1);
     expect(products).toHaveLength(101);
   });
+
+  it("fails a media replacement when Saleor rejects a media URL", async () => {
+    const client = createMockClient();
+    const repository = new ProductRepository(client);
+
+    vi.mocked(client.query).mockResolvedValue({ data: { product: { media: [] } } } as any);
+    vi.mocked(client.mutation).mockResolvedValue({
+      data: {
+        productMediaCreate: {
+          media: null,
+          errors: [{ message: "Failed to fetch media from URL." }],
+        },
+      },
+    } as any);
+
+    await expect(
+      repository.replaceAllProductMedia("id-mug", [
+        { product: "id-mug", mediaUrl: "http://localhost:8000/media/mug.png" },
+      ]),
+    ).rejects.toThrow(
+      "created 0 of 1 media; http://localhost:8000/media/mug.png: Failed to create product media: Failed to fetch media from URL.",
+    );
+  });
 });

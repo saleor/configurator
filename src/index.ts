@@ -37,6 +37,7 @@ export type {
   DiffChangeKind,
   DiffOperation,
   DiffResult,
+  EntityResult,
   Json,
   StageResult,
 } from "./configurator-types";
