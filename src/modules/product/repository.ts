@@ -3,6 +3,7 @@ import { graphql, type ResultOf, type VariablesOf } from "gql.tada";
 
 import { logger } from "../../lib/logger";
 import { isTransientError } from "../../lib/utils/error-classification";
+import { splitIntoBatches } from "./bulk-create-batching";
 import { PRODUCT_MEDIA_SOURCE_METADATA_KEY } from "./media-metadata";
 
 function slugify(value: string): string {
@@ -250,9 +251,33 @@ const getProductMediaQuery = graphql(`
         alt
         type
         url
+        originalUrl: url(size: 0)
         metadata {
           key
           value
+        }
+      }
+    }
+  }
+`);
+
+const getProductMediaBySlugsQuery = graphql(`
+  query GetProductMediaBySlugs($slugs: [String!]!) {
+    products(filter: { slugs: $slugs }, first: 100) {
+      edges {
+        node {
+          slug
+          media {
+            id
+            alt
+            type
+            url
+            originalUrl: url(size: 0)
+            metadata {
+              key
+              value
+            }
+          }
         }
       }
     }
@@ -267,6 +292,7 @@ const createProductMediaMutation = graphql(`
         alt
         type
         url
+        originalUrl: url(size: 0)
         metadata {
           key
           value
@@ -288,6 +314,7 @@ const updateProductMediaMutation = graphql(`
         alt
         type
         url
+        originalUrl: url(size: 0)
         metadata {
           key
           value
@@ -616,6 +643,8 @@ export interface ProductOperations {
     input: ProductChannelListingUpdateInput,
   ): Promise<Product | null>;
   listProductMedia(productId: string): Promise<ProductMedia[]>;
+  /** Each found product's media, keyed by product slug. */
+  listProductMediaBySlugs(slugs: readonly string[]): Promise<Map<string, ProductMedia[]>>;
   createProductMedia(input: ProductMediaCreateInput): Promise<ProductMedia>;
   updateProductMedia(id: string, input: ProductMediaUpdateInput): Promise<ProductMedia>;
   deleteProductMedia(id: string): Promise<void>;
@@ -970,6 +999,21 @@ export class ProductRepository implements ProductOperations {
     return product as unknown as Product;
   }
 
+  async listProductMediaBySlugs(slugs: readonly string[]): Promise<Map<string, ProductMedia[]>> {
+    const mediaBySlug = new Map<string, ProductMedia[]>();
+
+    for (const chunk of splitIntoBatches([...new Set(slugs)], 100)) {
+      const result = await this.client.query(getProductMediaBySlugsQuery, { slugs: chunk });
+
+      if (result.error) throw result.error;
+      for (const edge of result.data?.products?.edges ?? []) {
+        mediaBySlug.set(edge.node.slug, [...(edge.node.media ?? [])]);
+      }
+    }
+
+    return mediaBySlug;
+  }
+
   async listProductMedia(productId: string): Promise<ProductMedia[]> {
     logger.debug("Fetching product media", { productId });
 
@@ -1125,6 +1169,11 @@ export class ProductRepository implements ProductOperations {
     logger.debug("Deleted product media", { mediaId: id });
   }
 
+  /**
+   * Replaces a product's media with `mediaInputs`. The new media are created first; the old
+   * ones are deleted only once every new one exists, so media Saleor cannot fetch never cost
+   * the product the media it already has.
+   */
   async replaceAllProductMedia(
     productId: string,
     mediaInputs: ProductMediaCreateInput[],
@@ -1134,95 +1183,57 @@ export class ProductRepository implements ProductOperations {
       newMediaCount: mediaInputs.length,
     });
 
-    try {
-      // Step 1: Fetch existing media
-      const existingMedia = await this.listProductMedia(productId);
+    const existingMedia = await this.listProductMedia(productId);
+    const createdMedia: ProductMedia[] = [];
+    const failures: string[] = [];
 
-      logger.debug("Found existing media", {
-        productId,
-        existingMediaCount: existingMedia.length,
-      });
+    // Sequentially, to keep their order and stay under the rate limit.
+    for (const mediaInput of mediaInputs) {
+      try {
+        const createdMediaItem = await this.createProductMedia(mediaInput);
 
-      // Step 2: Delete all existing media
-      if (existingMedia.length > 0) {
-        logger.debug("Deleting existing media", {
-          productId,
-          mediaIds: existingMedia.map((m) => m.id),
-        });
-
-        // Delete media sequentially to avoid rate limiting issues
-        for (const media of existingMedia) {
-          try {
-            await this.deleteProductMedia(media.id);
-          } catch (error) {
-            if (isTransientError(error)) {
-              throw error;
-            }
-            logger.warn("Failed to delete existing media, continuing", {
-              mediaId: media.id,
-              error: error instanceof Error ? error.message : String(error),
-            });
-          }
-        }
+        createdMedia.push(createdMediaItem);
+        await this.setProductMediaSourceUrl(createdMediaItem.id, mediaInput.mediaUrl);
+      } catch (error) {
+        if (isTransientError(error)) throw error;
+        failures.push(
+          `${mediaInput.mediaUrl ?? "upload"}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
       }
+    }
 
-      // Step 3: Create new media entries
-      const createdMedia: ProductMedia[] = [];
-
-      if (mediaInputs.length > 0) {
-        logger.debug("Creating new media entries", {
-          productId,
-          mediaInputs: mediaInputs.map((m) => m.mediaUrl),
-        });
-
-        const failures: string[] = [];
-
-        // Create media sequentially to maintain order and avoid rate limiting
-        for (const mediaInput of mediaInputs) {
-          try {
-            const createdMediaItem = await this.createProductMedia(mediaInput);
-
-            await this.setProductMediaSourceUrl(createdMediaItem.id, mediaInput.mediaUrl);
-            createdMedia.push(createdMediaItem);
-          } catch (error) {
-            if (isTransientError(error)) {
-              throw error;
-            }
-            const message = error instanceof Error ? error.message : String(error);
-
-            logger.error("Failed to create new media", {
-              productId,
-              mediaUrl: mediaInput.mediaUrl,
-              error: message,
-            });
-            failures.push(`${mediaInput.mediaUrl ?? "upload"}: ${message}`);
-          }
-        }
-
-        if (failures.length > 0) {
-          throw new Error(
-            `created ${createdMedia.length} of ${mediaInputs.length} media; ${failures.join("; ")}`,
-          );
-        }
-      }
-
-      logger.debug("Product media replacement completed", {
-        productId,
-        deletedCount: existingMedia.length,
-        createdCount: createdMedia.length,
-      });
-
-      return createdMedia;
-    } catch (error) {
-      logger.error("Failed to replace product media", {
-        productId,
-        error: error instanceof Error ? error.message : String(error),
-      });
+    if (failures.length > 0) {
+      await this.deleteMediaBestEffort(createdMedia);
       throw new Error(
-        `Failed to replace product media for product ${productId}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `kept the product's ${existingMedia.length} existing media because Saleor rejected ${
+          failures.length
+        } of ${mediaInputs.length} new ones; ${failures.join("; ")}`,
       );
+    }
+
+    await this.deleteMediaBestEffort(existingMedia);
+    logger.debug("Product media replacement completed", {
+      productId,
+      deletedCount: existingMedia.length,
+      createdCount: createdMedia.length,
+    });
+
+    return createdMedia;
+  }
+
+  private async deleteMediaBestEffort(media: readonly ProductMedia[]): Promise<void> {
+    for (const item of media) {
+      try {
+        await this.deleteProductMedia(item.id);
+      } catch (error) {
+        if (isTransientError(error)) throw error;
+        logger.warn("Failed to delete product media, continuing", {
+          mediaId: item.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
   }
 

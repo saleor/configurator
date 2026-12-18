@@ -20,6 +20,7 @@ const mockRepository: ProductOperations = {
   getChannelBySlug: vi.fn(),
   updateProductChannelListings: vi.fn(),
   listProductMedia: vi.fn(),
+  listProductMediaBySlugs: vi.fn(),
   createProductMedia: vi.fn(),
   updateProductMedia: vi.fn(),
   deleteProductMedia: vi.fn(),
@@ -311,14 +312,14 @@ describe("ProductService", () => {
     });
 
     describe("extractMediaFingerprint", () => {
-      it("should extract media ID from Saleor thumbnail URLs", () => {
+      it("should extract the store and media ID from Saleor thumbnail URLs", () => {
         const service = new ProductService(mockRepository);
         const saleorUrl =
           "https://store-rzalldyg.saleor.cloud/thumbnail/UHJvZHVjdE1lZGlhOjg5/4096/";
 
         const fingerprint = (service as any).extractMediaFingerprint(saleorUrl);
 
-        expect(fingerprint).toBe("saleor:UHJvZHVjdE1lZGlhOjg5");
+        expect(fingerprint).toBe("saleor:store-rzalldyg.saleor.cloud:UHJvZHVjdE1lZGlhOjg5");
       });
 
       it("should create domain+filename fingerprint for external URLs", () => {
@@ -439,6 +440,7 @@ describe("ProductService", () => {
           {
             id: "media-1",
             url: "https://store-rzalldyg.saleor.cloud/thumbnail/UHJvZHVjdE1lZGlhOjg5/4096/",
+            originalUrl: "https://store-rzalldyg.saleor.cloud/media/products/test.png",
             alt: "Test image",
             type: "IMAGE",
             metadata: [
@@ -463,6 +465,32 @@ describe("ProductService", () => {
         expect(mockRepository.listProductMedia).toHaveBeenCalledWith("prod-1");
 
         // Should NOT call replaceAllProductMedia since media is equivalent
+        expect(mockRepository.replaceAllProductMedia).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ["its original file", "https://store.saleor.cloud/media/products/mug.png"],
+        [
+          "a thumbnail file",
+          "https://store.saleor.cloud/media/thumbnails/products/mug_thumbnail_4096.png",
+        ],
+        ["the thumbnail route", "https://store.saleor.cloud/thumbnail/UHJvZHVjdE1lZGlhOjE=/4096/"],
+      ])("keeps an uploaded image the config names by %s", async (_form, externalUrl) => {
+        const service = new ProductService(mockRepository);
+
+        vi.mocked(mockRepository.listProductMedia).mockResolvedValue([
+          {
+            id: "UHJvZHVjdE1lZGlhOjE=",
+            url: "https://store.saleor.cloud/media/thumbnails/products/mug_thumbnail_4096.png",
+            originalUrl: "https://store.saleor.cloud/media/products/mug.png",
+            alt: "",
+            type: "IMAGE",
+            metadata: [],
+          },
+        ]);
+
+        await (service as any).syncProductMedia(mockProduct, [{ externalUrl }]);
+
         expect(mockRepository.replaceAllProductMedia).not.toHaveBeenCalled();
       });
 
@@ -1349,6 +1377,75 @@ describe("ProductService", () => {
     });
   });
 
+  describe("resolveThumbnailRouteMedia", () => {
+    const route = "https://store.saleor.cloud/thumbnail/UHJvZHVjdE1lZGlhOjE=/4096/";
+    const product = (externalUrl: string) =>
+      ({
+        name: "Mug",
+        slug: "mug",
+        productType: "Mug",
+        category: "c",
+        variants: [],
+        media: [{ externalUrl }],
+      }) as ProductInput;
+
+    it("maps a thumbnail route to the URL introspect gives the same media", async () => {
+      const service = new ProductService(mockRepository);
+
+      vi.mocked(mockRepository.listProductMediaBySlugs).mockResolvedValue(
+        new Map([
+          [
+            "mug",
+            [
+              {
+                id: "UHJvZHVjdE1lZGlhOjE=",
+                alt: "",
+                type: "IMAGE",
+                url: route,
+                originalUrl: "https://store.saleor.cloud/media/products/mug.png",
+                metadata: [],
+              },
+            ],
+          ],
+        ]),
+      );
+
+      const [resolved] = await service.resolveThumbnailRouteMedia([product(route)]);
+
+      expect(resolved.media).toEqual([
+        { externalUrl: "https://store.saleor.cloud/media/products/mug.png" },
+      ]);
+    });
+
+    it("leaves a thumbnail route from another store, and skips the lookup without one", async () => {
+      const service = new ProductService(mockRepository);
+
+      vi.mocked(mockRepository.listProductMediaBySlugs).mockResolvedValue(
+        new Map([
+          [
+            "mug",
+            [
+              {
+                id: "UHJvZHVjdE1lZGlhOjE=",
+                alt: "",
+                type: "IMAGE",
+                url: "https://other.saleor.cloud/media/products/x.png",
+                originalUrl: "https://other.saleor.cloud/media/products/x.png",
+                metadata: [],
+              },
+            ],
+          ],
+        ]),
+      );
+
+      expect(await service.resolveThumbnailRouteMedia([product(route)])).toEqual([product(route)]);
+
+      vi.mocked(mockRepository.listProductMediaBySlugs).mockClear();
+      await service.resolveThumbnailRouteMedia([product("https://cdn.example.com/mug.png")]);
+      expect(mockRepository.listProductMediaBySlugs).not.toHaveBeenCalled();
+    });
+  });
+
   describe("bulk create request outcome", () => {
     const newProduct = (slug: string, media?: ProductInput["media"]): ProductInput =>
       ({
@@ -1567,7 +1664,7 @@ describe("ProductService", () => {
           {
             entity: "Product b",
             error: new Error(
-              `Created, but Saleor rejected part of it: media.0.mediaUrl: Failed to fetch media from URL. (${mediaUrl})`,
+              `Created, but Saleor rejected part of it: media.0.mediaUrl: Failed to fetch media from URL. (${mediaUrl}) Saleor downloads media from their URL, so the store must be able to reach it: host the file where it can, leave the product's media out of the config, or deploy with --skip-media.`,
             ),
           },
         ],

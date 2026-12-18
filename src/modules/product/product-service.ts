@@ -21,6 +21,7 @@ import {
 } from "./bulk-create-batching";
 import { ProductBootstrapError, ProductError } from "./errors";
 import { extractSourceUrlFromMetadata } from "./media-metadata";
+import { canonicalMediaUrl, thumbnailRouteMediaId } from "./media-url";
 import type {
   ExistingProductVariantSummary,
   Product,
@@ -238,103 +239,73 @@ export class ProductService {
   }
 
   /**
-   * Extracts a content fingerprint from a media URL for intelligent comparison.
-   * This allows us to identify the same media even when Saleor transforms the URL.
+   * Identifies the media a URL points at, so the same media matches whichever URL form names
+   * it: a Saleor thumbnail route (`/thumbnail/<id>/<size>/`) by host and media ID, a Saleor
+   * thumbnail file by its original's URL, any other URL by host and file name.
    */
   private extractMediaFingerprint(url: string): string {
-    const normalizedUrl = url.trim();
+    const normalizedUrl = canonicalMediaUrl(url);
 
-    // Handle Saleor thumbnail URLs: extract the media ID (case-insensitive match)
-    const saleorThumbnailMatch = normalizedUrl.match(/\/thumbnail\/([^/]+)\//i);
-
-    if (saleorThumbnailMatch) {
-      return `saleor:${saleorThumbnailMatch[1]}`;
-    }
-
-    // For external URLs, extract filename and domain for content-based comparison
     try {
       const urlObj = new URL(normalizedUrl);
-      const pathname = urlObj.pathname;
-      const filename = pathname.split("/").pop() || "";
-      const domain = urlObj.hostname.toLowerCase(); // Normalize domain to lowercase
+      const domain = urlObj.hostname.toLowerCase();
+      const mediaId = thumbnailRouteMediaId(normalizedUrl);
 
-      // Create a content fingerprint from domain + filename (preserve filename case)
-      return `external:${domain}:${filename}`;
+      if (mediaId) return `saleor:${domain}:${mediaId}`;
+
+      // Preserve the file name's case.
+      return `external:${domain}:${urlObj.pathname.split("/").pop() || ""}`;
     } catch {
-      // Fallback to normalized URL if parsing fails
       return `url:${normalizedUrl.toLowerCase()}`;
     }
   }
 
   /**
-   * Checks if two media arrays are functionally equivalent, accounting for
-   * Saleor's URL transformations and focusing on actual content differences.
+   * Every fingerprint an existing media item answers to: the source URL Configurator stored
+   * on it, the URL Saleor serves it at, its original file, and its ID on this store.
    */
-  private resolveExistingMediaSourceUrl(media: ProductMedia): string {
-    const metadataSource = extractSourceUrlFromMetadata(media.metadata);
+  private existingMediaFingerprints(media: ProductMedia): Set<string> {
+    const urls = [extractSourceUrlFromMetadata(media.metadata), media.url, media.originalUrl]
+      .map((url) => url?.trim())
+      .filter((url): url is string => Boolean(url));
+    const fingerprints = new Set(urls.map((url) => this.extractMediaFingerprint(url)));
 
-    if (metadataSource) {
-      const normalized = this.normalizeExternalMediaUrl(metadataSource);
-
-      if (normalized.length > 0) {
-        return normalized;
-      }
+    try {
+      fingerprints.add(`saleor:${new URL(media.url).hostname.toLowerCase()}:${media.id}`);
+    } catch {
+      // A relative URL names no store, so the ID can't be matched safely.
     }
 
-    return media.url.trim();
+    return fingerprints;
   }
 
+  /**
+   * Whether the product's media already are the desired ones, whichever URL form the config
+   * uses for each, with the same alt text.
+   */
   private areMediaArraysEquivalent(
     desired: Array<{ externalUrl: string; alt?: string }>,
     existing: ProductMedia[],
   ): boolean {
-    // Quick count check
-    if (desired.length !== existing.length) {
-      return false;
-    }
+    if (desired.length !== existing.length) return false;
 
-    // If both are empty, they're equivalent
-    if (desired.length === 0) {
-      return true;
-    }
+    const unmatched = existing.map((media) => ({
+      fingerprints: this.existingMediaFingerprints(media),
+      alt: media.alt?.trim() || undefined,
+    }));
 
-    // Create fingerprint maps for comparison
-    const desiredFingerprints = new Map<string, { alt?: string }>();
-
-    for (const media of desired) {
+    return desired.every((media) => {
       const fingerprint = this.extractMediaFingerprint(media.externalUrl);
+      const alt = media.alt?.trim() || undefined;
+      const index = unmatched.findIndex(
+        (candidate) => candidate.alt === alt && candidate.fingerprints.has(fingerprint),
+      );
 
-      desiredFingerprints.set(fingerprint, { alt: media.alt?.trim() || undefined });
-    }
+      if (index === -1) return false;
+      unmatched.splice(index, 1);
 
-    const existingFingerprints = new Map<string, { alt?: string }>();
-
-    for (const media of existing) {
-      const sourceUrl = this.resolveExistingMediaSourceUrl(media);
-      const fingerprint = this.extractMediaFingerprint(sourceUrl);
-
-      existingFingerprints.set(fingerprint, { alt: media.alt?.trim() || undefined });
-    }
-
-    // Compare fingerprints and alt text
-    if (desiredFingerprints.size !== existingFingerprints.size) {
-      return false;
-    }
-
-    for (const [fingerprint, desiredMeta] of desiredFingerprints) {
-      const existingMeta = existingFingerprints.get(fingerprint);
-
-      if (!existingMeta) {
-        return false; // Missing media
-      }
-
-      // Compare alt text
-      if (desiredMeta.alt !== existingMeta.alt) {
-        return false; // Alt text differs
-      }
-    }
-
-    return true;
+      return true;
+    });
   }
 
   private async syncProductMedia(
@@ -514,6 +485,45 @@ export class ProductService {
       productTypesCount: productTypes.size,
       categoriesCount: categories.size,
       channelsCount: channels.size,
+    });
+  }
+
+  /**
+   * Rewrites media URLs of the form `/thumbnail/<id>/<size>/` that name one of the product's
+   * media on this store to the URL introspect gives that media now, so a config from an
+   * earlier introspect diffs clean. Only products holding such a URL are looked up.
+   */
+  async resolveThumbnailRouteMedia(products: readonly ProductInput[]): Promise<ProductInput[]> {
+    const affected = products.filter(
+      (product) => product.media?.some((media) => thumbnailRouteMediaId(media.externalUrl)),
+    );
+
+    if (affected.length === 0) return [...products];
+
+    const mediaBySlug = await this.repository.listProductMediaBySlugs(
+      affected.map((product) => product.slug),
+    );
+
+    return products.map((product) => {
+      const existingMedia = mediaBySlug.get(product.slug) ?? [];
+
+      if (!product.media || existingMedia.length === 0) return product;
+
+      return {
+        ...product,
+        media: product.media.map((media) => {
+          const match = existingMedia.find(
+            (existing) =>
+              existing.id === thumbnailRouteMediaId(media.externalUrl) &&
+              sameHost(existing.url, media.externalUrl),
+          );
+          const introspected = match
+            ? extractSourceUrlFromMetadata(match.metadata) ?? match.originalUrl
+            : undefined;
+
+          return introspected ? { ...media, externalUrl: introspected } : media;
+        }),
+      };
     });
   }
 
@@ -1445,7 +1455,9 @@ export class ProductService {
             logger.warn(`Failed to sync media for product ${productInput.name}`, { error });
             allFailures.push({
               entity: productInput.name,
-              error: new Error(`Updated, but its media were not: ${errorMessage(error)}`),
+              error: new Error(
+                `Updated, but its media were not: ${errorMessage(error)}. ${MEDIA_DOWNLOAD_HINT}`,
+              ),
             });
           }
         }
@@ -1512,6 +1524,21 @@ export class ProductService {
   }
 }
 
+/**
+ * Saleor downloads each media URL itself, so a URL only the machine running Configurator can
+ * reach, such as a local store's, can't be copied.
+ */
+const MEDIA_DOWNLOAD_HINT =
+  "Saleor downloads media from their URL, so the store must be able to reach it: host the file where it can, leave the product's media out of the config, or deploy with --skip-media.";
+
+function sameHost(a: string, b: string): boolean {
+  try {
+    return new URL(a).host.toLowerCase() === new URL(b).host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -1535,9 +1562,13 @@ function describeBulkCreateErrors(
     })
     .join("; ");
 
+  const hint = errors.some((error) => error.path?.startsWith("media."))
+    ? ` ${MEDIA_DOWNLOAD_HINT}`
+    : "";
+
   return created
-    ? `Created, but Saleor rejected part of it: ${details}`
-    : `Not created: ${details}`;
+    ? `Created, but Saleor rejected part of it: ${details}${hint}`
+    : `Not created: ${details}${hint}`;
 }
 
 /** Products created or updated with no failure recorded against them or their variants. */

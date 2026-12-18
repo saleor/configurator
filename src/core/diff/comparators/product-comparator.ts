@@ -1,4 +1,5 @@
 import type { ProductVariantInput, SaleorConfig } from "../../../modules/config/schema/schema";
+import { canonicalMediaUrl } from "../../../modules/product/media-url";
 import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
@@ -282,7 +283,8 @@ export const productComparator = entityComparator<ProductEntity>({
         "media",
         normalizeMediaArray(desired.media),
         normalizeMediaArray(current.media),
-        (item) => item.externalUrl,
+        // A thumbnail URL from an earlier introspect names the same media as its original.
+        (item) => canonicalMediaUrl(item.externalUrl),
         (mediaChanges, desiredItem, currentItem) =>
           mediaChanges.value("alt", desiredItem.alt ?? "", currentItem.alt ?? ""),
         DEPLOY_REMOVES.product.media,

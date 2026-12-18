@@ -42,7 +42,7 @@ Compares the store with the existing `config.yml`, shows the changes and asks be
 
 ## deploy
 
-Creates and updates entities. Entities that are in the store but missing from a section of the file are reported as deletions by `diff` and `--plan`, but `deploy` does not delete them. Sections absent from the file are left alone. `--plan` shows the plan without changing anything. `--fail-on-delete` stops before any change when the plan reports deletions. `--skip-media` leaves images and other media in the store untouched.
+Creates and updates entities. Entities that are in the store but missing from a section of the file are reported as deletions by `diff` and `--plan`, but `deploy` does not delete them. Sections absent from the file are left alone. `--plan` shows the plan without changing anything. `--fail-on-delete` stops before any change when the plan reports deletions. `--skip-media` leaves images and other media in the store untouched. Saleor downloads each media URL itself, so a URL the store can't reach, such as one on a local store, fails for that product; `introspect` exports each image as its original file's URL.
 
 Each run saves a report to `.configurator/reports/deploy/<store>_<timestamp>.json`; the five newest are kept. `--report-path` writes it elsewhere.
 

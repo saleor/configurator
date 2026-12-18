@@ -99,7 +99,10 @@ export class DiffService {
         this.loadLocalConfiguration(),
         this.loadRemoteConfiguration(selectiveOptions),
       ]);
-      const localConfig = scopeConfig(loadedLocalConfig, selectiveOptions);
+      const localConfig = scopeConfig(
+        await this.resolveThumbnailRouteMedia(loadedLocalConfig, options),
+        selectiveOptions,
+      );
       const remoteConfig = scopeConfig(loadedRemoteConfig, selectiveOptions);
 
       if (this.config.enableDebugLogging) {
@@ -332,6 +335,22 @@ export class DiffService {
   /**
    * Loads local configuration with error handling
    */
+  /**
+   * Configs introspected by 3.23.7 or earlier may name an image by its thumbnail route; this
+   * maps those to the URL introspect gives the same image now.
+   */
+  private async resolveThumbnailRouteMedia(
+    config: SaleorConfig,
+    options?: DiffOptions,
+  ): Promise<SaleorConfig> {
+    if (options?.skipMedia || !config.products?.length) return config;
+
+    return {
+      ...config,
+      products: await this.services.product.resolveThumbnailRouteMedia(config.products),
+    };
+  }
+
   private async loadLocalConfiguration(): Promise<SaleorConfig> {
     try {
       const config = await this.services.configStorage.load();
