@@ -6,12 +6,27 @@ import {
   type ResolverAttribute,
 } from "../attribute/attribute-cache";
 
+const isReference = ({ inputType }: ResolverAttribute) =>
+  inputType === "REFERENCE" || inputType === "SINGLE_REFERENCE";
+
+/**
+ * Finds the ID of an entity a reference attribute points to, by the identifier configs use:
+ * a slug, a product's name or a variant's SKU.
+ */
+export type ReferenceLookup = (
+  entityType: string | null,
+  identifier: string,
+) => Promise<string | null>;
+
 /**
  * Resolves model/page attribute values into typed AttributeValueInput payloads.
- * Uses the shared attribute cache — no API calls.
+ * Attributes come from the shared cache; only references are looked up in Saleor.
  */
 export class ModelAttributeResolver {
-  constructor(private readonly cache: IAttributeCache) {}
+  constructor(
+    private readonly cache: IAttributeCache,
+    private readonly findReference: ReferenceLookup,
+  ) {}
 
   async resolveAttributes(
     attributes: Record<string, unknown> = {},
@@ -33,12 +48,44 @@ export class ModelAttributeResolver {
         );
       }
       const resolved = cachedToResolverAttribute(cached);
-      const payload = this.toPayload(resolved, value);
+      const payload = isReference(resolved)
+        ? await this.toReferencePayload(resolved, value)
+        : this.toPayload(resolved, value);
 
       if (payload) results.push(payload);
     }
 
     return results;
+  }
+
+  private async toReferencePayload(
+    attribute: ResolverAttribute,
+    raw: unknown,
+  ): Promise<AttributeValueInput | null> {
+    const identifiers = (Array.isArray(raw) ? raw : [raw])
+      .map((identifier) => String(identifier ?? ""))
+      .filter(Boolean);
+
+    const ids: string[] = [];
+
+    for (const identifier of identifiers) {
+      const id = await this.findReference(attribute.entityType, identifier);
+
+      if (id) {
+        ids.push(id);
+      } else {
+        // Models deploy before products and collections, so a first deploy may not find them yet.
+        logger.warn(
+          `"${identifier}" not found for attribute "${attribute.name}"; deploy again once it exists`,
+        );
+      }
+    }
+
+    if (identifiers.length > 0 && ids.length === 0) return null;
+
+    return attribute.inputType === "SINGLE_REFERENCE"
+      ? { id: attribute.id, reference: ids[0] ?? null }
+      : { id: attribute.id, references: ids };
   }
 
   private toPayload(attribute: ResolverAttribute, raw: unknown): AttributeValueInput | null {

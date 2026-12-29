@@ -433,17 +433,22 @@ const getConfigQuery = graphql(`
           }
           attributes {
             attribute {
-              id
-              slug
               name
-              type
+              slug
               inputType
             }
             values {
-              id
               name
               slug
-              value
+              boolean
+              date
+              dateTime
+              plainText
+              richText
+              reference
+              file {
+                url
+              }
             }
           }
         }
@@ -949,17 +954,22 @@ const getPagesPageQuery = graphql(`
           }
           attributes {
             attribute {
-              id
-              slug
               name
-              type
+              slug
               inputType
             }
             values {
-              id
               name
               slug
-              value
+              boolean
+              date
+              dateTime
+              plainText
+              richText
+              reference
+              file {
+                url
+              }
             }
           }
         }
@@ -1029,6 +1039,11 @@ const getCustomerTypesQuery = graphql(`
 type RawCustomerTypesResult = ResultOf<typeof getCustomerTypesQuery>;
 
 type RawCustomerTypeEdges = NonNullable<RawCustomerTypesResult["customerTypes"]>["edges"];
+
+/** Typed by the pages query: the main query is too large for gql.tada to infer. */
+export type RawPageAttribute = NonNullable<
+  ResultOf<typeof getPagesPageQuery>["pages"]
+>["edges"][number]["node"]["attributes"][number];
 
 export type RawSaleorConfig = ResultOf<typeof getConfigQuery> & {
   /** Undefined when customer types could not be read (missing permission). */

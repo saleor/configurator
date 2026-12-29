@@ -110,7 +110,26 @@ export class ServiceComposer {
     // Create services that MenuService depends on
     const categoryService = new CategoryService(repositories.category, metadataService);
     const attributeCache = new AttributeCache();
-    const modelService = new ModelService(repositories.model, pageTypeService, attributeCache);
+    // Entities a model's reference attributes point to, by the identifier introspect writes.
+    const findReferenced: Partial<
+      Record<string, (identifier: string) => Promise<{ id: string } | null | undefined>>
+    > = {
+      CATEGORY: (slug) => repositories.category.getCategoryBySlug(slug),
+      COLLECTION: (slug) => repositories.collection.getCollectionBySlug(slug),
+      PAGE: (slug) => repositories.model.getPageBySlug(slug),
+      PRODUCT: (name) => repositories.product.getProductByName(name),
+      PRODUCT_VARIANT: (sku) => repositories.product.getProductVariantBySku(sku),
+    };
+    const modelService = new ModelService(
+      repositories.model,
+      pageTypeService,
+      attributeCache,
+      async (entityType, identifier) => {
+        const find = entityType === null ? undefined : findReferenced[entityType];
+
+        return (await find?.(identifier))?.id ?? null;
+      },
+    );
     const collectionService = new CollectionService(
       repositories.collection,
       productService,

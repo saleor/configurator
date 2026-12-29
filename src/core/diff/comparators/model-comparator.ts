@@ -1,11 +1,29 @@
 import type { ModelInput } from "../../../modules/config/schema/schema";
+import { labelledAttributesOf } from "../../../modules/model/introspected-attributes";
+import { descriptionsEqual, normalizeDescription } from "./editorjs-description";
 import { entityComparator } from "./entity-comparator";
 
-function normalizeAttributeValue(value: unknown): unknown {
-  if (value === null || value === undefined) return undefined;
-  if (Array.isArray(value)) return [...value].sort();
+/**
+ * Attribute values as text, in a stable order: YAML may hold 75, "75" or ["75"] for the same
+ * value, and an empty string is how a config clears one.
+ */
+function attributeTexts(value: unknown): readonly string[] {
+  return (Array.isArray(value) ? value : [value])
+    .filter((item) => item !== null && item !== undefined && item !== "")
+    .map(String)
+    .sort();
+}
 
-  return value;
+const isRichText = (text: string) => normalizeDescription(text)?.blocks !== undefined;
+
+/** Rich text is compared by what it shows, since deploy wraps plain text into a document. */
+const sameText = (a: string, b: string) =>
+  a === b || ((isRichText(a) || isRichText(b)) && descriptionsEqual(a, b));
+
+function sameAttributeValue(desired: unknown, current: unknown): boolean {
+  const [a, b] = [attributeTexts(desired), attributeTexts(current)];
+
+  return a.length === b.length && a.every((text, index) => sameText(text, b[index]));
 }
 
 /** Compares models (Saleor pages) by slug. */
@@ -22,9 +40,10 @@ export const modelComparator = entityComparator<ModelInput>({
 
   compareFields(changes, desired, current) {
     changes.value("title", desired.title, current.title);
-    changes.value("content", desired.content || undefined, current.content || undefined, {});
-    changes.value("isPublished", desired.isPublished ?? false, current.isPublished ?? false);
-    changes.value(
+    changes.managedValue("content", desired.content || undefined, current.content || undefined);
+    changes.managedValue("isPublished", desired.isPublished, current.isPublished);
+    // Saleor dates a model when it is published, whether or not the config does.
+    changes.managedValue(
       "publishedAt",
       desired.publishedAt || undefined,
       current.publishedAt || undefined,
@@ -39,18 +58,15 @@ export const modelComparator = entityComparator<ModelInput>({
 
     const desiredAttributes = desired.attributes ?? {};
     const currentAttributes = current.attributes ?? {};
+    const labelled = labelledAttributesOf(current);
     const keys = new Set([...Object.keys(desiredAttributes), ...Object.keys(currentAttributes)]);
 
     for (const key of keys) {
-      const desiredValue = normalizeAttributeValue(desiredAttributes[key]);
-      const currentValue = normalizeAttributeValue(currentAttributes[key]);
+      if (key in labelled && sameAttributeValue(desiredAttributes[key], labelled[key])) continue;
 
-      if (JSON.stringify(desiredValue) !== JSON.stringify(currentValue)) {
-        changes.record(["attributes", key], {
-          current: currentValue,
-          desired: desiredValue,
-        });
-      }
+      changes.at("attributes").managedValue(key, desiredAttributes[key], currentAttributes[key], {
+        equals: sameAttributeValue,
+      });
     }
   },
 });
