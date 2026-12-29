@@ -2,11 +2,12 @@ import type { ShippingMethodInput, ShippingZoneInput } from "../../../modules/co
 import { DEPLOY_REMOVES } from "../deploy-removes";
 import type { ChangeSet } from "./change-set";
 import { entityComparator } from "./entity-comparator";
+import { withoutUnmanagedFields } from "./field-comparison";
 
 interface NormalizedChannelListing {
   channel: string;
   price: number;
-  currency: string;
+  currency: string | undefined;
   minimumOrderPrice: number | null;
   maximumOrderPrice: number | null;
 }
@@ -42,7 +43,7 @@ function normalizeShippingMethod(method: ShippingMethodInput): Record<string, un
         (listing): NormalizedChannelListing => ({
           channel: listing.channel || "",
           price: listing.price || 0,
-          currency: listing.currency || "USD",
+          currency: listing.currency,
           minimumOrderPrice: listing.minimumOrderPrice || null,
           maximumOrderPrice: listing.maximumOrderPrice || null,
         }),
@@ -51,6 +52,15 @@ function normalizeShippingMethod(method: ShippingMethodInput): Record<string, un
   }
 
   return normalized;
+}
+
+/** Compares two records, except for the fields a deployed config leaves out. */
+function compareManagedFields(
+  changes: ChangeSet,
+  desired: Readonly<Record<string, unknown>>,
+  current: Readonly<Record<string, unknown>>,
+): void {
+  changes.fields(desired, withoutUnmanagedFields(current, desired, changes.options));
 }
 
 function compareShippingMethods(
@@ -67,14 +77,15 @@ function compareShippingMethods(
       const { channelListings: desiredListings, ...desiredFields } = desired;
       const { channelListings: currentListings, ...currentFields } = current;
 
-      methodChanges.fields(desiredFields, currentFields);
+      compareManagedFields(methodChanges, desiredFields, currentFields);
       methodChanges.members(
         "channelListings",
         (desiredListings as NormalizedChannelListing[] | undefined) ?? [],
         (currentListings as NormalizedChannelListing[] | undefined) ?? [],
         (listing) => listing.channel,
+        // Saleor takes a listing's currency from its channel, so a config can leave it out.
         (listingChanges, desiredListing, currentListing) =>
-          listingChanges.fields({ ...desiredListing }, { ...currentListing }),
+          compareManagedFields(listingChanges, { ...desiredListing }, { ...currentListing }),
         DEPLOY_REMOVES.shippingMethod.channelListings,
       );
     },

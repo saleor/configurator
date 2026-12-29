@@ -288,6 +288,55 @@ describe("ShippingZoneComparator", () => {
 
   // Note: getEntityName is protected and tested implicitly through other methods
 
+  it("ignores the default weight limit when the config leaves it out", () => {
+    const stored: ShippingZoneInput = {
+      ...mockRemoteZone,
+      shippingMethods: [
+        { ...mockShippingMethod, minimumOrderWeight: { unit: "KG" as const, value: 0 } },
+      ],
+    };
+
+    expect(comparator.compare([mockLocalZone], [stored], { skipUnmanagedFields: true })).toEqual(
+      [],
+    );
+  });
+
+  describe("listing currency", () => {
+    const zoneWith = (currency?: "EUR" | "USD"): ShippingZoneInput => ({
+      ...mockLocalZone,
+      shippingMethods: [
+        {
+          ...mockShippingMethodInput,
+          channelListings: [{ channel: "default-channel", price: 10, currency }],
+        },
+      ],
+    });
+    const deployed = (config: ShippingZoneInput) =>
+      comparator.compare([config], [zoneWith("EUR")], { skipUnmanagedFields: true });
+
+    it("ignores the channel's currency when the config leaves it out", () => {
+      expect(deployed(zoneWith())).toEqual([]);
+    });
+
+    it("reports a currency that differs from the channel's", () => {
+      const [result] = deployed(zoneWith("USD"));
+
+      expect(result.changes).toEqual([
+        expect.objectContaining({
+          path: [
+            "shippingMethods",
+            "Standard Shipping",
+            "channelListings",
+            "default-channel",
+            "currency",
+          ],
+          currentValue: "EUR",
+          desiredValue: "USD",
+        }),
+      ]);
+    });
+  });
+
   describe("validateUniqueIdentifiers", () => {
     it("should validate unique names", () => {
       const duplicateZone: ShippingZoneInput = { ...mockLocalZone, countries: ["CA"] };
