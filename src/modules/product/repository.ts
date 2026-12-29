@@ -89,7 +89,7 @@ type ProductVariantBulkUpdateResult = NonNullable<
 
 const getProductByNameQuery = graphql(`
   query GetProductByName($name: String!) {
-    products(filter: { search: $name }, first: 100) {
+    products(where: { name: { eq: $name } }, first: 1) {
       edges {
         node {
           id
@@ -698,10 +698,7 @@ export class ProductRepository implements ProductOperations {
   async getProductByName(name: string): Promise<Product | null | undefined> {
     const result = await this.client.query(getProductByNameQuery, { name });
 
-    // Find exact match among search results to prevent duplicate creation
-    const exactMatch = result.data?.products?.edges?.find((edge) => edge.node?.name === name);
-
-    return exactMatch?.node;
+    return result.data?.products?.edges?.[0]?.node;
   }
 
   async getProductBySlug(slug: string): Promise<Product | null | undefined> {
