@@ -1764,4 +1764,76 @@ describe("ConfigurationService", () => {
       expect(result.pageTypes).toHaveLength(3);
     });
   });
+
+  describe("model attributes", () => {
+    type Attribute = { name: string; inputType: string; values: Record<string, unknown>[] };
+
+    const mapAttributes = (attributes: Attribute[]) => {
+      const service = new ConfigurationService(
+        { fetchConfig: vi.fn() } as unknown as ConfigurationOperations,
+        { save: vi.fn(), load: vi.fn() },
+      );
+      const config = service.mapConfig(
+        createBaseRawConfig({
+          collections: { edges: [{ node: { id: "col-1", slug: "summer", channelListings: [] } }] },
+          products: {
+            edges: [{ node: { id: "prod-1", name: "Tee", slug: "tee", variants: [] } }],
+          },
+          pages: {
+            edges: [
+              {
+                node: {
+                  title: "Home",
+                  slug: "home",
+                  pageType: { name: "Homepage" },
+                  attributes: attributes.map(({ name, inputType, values }) => ({
+                    attribute: { name, inputType },
+                    values,
+                  })),
+                },
+              },
+            ],
+          },
+        } as unknown as Partial<RawSaleorConfig>),
+        { includeSections: ["models"], excludeSections: [] },
+      );
+
+      return config.models?.[0].attributes;
+    };
+
+    it("writes each value the way deploy reads it, keyed by attribute name", () => {
+      expect(
+        mapAttributes([
+          { name: "Limit", inputType: "NUMERIC", values: [{ name: "8" }] },
+          {
+            name: "Dismissible",
+            inputType: "BOOLEAN",
+            values: [{ name: "Dismissible: No", boolean: false }],
+          },
+          { name: "Heading", inputType: "PLAIN_TEXT", values: [{ name: "Hi", plainText: "Hi" }] },
+          { name: "Eyebrow", inputType: "PLAIN_TEXT", values: [{ name: "", plainText: "" }] },
+          { name: "Layout", inputType: "DROPDOWN", values: [{ name: "Wide" }] },
+          { name: "Tags", inputType: "MULTISELECT", values: [{ name: "New" }] },
+          { name: "Image", inputType: "FILE", values: [] },
+        ]),
+      ).toEqual({ Limit: 8, Dismissible: false, Heading: "Hi", Layout: "Wide", Tags: ["New"] });
+    });
+
+    it("names what a reference points to", () => {
+      expect(
+        mapAttributes([
+          {
+            name: "Featured",
+            inputType: "SINGLE_REFERENCE",
+            values: [{ name: "Summer sale", reference: "col-1" }],
+          },
+          {
+            name: "Products",
+            inputType: "REFERENCE",
+            values: [{ name: "Tee", reference: "prod-1" }],
+          },
+        ]),
+      ).toEqual({ Featured: "summer", Products: ["Tee"] });
+    });
+  });
 });

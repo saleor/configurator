@@ -33,6 +33,7 @@ export type AttributeValueInput = {
   dateTime?: string | null;
   plainText?: string | null;
   richText?: string | null;
+  reference?: string | null;
   references?: string[] | null;
   file?: string | null;
 };

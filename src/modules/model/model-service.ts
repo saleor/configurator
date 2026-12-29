@@ -1,12 +1,11 @@
-import type { AttributeValueInput } from "../../lib/graphql/graphql-types";
 import { logger } from "../../lib/logger";
 import { ServiceErrorWrapper } from "../../lib/utils/error-wrapper";
 import { object } from "../../lib/utils/object";
 import type { IAttributeCache } from "../attribute/attribute-cache";
 import type { PageTypeService } from "../page-type/page-type-service";
 import { ModelOperationError, ModelTypeError, ModelValidationError } from "./errors";
-import { ModelAttributeResolver } from "./model-attribute-resolver";
-import type { ModelOperations, Page, PageCreateInput, PageInput } from "./repository";
+import { ModelAttributeResolver, type ReferenceLookup } from "./model-attribute-resolver";
+import type { ModelOperations, Page, PageInput } from "./repository";
 
 interface ModelInputConfig {
   title: string;
@@ -23,6 +22,7 @@ export class ModelService {
     private repository: ModelOperations,
     private pageTypeService: PageTypeService,
     private attributeCache: IAttributeCache,
+    private findReference: ReferenceLookup,
   ) {}
 
   setAttributeCache(cache: IAttributeCache) {
@@ -85,47 +85,19 @@ export class ModelService {
     }
   }
 
-  private mapInputToCreateInput(input: ModelInputConfig, pageTypeId: string): PageCreateInput {
-    const result = object.filterUndefinedValues({
-      title: input.title,
-      slug: input.slug,
-      pageType: pageTypeId,
-      content: input.content,
-      isPublished: input.isPublished,
-      publishedAt: input.publishedAt,
-      attributes: [], // Attributes will be set after creation
-    });
+  /** The fields a model is created and updated with; attributes are left out when none resolve. */
+  private async mapInputToPageInput(input: ModelInputConfig): Promise<PageInput> {
+    const resolver = new ModelAttributeResolver(this.attributeCache, this.findReference);
+    const attributes = await resolver.resolveAttributes(input.attributes);
 
-    // Ensure required fields are always present
-    return { ...result, pageType: pageTypeId } as PageCreateInput;
-  }
-
-  private mapInputToUpdateInput(input: ModelInputConfig): PageInput {
-    // Note: attributes will be resolved and added separately in updateModel
     return object.filterUndefinedValues({
       title: input.title,
       slug: input.slug,
       content: input.content,
       isPublished: input.isPublished,
       publishedAt: input.publishedAt,
+      attributes: attributes.length > 0 ? attributes : undefined,
     });
-  }
-
-  private async mapInputToUpdateInputWithAttributes(
-    input: ModelInputConfig,
-    _pageTypeId: string,
-  ): Promise<PageInput> {
-    const baseInput = this.mapInputToUpdateInput(input);
-
-    // Resolve attributes if provided
-    if (input.attributes && Object.keys(input.attributes).length > 0) {
-      const attrResolver = new ModelAttributeResolver(this.attributeCache);
-      const attributeValues = await attrResolver.resolveAttributes(input.attributes);
-
-      return { ...baseInput, attributes: attributeValues };
-    }
-
-    return baseInput;
   }
 
   async createModel(input: ModelInputConfig): Promise<Page> {
@@ -135,13 +107,11 @@ export class ModelService {
 
     return ServiceErrorWrapper.wrapServiceCall("create model", "model", input.slug, async () => {
       const pageTypeId = await this.resolvePageTypeId(input.modelType);
-      const createInput = this.mapInputToCreateInput(input, pageTypeId);
-      const page = await this.repository.createPage(createInput);
-
-      // Set attributes if provided
-      if (input.attributes && Object.keys(input.attributes).length > 0) {
-        await this.updateModelAttributes(page.id, input.attributes, pageTypeId);
-      }
+      const page = await this.repository.createPage({
+        ...(await this.mapInputToPageInput(input)),
+        title: input.title,
+        pageType: pageTypeId,
+      });
 
       logger.debug("Successfully created model/page", {
         id: page.id,
@@ -157,12 +127,7 @@ export class ModelService {
     return ServiceErrorWrapper.wrapServiceCall("update model", "model", input.slug, async () => {
       logger.debug("Updating model/page", { id, title: input.title, slug: input.slug });
 
-      // Resolve page type ID for attribute resolution
-      const pageTypeId = await this.resolvePageTypeId(input.modelType);
-
-      // Build update input with attributes included (fixes attributeIds bug)
-      const updateInput = await this.mapInputToUpdateInputWithAttributes(input, pageTypeId);
-      const page = await this.repository.updatePage(id, updateInput);
+      const page = await this.repository.updatePage(id, await this.mapInputToPageInput(input));
 
       logger.debug("Successfully updated model/page", {
         id: page.id,
@@ -312,38 +277,6 @@ export class ModelService {
     });
 
     return results;
-  }
-
-  private async updateModelAttributes(
-    pageId: string,
-    attributes: Record<string, string | number | boolean | string[]>,
-    pageTypeId: string,
-  ): Promise<void> {
-    logger.debug("Updating model attributes", {
-      pageId,
-      attributeCount: Object.keys(attributes).length,
-    });
-
-    // Get page type to understand available attributes
-    const pageType = await this.pageTypeService.getPageType(pageTypeId);
-
-    if (!pageType || !pageType.attributes) {
-      logger.warn("Page type has no attributes defined", { pageTypeId });
-
-      return;
-    }
-
-    // Resolve using typed payloads via ModelAttributeResolver
-    const attrResolver = new ModelAttributeResolver(this.attributeCache);
-    const attributeValues: AttributeValueInput[] = await attrResolver.resolveAttributes(attributes);
-
-    if (attributeValues.length > 0) {
-      await this.repository.updatePageAttributes(pageId, attributeValues);
-      logger.debug("Successfully updated model attributes", {
-        pageId,
-        updatedCount: attributeValues.length,
-      });
-    }
   }
 
   async getAllModels(): Promise<Page[]> {

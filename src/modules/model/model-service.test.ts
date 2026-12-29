@@ -7,6 +7,8 @@ import { ModelValidationError } from "./errors";
 import { ModelService } from "./model-service";
 import type { ModelOperations } from "./repository";
 
+const noReferences = async () => null;
+
 describe("ModelService", () => {
   const mockModelInput: ModelInput = {
     title: "Test Model",
@@ -45,6 +47,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.createModel(invalidInput)).rejects.toThrow(ModelValidationError);
@@ -60,6 +63,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.createModel(invalidInput)).rejects.toThrow(ModelValidationError);
@@ -75,6 +79,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.createModel(invalidInput)).rejects.toThrow(ModelValidationError);
@@ -86,14 +91,12 @@ describe("ModelService", () => {
       mockOperations.createPage.mockResolvedValue(mockModel);
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const result = await service.createModel(mockModelInput);
@@ -111,14 +114,12 @@ describe("ModelService", () => {
       mockOperations.updatePage.mockResolvedValue(mockModel);
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const result = await service.getOrCreateModel(mockModelInput);
@@ -135,20 +136,51 @@ describe("ModelService", () => {
       mockOperations.createPage.mockResolvedValue(mockModel);
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const result = await service.getOrCreateModel(mockModelInput);
 
       expect(mockOperations.createPage).toHaveBeenCalled();
       expect(result).toEqual(mockModel);
+    });
+  });
+
+  describe("attributes", () => {
+    it("creates a model together with its attribute values", async () => {
+      const cache = new AttributeCache();
+
+      cache.populate("content", [
+        {
+          id: "attr-heading",
+          name: "Heading",
+          slug: "heading",
+          inputType: "PLAIN_TEXT",
+          entityType: null,
+          choices: [],
+        },
+      ]);
+      const mockOperations = createMockOperations();
+
+      mockOperations.createPage.mockResolvedValue(mockModel);
+      const pageTypeService = {
+        getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
+      } as unknown as PageTypeService;
+      const service = new ModelService(mockOperations, pageTypeService, cache, noReferences);
+
+      await service.createModel({ ...mockModelInput, attributes: { Heading: "Hello" } });
+
+      expect(mockOperations.createPage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          pageType: "simple-type-id",
+          attributes: [{ id: "attr-heading", plainText: "Hello" }],
+        }),
+      );
     });
   });
 
@@ -164,6 +196,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.bootstrapModels(duplicateModels)).rejects.toThrow(ModelValidationError);
@@ -181,14 +214,12 @@ describe("ModelService", () => {
       mockOperations.createPage.mockResolvedValue(mockModel);
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const results = await service.bootstrapModels(models);
@@ -206,14 +237,12 @@ describe("ModelService", () => {
       mockOperations.createPage.mockRejectedValue(new Error("API Error"));
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.createModel(mockModelInput)).rejects.toThrow(
@@ -228,14 +257,12 @@ describe("ModelService", () => {
       mockOperations.updatePage.mockRejectedValue(new Error("API Error"));
       const mockPageTypeService: Partial<PageTypeService> = {
         getPageTypeByName: vi.fn().mockResolvedValue({ id: "simple-type-id", name: "Simple" }),
-        getPageType: vi
-          .fn()
-          .mockResolvedValue({ id: "simple-type-id", name: "Simple", attributes: [] }),
       };
       const service = new ModelService(
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       await expect(service.updateModel("1", mockModelInput)).rejects.toThrow(
@@ -257,6 +284,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const blogPostInput = { ...mockModelInput, modelType: "Blog Post" };
@@ -278,6 +306,7 @@ describe("ModelService", () => {
         mockOperations,
         mockPageTypeService as PageTypeService,
         new AttributeCache(),
+        noReferences,
       );
 
       const invalidInput = { ...mockModelInput, modelType: "Unknown Type" };
@@ -297,7 +326,5 @@ function createMockOperations(): ModelOperations & {
     getPageBySlug: vi.fn(),
     createPage: vi.fn(),
     updatePage: vi.fn(),
-    updatePageAttributes: vi.fn(),
-    unassignPageAttributes: vi.fn(),
   };
 }

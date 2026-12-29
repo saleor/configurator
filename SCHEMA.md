@@ -378,7 +378,7 @@ Each item is of type: `object`
 - **content** (`string`): Model.content - Page content
 - **isPublished** (`boolean`): Model.isPublished
 - **publishedAt** (`string`): Model.publishedAt
-- **attributes** (`object`): Model.attributes - Attribute values keyed by attribute slug
+- **attributes** (`object`): Model.attributes - Attribute values keyed by attribute name; references use a slug, a product name or a variant SKU
 
 ## menus
 

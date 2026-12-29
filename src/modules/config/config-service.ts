@@ -9,9 +9,10 @@ import { isSaleorMinorMismatch } from "../../lib/saleor-version";
 import { object } from "../../lib/utils/object";
 import { shouldIncludeSection } from "../../lib/utils/selective-options";
 import { type MetadataKeyFilter, toMetadataInput } from "../metadata/metadata";
+import { rememberLabelledAttributes } from "../model/introspected-attributes";
 import { extractSourceUrlFromMetadata } from "../product/media-metadata";
 import { UnsupportedInputTypeError } from "./errors";
-import type { ConfigurationOperations, RawSaleorConfig } from "./repository";
+import type { ConfigurationOperations, RawPageAttribute, RawSaleorConfig } from "./repository";
 import {
   type AttributeInput,
   type FullAttribute,
@@ -829,7 +830,7 @@ export class ConfigurationService {
     }
 
     if (shouldIncludeSection("models", options)) {
-      config.models = this.mapModels(rawConfig.pages?.edges || []);
+      config.models = this.mapModels(rawConfig);
     }
 
     // Undefined means customer types could not be read (missing permission) — omit the section.
@@ -933,47 +934,53 @@ export class ConfigurationService {
     }));
   }
 
-  private mapModels(edges: NonNullable<RawSaleorConfig["pages"]>["edges"]): ModelInput[] {
+  private mapModels(rawConfig: RawSaleorConfig): ModelInput[] {
     type PageEdge = NonNullable<RawSaleorConfig["pages"]>["edges"][number];
 
-    return edges.map((edge: PageEdge) => {
+    const references = referenceIdentifiers(rawConfig);
+
+    return (rawConfig.pages?.edges ?? []).map((edge: PageEdge) => {
       const node = edge.node;
 
-      return {
+      const model: ModelInput = {
         title: node.title,
         slug: node.slug,
         content: typeof node.content === "string" ? node.content : undefined,
         isPublished: node.isPublished,
         publishedAt: typeof node.publishedAt === "string" ? node.publishedAt : undefined,
         modelType: node.pageType?.name || "",
-        attributes: this.mapModelAttributes(node.attributes || []),
+        attributes: this.mapModelAttributes(node.attributes ?? [], references),
       };
+
+      rememberLabelledAttributes(
+        model,
+        Object.fromEntries(
+          (node.attributes ?? []).map(({ attribute, values }: RawPageAttribute) => [
+            attribute.slug,
+            values.map((value) => value.name || value.slug || ""),
+          ]),
+        ),
+      );
+
+      return model;
     });
   }
 
   private mapModelAttributes(
-    attributes: NonNullable<RawSaleorConfig["pages"]>["edges"][0]["node"]["attributes"],
-  ): Record<string, string | number | boolean | string[]> {
-    const result: Record<string, string | number | boolean | string[]> = {};
+    attributes: readonly RawPageAttribute[],
+    references: ReadonlyMap<string, string>,
+  ): NonNullable<ModelInput["attributes"]> {
+    const result: NonNullable<ModelInput["attributes"]> = {};
 
-    if (!attributes) return result;
+    for (const { attribute, values } of attributes) {
+      const mapped = values
+        .map((value) => modelAttributeValue(attribute.inputType, value, references))
+        .filter((value): value is string | number | boolean => (value ?? "") !== "");
 
-    for (const attr of attributes) {
-      const slug = attr.attribute?.slug;
+      if (attribute.name && mapped.length > 0) {
+        const isList = attribute.inputType === "MULTISELECT" || attribute.inputType === "REFERENCE";
 
-      if (slug) {
-        if (attr.values && attr.values.length > 0) {
-          // Multi-value attribute
-          result[slug] = attr.values
-            .map(
-              (v: { name?: string | null; slug?: string | null; value?: string | null }) =>
-                v.name || v.slug || v.value,
-            )
-            .filter(
-              (value: string | null | undefined): value is string =>
-                value !== null && value !== undefined,
-            );
-        }
+        result[attribute.name] = isList ? mapped.map(String) : mapped[0];
       }
     }
 
@@ -1135,6 +1142,65 @@ export class ConfigurationService {
     }
 
     return result;
+  }
+}
+
+/**
+ * How configs name the entities a reference attribute can point to, by their Saleor ID. The IDs
+ * are resolved from what introspect already read: selecting the entities behind each reference
+ * would exceed Saleor's query cost limit.
+ */
+function referenceIdentifiers(rawConfig: RawSaleorConfig): ReadonlyMap<string, string> {
+  type Node = { id: string; slug: string };
+  type ProductNode = {
+    id: string;
+    name: string;
+    variants?: ReadonlyArray<{ id: string; sku?: string | null }> | null;
+  };
+  const nodes = <T>(list: { edges: ReadonlyArray<{ node: T }> } | null | undefined) =>
+    (list?.edges ?? []).map((edge) => edge.node);
+
+  return new Map([
+    ...[
+      ...nodes<Node>(rawConfig.pages),
+      ...nodes<Node>(rawConfig.collections),
+      ...nodes<Node>(rawConfig.categories),
+    ].map(({ id, slug }) => [id, slug] as const),
+    ...nodes<ProductNode>(rawConfig.products).flatMap(({ id, name, variants }) => [
+      [id, name] as const,
+      ...(variants ?? []).flatMap((variant) =>
+        variant.sku ? [[variant.id, variant.sku] as const] : [],
+      ),
+    ]),
+  ]);
+}
+
+/** One attribute value as configs write it; undefined or empty when it has none. */
+function modelAttributeValue(
+  inputType: RawPageAttribute["attribute"]["inputType"],
+  value: RawPageAttribute["values"][number],
+  references: ReadonlyMap<string, string>,
+): string | number | boolean | null | undefined {
+  switch (inputType) {
+    case "NUMERIC":
+      return value.name ? Number(value.name) : undefined;
+    case "BOOLEAN":
+      return value.boolean;
+    case "PLAIN_TEXT":
+      return value.plainText;
+    case "RICH_TEXT":
+      return value.richText as string | null;
+    case "DATE":
+      return value.date as string | null;
+    case "DATE_TIME":
+      return value.dateTime as string | null;
+    case "FILE":
+      return value.file?.url;
+    case "REFERENCE":
+    case "SINGLE_REFERENCE":
+      return value.reference ? references.get(value.reference) ?? value.name : undefined;
+    default:
+      return value.name;
   }
 }
 

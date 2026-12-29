@@ -846,7 +846,9 @@ const modelSchema = z.object({
   attributes: z
     .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]))
     .optional()
-    .describe("Model.attributes - Attribute values keyed by attribute slug"),
+    .describe(
+      "Model.attributes - Attribute values keyed by attribute name; references use a slug, a product name or a variant SKU",
+    ),
 });
 
 export type ModelInput = z.infer<typeof modelSchema>;

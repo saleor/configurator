@@ -18,8 +18,9 @@ Needs Docker. Global setup starts `compose.yml` (Saleor `3.23`, port `18700`), m
 
 | File | Checks |
 | --- | --- |
-| `deploy-lifecycle.e2e.ts` | Introspect, add a store slice, deploy, read it back from Saleor; redeploy; introspect then diff. |
+| `deploy-lifecycle.e2e.ts` | Introspect, add a store slice, deploy, read it back from Saleor; redeploy; introspect then diff, also with a file from 3.23.7. |
 | `config-changes.e2e.ts` | Category renames and unsupported keys reach Saleor. |
+| `models.e2e.ts` | A model's attribute values and references reach Saleor; redeploy; introspect then diff, also with a file from 3.23.7. |
 | `upgrade.e2e.ts` | A file and store written by the npm release validate, diff and deploy cleanly with the checkout. |
 | `recipes.e2e.ts` | `recipe list` and `recipe show` from the packed package. |
 

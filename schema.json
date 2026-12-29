@@ -3448,7 +3448,7 @@
             "type": "string"
           },
           "attributes": {
-            "description": "Model.attributes - Attribute values keyed by attribute slug",
+            "description": "Model.attributes - Attribute values keyed by attribute name; references use a slug, a product name or a variant SKU",
             "type": "object",
             "propertyNames": {
               "type": "string"
